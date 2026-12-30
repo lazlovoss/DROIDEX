@@ -141,6 +141,7 @@ export interface GithubSetupController {
 export function useGithubSetup(enabled: boolean, repositoryKey: string): GithubSetupController {
   const [state, dispatch] = useReducer(githubSetupReducer, initialGithubSetupState);
   const requestIdRef = useRef(0);
+  const previousRepository = useRef<string | null>(null);
   const stateRef = useRef(state);
   stateRef.current = state;
 
@@ -163,7 +164,11 @@ export function useGithubSetup(enabled: boolean, repositoryKey: string): GithubS
   useEffect(() => {
     if (!shouldResetGithubSetupForRepository(stateRef.current)) return;
     const requestId = ++requestIdRef.current;
-    dispatch({ type: 'reset', requestId });
+    // Reconnecting a hidden Activity can probe without blanking a ready view.
+    if (!enabled || previousRepository.current !== repositoryKey) {
+      dispatch({ type: 'reset', requestId });
+    }
+    previousRepository.current = enabled ? repositoryKey : null;
     probe(requestId);
   }, [enabled, repositoryKey, probe]);
 
