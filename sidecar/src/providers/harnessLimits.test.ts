@@ -104,14 +104,14 @@ test('check_limits shares cached windows and reads each Droid login with its own
       ['claude', 'near'],
       ['codex', 'room'],
       ['devin', 'unknown'],
-      ['opencode', 'unknown'],
+      ['opencode', 'near'],
       ['copilot', 'near'],
       ['grok', 'near'],
       ['antigravity', 'near'],
     ],
   );
   await limits.read();
-  assert.equal(reads, 6);
+  assert.equal(reads, 7);
 });
 
 test('check_limits refreshes after one minute and names a harness switch at the weekly threshold', async (t) => {
@@ -161,6 +161,8 @@ test('HarnessLimits exposes observedAt, afterStandard, unmetered status and supp
           meters: [{ id: 'five', window: 'five_hour', usedPercent: 10 * codexReads }],
         });
       }
+      if (provider === 'opencode')
+        return Promise.resolve({ meters: [], unavailable: 'no_plan_limits' });
       droidReads += 1;
       return Promise.resolve({
         afterStandard: 'droid_core',
