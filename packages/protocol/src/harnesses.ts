@@ -497,7 +497,7 @@ export const HARNESSES = {
       reportsAccount: false,
       readyAccount: null,
     },
-    usage: { url: 'https://opencode.ai/console', planLimits: false },
+    usage: { url: 'https://opencode.ai/console', planLimits: true },
     models: { fastMode: false, ultracode: false, contextWindow: false, small: false },
     autonomy: {
       asksBeforeEdits: true,

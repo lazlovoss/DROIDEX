@@ -29,6 +29,7 @@ import {
   OpenCodeLaunchError,
   OpenCodeSession,
 } from './opencodeSession.js';
+import { readOpenCodeUsage } from './opencodeUsage.js';
 
 const exec = promisify(execFile);
 const INSTALL_HINT = 'Install OpenCode, then run opencode auth login.';
@@ -116,8 +117,8 @@ export class OpenCodeProvider implements ProbedProvider {
     });
   }
 
-  readUsage(): Promise<UsageReading> {
-    return Promise.resolve({ meters: [], unavailable: 'no_plan_limits' });
+  readUsage(signal: AbortSignal): Promise<UsageReading> {
+    return readOpenCodeUsage(signal);
   }
 
   async probe(
