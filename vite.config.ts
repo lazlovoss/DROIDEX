@@ -53,7 +53,7 @@ export default defineConfig(async () => ({
   clearScreen: false,
   build: {
     rollupOptions: { input: ['index.html', 'menu-bar.html'] },
-    assetsInlineLimit: (filePath: string) =>
+    assetsInlineLimit: (filePath) =>
       /\.woff2$|\/cursors\/\w+\.png$/.test(filePath) ? false : undefined,
   },
   server: {
