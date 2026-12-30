@@ -1,3 +1,4 @@
+import { translate } from '../../i18n/language';
 import { useRef, useState, type MouseEvent } from 'react';
 import type { SuggestedTask } from '@droidex/protocol';
 import { Undo, X } from '@droidex/icons';
@@ -39,7 +40,7 @@ export function SuggestionLines({ cwd }: { cwd: string | null }) {
     dispatch({ type: 'SEED_COMPOSER', text, inPlaceOf: picked.current });
     picked.current = text;
   };
-  const prompts = cwd ? FOLDER_PROMPTS : OPEN_PROMPTS;
+  const prompts = (cwd ? FOLDER_PROMPTS : OPEN_PROMPTS).map(translate);
   return (
     <div data-snow-clear className="w-full px-2">
       <SectionHeader title="Suggested" className="px-3" />

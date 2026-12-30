@@ -1,3 +1,4 @@
+import { translate } from '../i18n/language';
 import { useState } from 'react';
 import { notify } from '../lib/desktop';
 import type { NotifyResult } from '../lib/desktopContract';
@@ -103,9 +104,9 @@ export function NotificationsSettings() {
       <Card className="mb-6">
         {FINISH_NOTIFICATION_TOGGLES.map(({ key, label, description, needsMaster }) => {
           return (
-            <SettingRow key={key} label={label} description={description}>
+            <SettingRow key={key} label={translate(label)} description={translate(description)}>
               <Switch
-                label={label}
+                label={translate(label)}
                 checked={settings[key]}
                 disabled={needsMaster && !settings.enabled}
                 onChange={(value) => {
@@ -120,8 +121,8 @@ export function NotificationsSettings() {
           );
         })}
         <SettingRow
-          label={FINISH_NOTIFICATION_TEST_ACTION.label}
-          description={FINISH_NOTIFICATION_TEST_ACTION.description}
+          label={translate(FINISH_NOTIFICATION_TEST_ACTION.label)}
+          description={translate(FINISH_NOTIFICATION_TEST_ACTION.description)}
         >
           <Button
             size="sm"

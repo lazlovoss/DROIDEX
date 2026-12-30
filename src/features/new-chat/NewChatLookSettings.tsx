@@ -1,3 +1,4 @@
+import { translate } from '../../i18n/language';
 import { useRef, useState } from 'react';
 import { Trash, Upload } from '@droidex/icons';
 import { PreviewCard, SettingRow } from '../../components/settingsKit';
@@ -175,7 +176,7 @@ export function NewChatLookSettings() {
           <Select
             label="Logo"
             value={look.logo}
-            options={LOGO_OPTIONS}
+            options={LOGO_OPTIONS.map((o) => ({ ...o, label: translate(o.label) }))}
             onChange={(logo) => {
               choose({ logo });
             }}
@@ -202,7 +203,7 @@ export function NewChatLookSettings() {
           {ART_PRESETS.map((preset) => (
             <PreviewCard
               key={preset}
-              label={PRESET_LABELS[preset]}
+              label={translate(PRESET_LABELS[preset])}
               active={look.backdrop === preset}
               onClick={() => {
                 choose({ backdrop: preset });

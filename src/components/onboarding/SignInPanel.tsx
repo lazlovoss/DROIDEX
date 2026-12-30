@@ -1,3 +1,4 @@
+import { translate, isChinese } from '../../i18n/language';
 import { useEffect, useId, useState } from 'react';
 import { CircleCheckFilled, KeyRound } from '@droidex/icons';
 import { PROVIDER_LABELS } from '../../features/providers/providerIdentity';
@@ -16,6 +17,7 @@ type SignInStatus = Extract<AgentStatus, { state: 'signin' }>;
 type ReadyStatus = Extract<AgentStatus, { state: 'ready' }>;
 
 function installedPhrase(install: AgentInstall): string {
+  if (isChinese()) return install.version ? `已安装 ${install.version}` : '已安装';
   let phrase = install.version ? `Installed ${install.version}` : 'Installed';
   if (install.source) phrase += ` with ${install.source}`;
   return phrase;
@@ -115,13 +117,17 @@ export function SignIn({
     };
   }, [checking]);
 
-  const intro = status.canRun
-    ? `${installedPhrase(status.install)}, but it reports no sign-in. Sign in to ${account} in Terminal, or skip this if ${label} reaches its models another way.`
-    : `${installedPhrase(status.install)}. Sign in to ${account} in Terminal, then check here.`;
+  const intro = () => {
+    if (isChinese())
+      return `${installedPhrase(status.install)}。请在终端登录 ${label}，然后返回这里检查登录状态。${status.canRun ? '如果已通过其他方式连接模型，可以跳过此步骤。' : ''}`;
+    return status.canRun
+      ? `${installedPhrase(status.install)}, but it reports no sign-in. Sign in to ${account} in Terminal, or skip this if ${label} reaches its models another way.`
+      : `${installedPhrase(status.install)}. Sign in to ${account} in Terminal, then check here.`;
+  };
 
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-body text-secondary">{intro}</p>
+      <p className="text-body text-secondary">{intro()}</p>
       <CommandLine command={HARNESSES[agent].signIn.command} />
       <div className="flex h-8 items-center gap-2">
         <Button
@@ -185,7 +191,7 @@ export function ReadyBody({ status }: { status: ReadyStatus }) {
   return (
     <div className="flex flex-col gap-2 pb-0.5">
       <ReadyLine text={installedPhrase(status.install)} meta={status.install.path} />
-      {status.account && <ReadyLine text={`Signed in · ${status.account}`} />}
+      {status.account && <ReadyLine text={`${translate('Signed in')} · ${status.account}`} />}
     </div>
   );
 }

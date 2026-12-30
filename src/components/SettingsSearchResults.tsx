@@ -1,3 +1,4 @@
+import { translate, useLanguage } from '../i18n/language';
 import { useEffect, useRef } from 'react';
 import type { IconComponent } from '@droidex/icons';
 
@@ -38,7 +39,7 @@ export function SettingsSearchResults({
       />
     );
     return (
-      <div key={tab} role="group" aria-label={tab}>
+      <div key={tab} role="group" aria-label={translate(tab)}>
         {row({ tab }, via)}
         {settings.map((setting) => row({ tab, label: setting.label }, setting.via))}
       </div>
@@ -62,6 +63,7 @@ function ResultRow({
   active: boolean;
   onPick: (target: SettingsTarget) => void;
 }) {
+  useLanguage();
   const ref = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (active) ref.current?.scrollIntoView({ block: 'nearest' });
@@ -70,11 +72,13 @@ function ResultRow({
     <Row
       ref={ref}
       icon={icon}
-      label={splitMatches(target.label ?? target.tab, query).map(({ text, isMatch }, index) => (
-        <span key={index} className={isMatch ? 'font-medium text-primary' : 'text-secondary'}>
-          {text}
-        </span>
-      ))}
+      label={splitMatches(translate(target.label ?? target.tab), query).map(
+        ({ text, isMatch }, index) => (
+          <span key={index} className={isMatch ? 'font-medium text-primary' : 'text-secondary'}>
+            {text}
+          </span>
+        ),
+      )}
       meta={matched}
       active={active}
       aria-current={active ? 'page' : undefined}

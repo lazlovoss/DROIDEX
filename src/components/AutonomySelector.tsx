@@ -1,3 +1,4 @@
+import { translate } from '../i18n/language';
 import { Fragment, Suspense, lazy, useId, useRef, useState, type KeyboardEvent } from 'react';
 import type { Placement } from '@floating-ui/react';
 
@@ -129,7 +130,7 @@ export default function AutonomySelector({
 
   const title = pending
     ? 'Updating autonomy…'
-    : `${AUTONOMY_LABELS[value]} — ${AUTONOMY_DESCRIPTIONS[value]}`;
+    : `${translate(AUTONOMY_LABELS[value])} — ${translate(AUTONOMY_DESCRIPTIONS[value])}`;
 
   const consequence = autonomyConsequence(provider, value);
 
@@ -144,7 +145,7 @@ export default function AutonomySelector({
         aria-haspopup="menu"
         aria-expanded={open}
         aria-busy={pending}
-        aria-label={`Autonomy: ${AUTONOMY_LABELS[value]}`}
+        aria-label={`Autonomy: ${translate(AUTONOMY_LABELS[value])}`}
         title={title}
         className={compact ? 'touch-target shrink-0' : undefined}
       >
@@ -159,7 +160,7 @@ export default function AutonomySelector({
           </span>
         ) : (
           <span className={cn('truncate', !pending && levelTone(value))}>
-            {AUTONOMY_LABELS[value]}
+            {translate(AUTONOMY_LABELS[value])}
           </span>
         )}
       </Chip>
@@ -189,9 +190,9 @@ export default function AutonomySelector({
             >
               <span className="min-w-0 flex-1">
                 <span className={cn('block', level === 'high' && 'text-warning')}>
-                  {AUTONOMY_LABELS[level]}
+                  {translate(AUTONOMY_LABELS[level])}
                 </span>
-                <Menu.Description>{AUTONOMY_DESCRIPTIONS[level]}</Menu.Description>
+                <Menu.Description>{translate(AUTONOMY_DESCRIPTIONS[level])}</Menu.Description>
               </span>
             </Menu.Item>
           </Fragment>

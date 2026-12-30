@@ -1,3 +1,4 @@
+import { translate } from '../i18n/language';
 // The theme card: which theme, its accent, every color behind a fold, and a
 // footer with what can be done with it (new, duplicate, import and, for custom
 // themes, edit, export, delete). Manual color edits detach from
@@ -324,7 +325,7 @@ export function ThemePresetCard({ resolvedScheme }: { resolvedScheme: 'light' | 
       : []),
     ...allPresets.map((p) => ({
       value: p.id,
-      label: p.name,
+      label: BUILT_IN_THEMES.includes(p) ? translate(p.name) : p.name,
       icon: <ThemeSwatches preset={p} scheme={resolvedScheme} size={20} />,
     })),
   ];
@@ -387,8 +388,8 @@ export function ThemePresetCard({ resolvedScheme }: { resolvedScheme: 'light' | 
         {COLOR_ROWS.map(({ key, label, description }) => (
           <ThemeColorRow
             key={key}
-            label={label}
-            description={description}
+            label={translate(label)}
+            description={translate(description)}
             value={theme[key]}
             onChange={(v) => {
               updateColors({ [key]: v });

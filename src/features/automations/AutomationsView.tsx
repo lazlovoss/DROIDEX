@@ -1,3 +1,4 @@
+import { translate, isChinese } from '../../i18n/language';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Automation as AutomationMark, Chat, Plus, Search } from '@droidex/icons';
 import { Spinner } from '../../components/ui/Spinner';
@@ -536,14 +537,17 @@ function SuggestionList({ onPick }: { onPick: (draft: AutomationSuggestion['draf
 }
 
 function schedulerStatus(nextWakeAt: number | null, ready: boolean): string {
-  if (!ready) return 'Scheduler reconnecting';
-  if (nextWakeAt === null) return 'Scheduler active · no upcoming runs';
-  return `Scheduler active · next wake ${new Intl.DateTimeFormat(undefined, {
-    hour: 'numeric',
-    minute: '2-digit',
-    month: 'short',
-    day: 'numeric',
-  }).format(nextWakeAt)}`;
+  if (!ready) return translate('Scheduler reconnecting');
+  if (nextWakeAt === null) return translate('Scheduler active · no upcoming runs');
+  return `${isChinese() ? '调度器已启用 · 下次唤醒 ' : 'Scheduler active · next wake '}${new Intl.DateTimeFormat(
+    isChinese() ? 'zh-CN' : undefined,
+    {
+      hour: 'numeric',
+      minute: '2-digit',
+      month: 'short',
+      day: 'numeric',
+    },
+  ).format(nextWakeAt)}`;
 }
 
 function showError(error: unknown) {

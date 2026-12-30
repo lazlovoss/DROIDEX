@@ -1,3 +1,4 @@
+import { translate, isChinese } from '../../i18n/language';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Check, ChevronDown, Plus, RefreshCw } from '@droidex/icons';
 import { PROVIDER_LABELS } from '../../features/providers/providerIdentity';
@@ -22,7 +23,7 @@ function runLine(run: InstallRun, installer: string, skippedNote: string): React
     return <span className="shimmer-text">Installing with {installer}</span>;
   }
   if (run.outcome === 'failed') return `${skippedNote}Install didn't finish`;
-  return 'Installed · looking for it';
+  return isChinese() ? '已安装，正在检测' : 'Installed · looking for it';
 }
 
 function AgentRow({
@@ -63,7 +64,7 @@ function AgentRow({
   saveApiKey: (key: string) => Promise<void>;
 }) {
   const label = PROVIDER_LABELS[agent];
-  const skippedNote = skipped ? 'Skipped · ' : '';
+  const skippedNote = skipped ? `${translate('Skipped')} · ` : '';
   let line: ReactNode;
   let body: ReactNode = null;
   let action: string | null = null;
@@ -71,7 +72,7 @@ function AgentRow({
   if (run && (run.outcome === 'running' || status.state === 'missing')) {
     const runOption = installOptions(agent, [run.channel]).at(0);
     line = runLine(run, runOption?.label ?? 'the installer', skippedNote);
-    action = 'Install';
+    action = translate('Install');
     body = (
       <InstallLog
         agent={agent}
@@ -85,8 +86,8 @@ function AgentRow({
   } else if (status.state === 'checking') {
     line = <span className="shimmer-text">Checking this Mac</span>;
   } else if (status.state === 'missing') {
-    line = `${skippedNote}Not installed`;
-    action = 'Install';
+    line = `${skippedNote}${translate('Not installed')}`;
+    action = translate('Install');
     const options = installOptions(agent, availableChannels);
     body = (
       <InstallChoice
@@ -102,7 +103,7 @@ function AgentRow({
     );
   } else if (status.state === 'unavailable') {
     line = status.reason;
-    action = 'Details';
+    action = translate('Details');
     body = (
       <div className="flex flex-col gap-3">
         <p className="text-body text-secondary">{status.reason}</p>
@@ -114,11 +115,11 @@ function AgentRow({
       </div>
     );
   } else if (status.state === 'signin') {
-    line = `${skippedNote}${status.install.version ?? 'Installed'} · needs sign-in`;
-    action = 'Sign in';
+    line = `${skippedNote}${status.install.version ?? translate('Installed')} · ${translate('needs sign-in')}`;
+    action = translate('Sign in');
     body = <SignIn agent={agent} status={status} saveApiKey={saveApiKey} onSkip={onSkip} />;
   } else {
-    line = ['Ready', status.install.version, status.account].filter(Boolean).join(' · ');
+    line = [translate('Ready'), status.install.version, status.account].filter(Boolean).join(' · ');
     body = <ReadyBody status={status} />;
   }
 
@@ -286,9 +287,11 @@ export function AgentsStep({
     />
   );
 
-  let note = `${String(ready.length)} of ${String(chosen.length)} ready`;
-  if (scanning) note = 'Checking this Mac for agent CLIs';
-  else if (chosen.length === 0) note = 'Pick at least one agent to continue.';
+  let note = isChinese()
+    ? `${String(chosen.length)} 个智能体中已有 ${String(ready.length)} 个就绪`
+    : `${String(ready.length)} of ${String(chosen.length)} ready`;
+  if (scanning) note = translate('Checking this Mac for agent CLIs');
+  else if (chosen.length === 0) note = translate('Pick at least one agent to continue.');
 
   return (
     <div className="flex flex-col">

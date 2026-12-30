@@ -1,3 +1,4 @@
+import { translate } from '../i18n/language';
 import { useEffect, useRef } from 'react';
 import { Settings } from '@droidex/icons';
 import { useKnownProfile } from '../features/profile/knownProfile';
@@ -25,7 +26,7 @@ function ProfileRow({ onNavigate }: { onNavigate?: () => void }) {
   // Until the laptop first answers there is no one to show, and a stand-in
   // would flash before the real profile.
   let label = name;
-  if (profile && !name) label = 'Profile';
+  if (profile && !name) label = translate('Profile');
   return (
     <Row
       ref={ref}
@@ -72,7 +73,7 @@ export function SidebarAccount({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <>
       <ProfileRow onNavigate={onNavigate} />
-      <Tooltip label={`Settings ${formatChord(chord)}`}>
+      <Tooltip label={`${translate('Settings')} ${formatChord(chord)}`}>
         <Button
           ref={settingsRef}
           variant="ghost"

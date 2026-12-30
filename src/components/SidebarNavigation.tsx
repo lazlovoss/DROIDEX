@@ -1,3 +1,4 @@
+import { translate } from '../i18n/language';
 import { lazy, useRef, useState, type MouseEvent } from 'react';
 import { shallowEqual, useStoreDispatch, useStoreSelector, type Action } from '../hooks/useStore';
 import { bindLazySurfaceIntent } from '../lib/chunkPreloader';
@@ -125,7 +126,9 @@ export function SidebarNavigation({ onNavigate }: { onNavigate?: () => void }) {
   // The outside-agent row shows only while an agent waits.
   const present = (item: NavItem) => item !== 'outside-secrets' || outside.name !== undefined;
   const label = (item: NavItem) =>
-    item === 'outside-secrets' && outside.name ? `${outside.name} is waiting` : NAV[item].label;
+    item === 'outside-secrets' && outside.name
+      ? `${outside.name} is waiting`
+      : translate(NAV[item].label);
   const waitingBadge = <CountBadge tone="new">{outside.waiting}</CountBadge>;
   const shown = layout.order.filter((item) => present(item) && !layout.hidden.includes(item));
   const tucked = layout.order.filter((item) => present(item) && layout.hidden.includes(item));

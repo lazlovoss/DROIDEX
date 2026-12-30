@@ -1,3 +1,4 @@
+import { setLanguage, useLanguage, translate, type Language } from '../i18n/language';
 // Appearance, from what people change most to least: the scheme and theme, text,
 // the window, and what a new chat shows. A colour edited by hand becomes an
 // unsaved custom look until it is saved as a theme.
@@ -87,6 +88,7 @@ function SliderRow({
 /* ── appearance content ── */
 export function AppearanceSection() {
   const dispatch = useStoreDispatch();
+  const language = useLanguage();
   const { theme, customThemes } = useStoreSelector(
     (state) => ({ theme: state.theme, customThemes: state.customThemes }),
     shallowEqual,
@@ -122,6 +124,20 @@ export function AppearanceSection() {
         description="Choose how DROIDEX looks. Use a built-in theme or make your own."
       />
 
+      <Card className="mb-8">
+        <SettingRow label="Interface language">
+          <Select<Language>
+            label="Interface language"
+            value={language}
+            options={[
+              { value: 'system', label: translate('Follow system') },
+              { value: 'zh-CN', label: '简体中文' },
+              { value: 'en', label: 'English' },
+            ]}
+            onChange={setLanguage}
+          />
+        </SettingRow>
+      </Card>
       <SectionHeader title="Color scheme" />
       <div className="mb-8 grid grid-cols-3 gap-3">
         {schemes.map(({ mode, label }) => (
@@ -147,7 +163,10 @@ export function AppearanceSection() {
           <Select
             label="UI font"
             value={theme.uiFont}
-            options={UI_FONTS.map((f) => ({ value: f.id, label: f.label }))}
+            options={UI_FONTS.map((f) => ({
+              value: f.id,
+              label: f.label === 'System' ? translate('System default') : f.label,
+            }))}
             onChange={(v) => {
               updateTheme({ uiFont: v });
             }}
@@ -194,7 +213,7 @@ export function AppearanceSection() {
           <SegmentedControl
             size="md"
             label="Spacing"
-            options={SPACINGS}
+            options={SPACINGS.map((o) => ({ ...o, label: translate(o.label) }))}
             value={theme.spacing}
             onChange={(spacing) => {
               updateTheme({ spacing });
@@ -227,7 +246,7 @@ export function AppearanceSection() {
           <SegmentedControl
             size="md"
             label="App icon"
-            options={APP_ICON_MODES}
+            options={APP_ICON_MODES.map((o) => ({ ...o, label: translate(o.label) }))}
             value={theme.appIconMode}
             onChange={(appIconMode) => {
               updateTheme({ appIconMode });

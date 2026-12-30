@@ -1,3 +1,4 @@
+import { translate, isChinese, useLanguage } from '../i18n/language';
 // The new-chat home (spec §4): every new chat, Chat or Design, centres one
 // composer. Its heading sits above and its starting points below, and the
 // Chat | Design switch swaps only those, so the composer never moves. The first
@@ -15,7 +16,7 @@ import { NewChatMark } from '../features/new-chat/NewChatMark';
 import { useSeasonTime } from '../features/new-chat/winter/season';
 import { SuggestionLines } from '../features/suggestions/SuggestionLines';
 
-function daypart(): string {
+function daypart(): keyof typeof greetings {
   const hour = new Date().getHours();
   if (hour < 12) return 'morning';
   if (hour < 18) return 'afternoon';
@@ -24,17 +25,26 @@ function daypart(): string {
 
 type Greeting = (folder?: string) => string;
 
-const build = (folder?: string) => `What should we build${folder ? ` in ${folder}` : ''}?`;
+function build(folder?: string) {
+  if (isChinese()) return folder ? `想在 ${folder} 里做点什么？` : '想做点什么？';
+  return `What should we build${folder ? ` in ${folder}` : ''}?`;
+}
+
+const greetings = { morning: '早上好', afternoon: '下午好', evening: '晚上好' };
 
 // A fresh chat picks one of these at random so the home doesn't feel static.
 // Only the brand mark uses the pixel font; the greeting stays in the normal UI
 // font, large and readable.
 const GREETINGS: Greeting[] = [
-  (folder) => `Good ${daypart()}. ${build(folder)}`,
-  () => 'What do you want to build today?',
-  () => 'Ready when you are. Pick a starting point, or just type.',
+  (folder) =>
+    isChinese()
+      ? `${greetings[daypart()]}，${build(folder)}`
+      : `Good ${daypart()}. ${build(folder)}`,
+  () => translate('What do you want to build today?'),
+  () => translate('Ready when you are. Pick a starting point, or just type.'),
 ];
-const NEW_YEAR_GREETING: Greeting = (folder) => `Happy New Year. ${build(folder)}`;
+const NEW_YEAR_GREETING: Greeting = (folder) =>
+  isChinese() ? `新年快乐！${build(folder)}` : `Happy New Year. ${build(folder)}`;
 
 // What a design's first send opens, fetched while its home is up so the
 // board and its column arrive whole instead of in pieces.
@@ -89,6 +99,7 @@ function Swap({
 
 /** Above the composer: what this new chat is for, resting on the composer. */
 export function NewChatHeading({ start, folder }: { start: NewChatStart; folder?: string }) {
+  useLanguage();
   const [usual] = useState(() => GREETINGS[Math.floor(Math.random() * GREETINGS.length)]);
   const today = useSeasonTime();
   const newYearsDay = today.getMonth() === 0 && today.getDate() === 1;

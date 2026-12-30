@@ -1,3 +1,4 @@
+import { translate, useLanguage } from '../../i18n/language';
 import {
   useCallback,
   useEffect,
@@ -53,6 +54,7 @@ export default function EffortSlider({
   helpAnchor?: RefObject<HTMLElement | null>;
   ref?: Ref<EffortSliderElement>;
 }) {
+  const language = useLanguage();
   const inner = useRef<EffortSliderElement | null>(null);
   const [helpButton, setHelpButton] = useState<HTMLElement | null>(null);
   const attach = useCallback(
@@ -68,8 +70,8 @@ export default function EffortSlider({
   onCommitRef.current = onCommit;
 
   useEffect(() => {
-    inner.current?.setLevels(levels);
-  }, [levels]);
+    inner.current?.setLevels(levels.map((o) => ({ ...o, label: translate(o.label) })));
+  }, [levels, language]);
 
   useEffect(() => {
     const el = inner.current;

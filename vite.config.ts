@@ -1,3 +1,4 @@
+import { localizeUI } from './tools/localize-ui';
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import { visualizer } from 'rollup-plugin-visualizer';
@@ -20,6 +21,7 @@ export default defineConfig(async () => ({
   optimizeDeps: { exclude: ['read-excel-file'] },
   worker: { plugins: () => [inlineWorkbookStrings()] },
   plugins: [
+    localizeUI(),
     react(),
     inlineWorkbookStrings(),
     process.env.ANALYZE_BUNDLE === 'true' &&
@@ -50,7 +52,7 @@ export default defineConfig(async () => ({
   },
   clearScreen: false,
   build: {
-    assetsInlineLimit: (filePath) =>
+    assetsInlineLimit: (filePath: string) =>
       /\.woff2$|\/cursors\/\w+\.png$/.test(filePath) ? false : undefined,
   },
   server: {

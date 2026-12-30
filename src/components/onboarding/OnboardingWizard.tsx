@@ -1,3 +1,4 @@
+import { isChinese } from '../../i18n/language';
 import {
   useCallback,
   useEffect,
@@ -326,7 +327,9 @@ export default function OnboardingWizard({
               >
                 {step !== 'welcome' && (
                   <p className="mb-2 text-caption text-muted">
-                    Step {at} of {ORDER.length - 1}
+                    {isChinese()
+                      ? `第 ${String(at)} 步，共 ${String(ORDER.length - 1)} 步`
+                      : `Step ${String(at)} of ${String(ORDER.length - 1)}`}
                   </p>
                 )}
                 {body}

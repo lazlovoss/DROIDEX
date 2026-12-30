@@ -1,3 +1,4 @@
+import { translate } from '../i18n/language';
 import { useMemo, type ComponentType } from 'react';
 import {
   Download,
@@ -128,7 +129,9 @@ export function matchCommands(
   const needle = query.toLowerCase();
   const found = commands.filter(
     ({ label, keywords }) =>
-      label.toLowerCase().includes(needle) || (keywords?.includes(needle) ?? false),
+      label.toLowerCase().includes(needle) ||
+      translate(label).toLowerCase().includes(needle) ||
+      (keywords?.includes(needle) ?? false),
   );
   const named =
     needle.length >= NAMED_MIN_QUERY &&

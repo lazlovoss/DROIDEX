@@ -1,3 +1,4 @@
+import { translate } from '../../i18n/language';
 import { useState, type ReactNode } from 'react';
 import { ChevronRight, DesignCanvas } from '@droidex/icons';
 import { Spinner } from '../../components/ui/Spinner';
@@ -43,7 +44,11 @@ export function CanvasInvitation({
               <button
                 type="button"
                 onClick={() => {
-                  dispatch({ type: 'SEED_COMPOSER', text: starter.prompt, replace: true });
+                  dispatch({
+                    type: 'SEED_COMPOSER',
+                    text: translate(starter.prompt),
+                    replace: true,
+                  });
                 }}
                 className="group flex w-full cursor-pointer flex-col gap-1 rounded-xl bg-raised p-1.5 text-left shadow-sm transition-shadow duration-200 hover:shadow-lg focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-focus-ring"
               >
@@ -53,8 +58,10 @@ export function CanvasInvitation({
                   </span>
                 </span>
                 <span className="flex flex-col px-1.5 pb-1">
-                  <span className="text-body-strong text-primary">{starter.label}</span>
-                  <span className="truncate text-caption text-muted">{starter.hint}</span>
+                  <span className="text-body-strong text-primary">{translate(starter.label)}</span>
+                  <span className="truncate text-caption text-muted">
+                    {translate(starter.hint)}
+                  </span>
                 </span>
               </button>
             </li>
