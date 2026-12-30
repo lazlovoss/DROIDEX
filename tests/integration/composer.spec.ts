@@ -12,7 +12,7 @@ function composerOf(page: Page): Locator {
   return page.getByRole('textbox', { name: 'Prompt' });
 }
 
-async function startComposerTurn(page: Page) {
+async function openComposer(page: Page) {
   const submissions: ClientCommand[] = [];
   let finishFirstTurn: (() => void) | undefined;
   await page.routeWebSocket(
@@ -57,6 +57,37 @@ async function startComposerTurn(page: Page) {
   await page.goto(appUrl);
   const composer = composerOf(page);
 
+  return { composer, submissions, getFinish: () => finishFirstTurn };
+}
+
+test('IME confirmation keeps the English draft until another Enter sends it', async ({ page }) => {
+  const { composer, submissions } = await openComposer(page);
+  await composer.fill('hello');
+  for (const init of [
+    { isComposing: true, keyCode: 13 },
+    { isComposing: false, keyCode: 229 },
+  ]) {
+    const consumed = await composer.evaluate((el, props) => {
+      const event = new KeyboardEvent('keydown', {
+        ...props,
+        key: 'Enter',
+        code: 'Enter',
+        bubbles: true,
+        cancelable: true,
+      });
+      el.dispatchEvent(event);
+      return event.defaultPrevented;
+    }, init);
+    expect(consumed).toBe(false);
+    await expect(composer).toContainText('hello');
+  }
+  expect(submissions).toHaveLength(0);
+  await composer.press('Enter');
+  await expect.poll(() => submissions).toMatchObject([{ type: 'session.create', goal: 'hello' }]);
+});
+
+async function startComposerTurn(page: Page) {
+  const { composer, submissions, getFinish } = await openComposer(page);
   await composer.fill('ship **now**');
   await composer.press('Enter');
   await expect
@@ -64,6 +95,7 @@ async function startComposerTurn(page: Page) {
     .toMatchObject([{ type: 'session.create', goal: 'ship **now**' }]);
   await expect(composer).not.toContainText('ship now');
   await expect(page.getByRole('button', { name: 'Stop turn' })).toBeVisible();
+  const finishFirstTurn = getFinish();
   if (!finishFirstTurn) throw new Error('The test chat did not start a turn');
   return { composer, submissions, finishFirstTurn };
 }

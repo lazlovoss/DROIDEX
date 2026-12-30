@@ -169,6 +169,10 @@ const ComposerEditor = forwardRef<ComposerHandle, ComposerEditorProps>(function 
     // host sees events headed for the content element first, and stopping
     // propagation keeps the editor keymap out of keys it must not interpret.
     const onHostKeyDown = (event: KeyboardEvent) => {
+      // Leave IME confirmation to the editor, including the final keydown
+      // that can report keyCode 229 after isComposing has cleared.
+      // oxlint-disable-next-line typescript/no-deprecated -- Chromium exposes this IME signal only via keyCode.
+      if (event.isComposing || event.keyCode === 229 || view.compositionStarted) return;
       propsRef.current.onKeyDown(event);
     };
     const onHostPaste = (event: ClipboardEvent) => {
