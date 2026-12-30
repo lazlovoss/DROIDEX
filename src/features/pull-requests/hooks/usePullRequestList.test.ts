@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import test, { type TestContext } from 'node:test';
-import { act, createElement } from 'react';
+import { act, Activity, createElement } from 'react';
 import { createRoot } from 'react-dom/client';
 
+import { useGithubSetup } from '../../../hooks/useGithubSetup';
 import type { PullRequestListResult } from '../../../types/vcs';
 import { usePullRequestList } from './usePullRequestList';
 
@@ -47,6 +48,8 @@ function mountPullRequestList(t: TestContext) {
     document,
     HTMLIFrameElement: class {},
     droidex: {
+      githubAvailable: async () => ({ installed: true, authenticated: true, installMethod: null }),
+      onGithubAuthCode: () => () => {},
       githubListPrs: (cwd: string) => {
         requestedCwds.push(cwd);
         return new Promise<PullRequestListResult>((resolve) => {
@@ -54,11 +57,13 @@ function mountPullRequestList(t: TestContext) {
         });
       },
     },
-    setInterval(callback: () => void) {
+    setTimeout(callback: () => void) {
       poll = callback;
       return 1;
     },
-    clearInterval() {},
+    clearTimeout() {
+      poll = null;
+    },
   };
   const globals = Object.entries({ window, document, IS_REACT_ACT_ENVIRONMENT: true }).map(
     ([key, value]) => {
@@ -78,7 +83,8 @@ function mountPullRequestList(t: TestContext) {
   };
   let list!: ReturnType<typeof usePullRequestList>;
   function Harness({ cwds }: { cwds: string[] }) {
-    list = usePullRequestList(cwds, true);
+    const setup = useGithubSetup(true, 'pr-inbox');
+    list = usePullRequestList(cwds, setup.isReady);
     return null;
   }
   const root = createRoot(container as unknown as HTMLElement);
@@ -95,7 +101,10 @@ function mountPullRequestList(t: TestContext) {
     requestedCwds,
     poll: () => poll?.(),
     snapshot: () => list,
-    render: (cwds: string[]) => act(async () => root.render(createElement(Harness, { cwds }))),
+    render: (cwds: string[], mode: 'visible' | 'hidden' = 'visible') =>
+      act(async () =>
+        root.render(createElement(Activity, { mode }, createElement(Harness, { cwds }))),
+      ),
   };
 }
 
@@ -150,4 +159,27 @@ test('a refresh retained from the previous repository cannot take ownership of t
   });
   assert.equal(mounted.replies.length, 2, 'the stale refresh did not start a request');
   assert.deepEqual(mounted.requestedCwds, ['/repos/one', '/repos/two']);
+});
+
+test('returning to the inbox keeps rows and resumes polling only when due', async (t) => {
+  let now = 0;
+  t.mock.method(Date, 'now', () => now);
+  const mounted = mountPullRequestList(t);
+  const cwds = ['/repos/app'];
+  await mounted.render(cwds);
+  await act(async () => mounted.replies[0]?.(loadedList));
+  await mounted.render(cwds, 'hidden');
+  now = 10000;
+  await mounted.render(cwds);
+  assert.equal(mounted.replies.length, 1);
+  assert.equal(mounted.snapshot().prs[0]?.number, 12);
+
+  await mounted.render(cwds, 'hidden');
+  now = 21000;
+  await act(async () => mounted.poll());
+  assert.equal(mounted.replies.length, 1);
+  await mounted.render(cwds);
+  assert.equal(mounted.replies.length, 2);
+  assert.equal(mounted.snapshot().loading, false);
+  assert.equal(mounted.snapshot().prs[0]?.number, 12);
 });

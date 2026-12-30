@@ -1,4 +1,5 @@
 import {
+  Activity,
   lazy,
   Suspense,
   useMemo,
@@ -319,6 +320,9 @@ function AppShell() {
   }, [dispatch, phone]);
 
   const embedded = isEmbedded();
+  const prOpen = !embedded && !botChatOpen && state.mainView === 'pull-requests';
+  const [prVisited, setPrVisited] = useState(false);
+  if (prOpen && !prVisited) setPrVisited(true);
   // The drawer (PhoneNavigation) and the Context sheet belong to one phone
   // session: neither reads or writes the desktop's saved sidebar and context
   // panel state, and leaving the phone layout closes both, so coming back never
@@ -1201,13 +1205,16 @@ function AppShell() {
                       : `relative min-h-0 flex-1 ${chatObscured ? 'pointer-events-none' : ''}`
                   }`}
                 >
-                  {!embedded && botChatOpen ? (
+                  {prVisited && (
+                    <Activity mode={prOpen ? 'visible' : 'hidden'}>
+                      <Suspense fallback={<PullRequestsSkeleton />}>
+                        <LazyPullRequestsView />
+                      </Suspense>
+                    </Activity>
+                  )}
+                  {prOpen ? null : !embedded && botChatOpen ? (
                     <Suspense fallback={null}>
                       <LazyBotChat phoneNav={phone ? <PhoneNavControls /> : null} />
-                    </Suspense>
-                  ) : !embedded && state.mainView === 'pull-requests' ? (
-                    <Suspense fallback={<PullRequestsSkeleton />}>
-                      <LazyPullRequestsView />
                     </Suspense>
                   ) : !embedded && state.mainView === 'automations' ? (
                     <Suspense fallback={<PanelSkeleton title="automations" />}>

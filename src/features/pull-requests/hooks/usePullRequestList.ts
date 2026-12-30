@@ -12,6 +12,7 @@ export function usePullRequestList(cwds: string[], enabled: boolean) {
   // finishing, so the in-flight owner carries both the generation and request.
   const requestRef = useRef(0);
   const inFlightRef = useRef<{ generation: number; request: number } | null>(null);
+  const loadedAt = useRef<number | null>(null);
   const bindingRef = useRef('');
   const cwdsKey = JSON.stringify(cwds);
   const bindingKey = `${enabled ? 'enabled' : 'disabled'}:${cwdsKey}`;
@@ -39,6 +40,7 @@ export function usePullRequestList(cwds: string[], enabled: boolean) {
         .then((entries) => {
           if (generation !== generationRef.current || request !== requestRef.current) return;
           const merged = mergePullRequestLists(entries);
+          loadedAt.current = entries.some(({ result }) => result.ok) ? Date.now() : null;
           dispatch({
             type: 'load-success',
             generation,
@@ -50,6 +52,7 @@ export function usePullRequestList(cwds: string[], enabled: boolean) {
         })
         .catch(() => {
           if (generation !== generationRef.current || request !== requestRef.current) return;
+          loadedAt.current = null;
           dispatch({
             type: 'load-success',
             generation,
@@ -72,26 +75,30 @@ export function usePullRequestList(cwds: string[], enabled: boolean) {
   // Losing the binding (no listable repositories) must invalidate any in-flight
   // request too, or re-enabling the same set renders its rows.
   useLayoutEffect(() => {
+    if (bindingRef.current === bindingKey) return;
     bindingRef.current = bindingKey;
+    loadedAt.current = null;
     dispatch({ type: 'bind' });
     generationRef.current += 1;
-  }, [bindingKey]);
-
-  useLayoutEffect(() => {
-    if (!enabled || listedCwds.length === 0) return;
-    dispatch({ type: 'load-start', generation: generationRef.current });
-    load(false);
-  }, [enabled, listedCwds, load]);
+    if (enabled && listedCwds.length > 0) {
+      dispatch({ type: 'load-start', generation: generationRef.current });
+    }
+  }, [bindingKey, enabled, listedCwds]);
 
   useEffect(() => {
     if (!enabled || listedCwds.length === 0) return;
+    let timer: number | undefined;
     const tick = () => {
-      if (!document.hidden) load(false);
+      window.clearTimeout(timer);
+      if (document.hidden) return;
+      const remaining = loadedAt.current === null ? 0 : loadedAt.current + POLL_MS - Date.now();
+      if (remaining <= 0) load(false);
+      timer = window.setTimeout(tick, remaining > 0 ? remaining : POLL_MS);
     };
-    const interval = window.setInterval(tick, POLL_MS);
+    tick();
     document.addEventListener('visibilitychange', tick);
     return () => {
-      window.clearInterval(interval);
+      window.clearTimeout(timer);
       document.removeEventListener('visibilitychange', tick);
     };
   }, [enabled, listedCwds, load]);
