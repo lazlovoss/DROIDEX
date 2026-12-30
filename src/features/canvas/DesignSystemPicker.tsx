@@ -1,3 +1,4 @@
+import { translate } from '../../i18n/language';
 // The design system a canvas's next requests are pinned to (spec §9), as a chip
 // in the composer's quiet row. The chip opens the shown kit's document where
 // the chat has a canvas area, and the picker where there is no document to
@@ -213,7 +214,9 @@ function ChipName({
       ) : (
         <Palette aria-hidden className="size-icon-sm shrink-0" />
       )}
-      <span className="max-w-40 truncate">{shown.name}</span>
+      <span className="max-w-40 truncate">
+        {shown.ref.id === 'auto' ? translate('Auto') : shown.name}
+      </span>
       {isUnavailable && <span className="truncate text-warning">· unavailable</span>}
     </>
   );

@@ -1,3 +1,4 @@
+import { translate } from '../i18n/language';
 // Settings → Configuration → Transcript: the three-stop tool-activity density
 // slider plus the inline-diffs switch, with a live preview rendered through the
 // same transcript row components the chat feed uses. Both settings are
@@ -138,7 +139,7 @@ export function ToolActivitySettings() {
       <div className="px-4 py-3.5">
         <div className="text-body text-primary">Tool activity</div>
         <div className="mt-0.5 text-caption text-pretty text-muted">
-          How much working detail the transcript shows. {current.hint}
+          How much working detail the transcript shows. {translate(current.hint)}
         </div>
         <input
           type="range"
@@ -147,7 +148,7 @@ export function ToolActivitySettings() {
           step={1}
           value={stopIndex}
           aria-label="Tool activity density"
-          aria-valuetext={current.label}
+          aria-valuetext={translate(current.label)}
           onChange={(e) => {
             const stop = DENSITY_STOPS.at(Number(e.target.value));
             if (stop) update({ density: stop.value });
@@ -170,7 +171,7 @@ export function ToolActivitySettings() {
                   : 'text-muted hover:text-secondary'
               }`}
             >
-              {stop.label}
+              {translate(stop.label)}
             </button>
           ))}
         </div>

@@ -1,3 +1,4 @@
+import { translate } from '../i18n/language';
 import { useMemo, useState, type ReactNode } from 'react';
 import type {
   NativeSessionCandidate,
@@ -262,7 +263,7 @@ export default function CommandPalette({
           key={entryKey(entry)}
           {...shared}
           icon={<Icon className="size-icon-md" />}
-          label={entry.label}
+          label={translate(entry.label)}
           trailing={!touch && entry.shortcut && <Kbd>{entry.shortcut}</Kbd>}
         />
       );
@@ -317,7 +318,7 @@ export default function CommandPalette({
   };
 
   const commandGroup = found.length > 0 && (
-    <PaletteGroup name="Commands">{found.map(row)}</PaletteGroup>
+    <PaletteGroup name={translate('Commands')}>{found.map(row)}</PaletteGroup>
   );
   const importGroup = imports.length > 0 && (
     <PaletteGroup name="On this computer">{imports.map(row)}</PaletteGroup>
@@ -347,7 +348,7 @@ export default function CommandPalette({
         <SegmentedControl
           label="Search time range"
           size="sm"
-          options={SIDEBAR_SEARCH_TIME_RANGES}
+          options={SIDEBAR_SEARCH_TIME_RANGES.map((o) => ({ ...o, label: translate(o.label) }))}
           value={lookup ? 'all' : timeRange}
           onChange={changeTimeRange}
           // A session ID finds its session whatever its age.

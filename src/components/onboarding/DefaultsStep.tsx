@@ -1,3 +1,4 @@
+import { translate } from '../../i18n/language';
 import { useRef, useState, type ReactNode } from 'react';
 import { ChevronDown } from '@droidex/icons';
 import { PROVIDER_LABELS, PROVIDER_MARKS } from '../../features/providers/providerIdentity';
@@ -137,9 +138,12 @@ export function DefaultsStep({
         className="droid-rise ob-well mt-7 flex flex-col py-1"
         style={{ animationDelay: '100ms' }}
       >
-        <SettingRow label={START_ON} description="Pick another for any chat from the composer.">
+        <SettingRow
+          label={translate(START_ON)}
+          description="Pick another for any chat from the composer."
+        >
           <DefaultPicker
-            label={START_ON}
+            label={translate(START_ON)}
             value={values.draftAgent}
             options={chosen.map((agent) => ({
               value: agent,
@@ -152,9 +156,12 @@ export function DefaultsStep({
             }}
           />
         </SettingRow>
-        <SettingRow label={OPEN_FILES_IN} description="Used when you open a file or a diff.">
+        <SettingRow
+          label={translate(OPEN_FILES_IN)}
+          description="Used when you open a file or a diff."
+        >
           <DefaultPicker
-            label={OPEN_FILES_IN}
+            label={translate(OPEN_FILES_IN)}
             value={values.editor}
             options={EDITOR_OPTIONS.map(({ id, label }) => ({
               value: id,

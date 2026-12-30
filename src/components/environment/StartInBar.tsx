@@ -1,3 +1,4 @@
+import { translate, useLanguage } from '../../i18n/language';
 import { lazy, useRef, useState } from 'react';
 import { Folder, FolderOpen, GitBranch, Worktree, Laptop } from '@droidex/icons';
 import { Button } from '../ui/Button';
@@ -47,6 +48,7 @@ function StartMenuLoading({ label }: { label: string }) {
 // The composer's "Start in" controls: pick the repository, choose an isolated
 // worktree or the local checkout, and select the starting ref.
 export function StartInBar() {
+  useLanguage();
   const dispatch = useStoreDispatch();
   const state = useStoreSelector(
     (current) => ({
@@ -85,9 +87,10 @@ export function StartInBar() {
   const branchBasePopoverLabel = createsWorktree ? 'Choose worktree base' : 'Choose local branch';
   const branchPopoverLabel = branchPopoverLabelOverride ?? branchBasePopoverLabel;
   const branchLabel = createsWorktree ? base : (draft.branch ?? env?.branch ?? 'detached');
-  let workLocationLabel = 'Local';
-  if (draft.executionMode === 'worktree') workLocationLabel = 'Temporary worktree';
-  else if (draft.executionMode === 'persistent-worktree') workLocationLabel = 'Persistent worktree';
+  let workLocationLabel = translate('Local');
+  if (draft.executionMode === 'worktree') workLocationLabel = translate('Temporary worktree');
+  else if (draft.executionMode === 'persistent-worktree')
+    workLocationLabel = translate('Persistent worktree');
   else if (currentWt) workLocationLabel = worktreeName(currentWt);
 
   const closeBranchMenu = () => {

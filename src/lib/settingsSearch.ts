@@ -1,3 +1,4 @@
+import { translate } from '../i18n/language';
 // Searchable catalog of settings: the names on the pages plus the words people
 // actually type ("play sound", "theme", "autonomy"). The settings shell lists what
 // matches under its page and opens the page at that setting.
@@ -112,6 +113,14 @@ const SETTINGS_SEARCH_ENTRIES: readonly SettingsSearchEntry[] = [
   e('Suggestions', 'Reading model'),
 
   // ── Appearance ───────────────────────────────────────────────────────────
+  e('Appearance', 'Interface language', [
+    'language',
+    '中文',
+    '语言',
+    'English',
+    '简体中文',
+    '跟随系统',
+  ]),
   e('Appearance', 'Color scheme', ['light', 'dark', 'system', 'look', 'mode', 'appearance']),
   e('Appearance', 'App icon', ['icon', 'dock', 'light icon', 'dark icon']),
   e('Appearance', 'Logo', ['new chat', 'harness logo', 'wordmark']),
@@ -408,6 +417,9 @@ function matchEntry(
   words: readonly string[],
 ): (SettingsMatch & { score: number }) | null {
   const query = words.join(' ');
+  const localized = normalize(translate(label));
+  if (localized !== normalize(label) && localized.includes(query))
+    return { score: localized === query ? 100 : 75 };
   const name = normalize(label);
   if (name === query) return { score: 100 };
   if (name.startsWith(query)) return { score: 80 };

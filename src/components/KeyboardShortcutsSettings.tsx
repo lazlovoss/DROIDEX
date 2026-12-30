@@ -1,3 +1,4 @@
+import { translate } from '../i18n/language';
 // Settings → Keyboard. One row per rebindable app action; the bindings
 // themselves live in lib/shortcuts.
 
@@ -70,7 +71,7 @@ export function KeyboardShortcutsSettings() {
           return (
             <SettingRow
               key={definition.action}
-              label={definition.label}
+              label={translate(definition.label)}
               description={
                 conflicts.length > 0 ? (
                   <span className="text-warning">

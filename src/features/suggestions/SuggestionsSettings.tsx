@@ -1,3 +1,4 @@
+import { translate } from '../../i18n/language';
 import { useEffect, useRef, useState } from 'react';
 import { SMALL_MODEL_PROVIDERS, type LastGuess } from '@droidex/protocol';
 import { ChevronDown } from '@droidex/icons';
@@ -139,7 +140,7 @@ export function SuggestionsSettings() {
             size="md"
             label="Find forgotten ideas"
             value={settings?.taskSearch ?? 'off'}
-            options={TASK_SEARCH_OPTIONS}
+            options={TASK_SEARCH_OPTIONS.map((o) => ({ ...o, label: translate(o.label) }))}
             disabled={!settings?.tasks}
             onChange={(taskSearch) => {
               configureSuggestions({ taskSearch });

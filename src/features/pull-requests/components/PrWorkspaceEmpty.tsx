@@ -1,3 +1,4 @@
+import { translate } from '../../../i18n/language';
 import { FolderOpen, GitPullRequest } from '@droidex/icons';
 import { Button } from '../../../components/ui/Button';
 import { EmptyState } from '../../../components/ui/EmptyState';
@@ -32,7 +33,11 @@ function PrGithubSetupEmpty({ setup }: { setup: GithubSetupController }) {
     setup.action === 'authenticating' ||
     (setup.action === 'installing' && setup.availability?.installMethod !== 'manual');
   return (
-    <EmptyState icon={GitPullRequest} title="Connect GitHub" description={setupEmptyCopy(setup)}>
+    <EmptyState
+      icon={GitPullRequest}
+      title="Connect GitHub"
+      description={translate(setupEmptyCopy(setup))}
+    >
       {setup.error && (
         <p aria-live="polite" className="mb-4 max-w-sm text-caption text-danger">
           {setup.error}
@@ -54,7 +59,7 @@ function PrGithubSetupEmpty({ setup }: { setup: GithubSetupController }) {
       ) : (
         <div className="flex items-center gap-2">
           <Button variant="secondary" disabled={busy} onClick={setup.runPrimaryAction}>
-            {setupActionLabel(setup)}
+            {translate(setupActionLabel(setup))}
           </Button>
           {canCancel && (
             <Button variant="ghost" onClick={setup.cancelAuthentication}>

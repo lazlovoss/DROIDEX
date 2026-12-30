@@ -1,3 +1,4 @@
+import { translate, isChinese } from '../../i18n/language';
 import { useRef, type KeyboardEvent } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { Chat, ChatFilled, DesignCanvas, DesignCanvasFilled } from '@droidex/icons';
@@ -134,13 +135,20 @@ export function ProductSwitch({
             }`}
           >
             <Icon aria-hidden className="size-icon-sm shrink-0" />
-            {label}
+            {translate(label)}
           </button>
         );
         return selected ? (
           radio
         ) : (
-          <Tooltip key={mode} label={`Switch to ${label} (${formatChord(chord)})`}>
+          <Tooltip
+            key={mode}
+            label={
+              isChinese()
+                ? `切换到${translate(label)}（${formatChord(chord)}）`
+                : `Switch to ${label} (${formatChord(chord)})`
+            }
+          >
             {radio}
           </Tooltip>
         );

@@ -1,3 +1,4 @@
+import { translate, useLanguage } from '../../i18n/language';
 // The chat area: the active tab's chat, or its tiles side by side, each with
 // its own transcript and composer. A chat or a tile dragged over a tile can
 // split it, take its place or swap with it; a design opens in a tab instead.
@@ -160,8 +161,9 @@ const TilePane = memo(function TilePane({
   const settingsOpen = useStoreSelector((current) => current.settingsOpen);
   const [starterPreview, setStarterPreview] = useState<string | null>(null);
   const designHome = home?.kind === 'design';
+  useLanguage();
   const homePlaceholder =
-    starterPreview ?? (designHome ? 'Describe a screen, a flow, or a component…' : null);
+    starterPreview ?? (designHome ? translate('Describe a screen, a flow, or a component…') : null);
   if (availability !== 'ready') {
     return (
       <div className="flex min-h-0 flex-1 flex-col">

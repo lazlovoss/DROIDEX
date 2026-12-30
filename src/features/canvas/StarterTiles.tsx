@@ -1,3 +1,4 @@
+import { translate } from '../../i18n/language';
 import { useEffect, type ReactNode } from 'react';
 
 // The two tones a starter's sketch is drawn in: quiet ink for the frame of the
@@ -49,16 +50,16 @@ export function StarterTiles({
             data-snow-ledge
             onClick={() => {
               onPreview(null);
-              onPick(starter.prompt);
+              onPick(translate(starter.prompt));
             }}
             onMouseEnter={() => {
-              onPreview(starter.prompt);
+              onPreview(translate(starter.prompt));
             }}
             onMouseLeave={() => {
               onPreview(null);
             }}
             onFocus={() => {
-              onPreview(starter.prompt);
+              onPreview(translate(starter.prompt));
             }}
             onBlur={() => {
               onPreview(null);
@@ -71,9 +72,11 @@ export function StarterTiles({
               </span>
             </span>
             <span className="flex min-w-0 flex-col px-1.5 pb-1">
-              <span className="truncate text-body-strong text-primary">{starter.label}</span>
+              <span className="truncate text-body-strong text-primary">
+                {translate(starter.label)}
+              </span>
               <span className="truncate text-caption text-muted phone:line-clamp-2 phone:whitespace-normal">
-                {starter.hint}
+                {translate(starter.hint)}
               </span>
             </span>
           </button>

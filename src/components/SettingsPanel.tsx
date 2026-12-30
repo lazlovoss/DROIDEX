@@ -1,3 +1,4 @@
+import { translate, useLanguage, isChinese } from '../i18n/language';
 import { RemoteSettings } from './RemoteSettings';
 import { RemoteBrowserSettings } from './RemoteBrowserSettings';
 import { PersonalisationSettings } from '../features/library/PersonalisationSettings';
@@ -194,6 +195,7 @@ function LaptopOnlySection({ title }: { title: string }) {
 
 /* ── main full-page settings ── */
 export default function SettingsPanel() {
+  useLanguage();
   const dispatch = useStoreDispatch();
   const { mcpCwd } = useStoreSelector((state) => {
     const activeSession = state.activeAppSessionId
@@ -339,7 +341,9 @@ export default function SettingsPanel() {
       break;
   }
 
-  const page = <FoundContext value={found}>{content}</FoundContext>;
+  const page = (
+    <FoundContext value={found && { label: translate(found.label) }}>{content}</FoundContext>
+  );
 
   const search = (
     <div className="px-2 pb-3">
@@ -396,7 +400,9 @@ export default function SettingsPanel() {
       {isSearching && (
         <p role="status" className={groups.length > 0 ? 'sr-only' : 'px-3 text-body text-muted'}>
           {groups.length > 0
-            ? `Found on ${String(groups.length)} ${groups.length === 1 ? 'page' : 'pages'}`
+            ? isChinese()
+              ? `在 ${String(groups.length)} 个页面中找到匹配项`
+              : `Found on ${String(groups.length)} ${groups.length === 1 ? 'page' : 'pages'}`
             : 'No setting matches.'}
         </p>
       )}
@@ -406,13 +412,13 @@ export default function SettingsPanel() {
           if (filtered.length === 0) return null;
           return (
             <div key={group}>
-              <SidebarHeading>{group}</SidebarHeading>
+              <SidebarHeading>{translate(group)}</SidebarHeading>
               <div className="flex flex-col">
                 {filtered.map(({ label, icon: Icon }) => (
                   <Row
                     key={label}
                     icon={<Icon className="size-icon-md" />}
-                    label={label}
+                    label={translate(label)}
                     active={selectedTab === label}
                     aria-current={selectedTab === label ? 'page' : undefined}
                     onClick={() => {

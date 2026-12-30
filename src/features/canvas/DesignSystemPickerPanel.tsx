@@ -1,3 +1,4 @@
+import { translate } from '../../i18n/language';
 // The design-system picker (spec §9): search with a light or dark preview,
 // Auto, the kits chosen recently, the presets and the user's kits, and New
 // design system at the foot. The search field owns the keyboard: the arrows
@@ -169,7 +170,7 @@ function KitOption({
       )}
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="flex min-w-0 items-center gap-1.5">
-          <span className="truncate">{kit.name}</span>
+          <span className="truncate">{kit.kind === 'auto' ? translate('Auto') : kit.name}</span>
           {kit.proposal && (
             <Tooltip label="Proposed changes">
               <span

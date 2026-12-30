@@ -1,3 +1,4 @@
+import { translate, isChinese } from '../../i18n/language';
 import { Suspense, lazy, startTransition, useRef, useState } from 'react';
 import type { Placement } from '@floating-ui/react';
 import { Brain } from '@droidex/icons';
@@ -78,7 +79,7 @@ export function ReasoningChip({
           <span
             className={`composer-level capitalize ${compact ? 'truncate' : ''} ${level === 'ultra' ? 'text-ultra' : ''}`}
           >
-            {level}
+            {isChinese() ? translate(level.charAt(0).toUpperCase() + level.slice(1)) : level}
           </span>
         )}
         {ultracode && <span className="composer-ultracode text-ultra">Ultracode</span>}

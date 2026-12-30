@@ -1,3 +1,4 @@
+import { translate, isChinese } from '../i18n/language';
 import { ChevronDown, Plus, X } from '@droidex/icons';
 import { memo, useCallback, useRef, useState } from 'react';
 import type { ModelInfo } from '@droidex/protocol';
@@ -42,7 +43,7 @@ const RECOMMENDED_LIMIT = 250_000;
 function voiceOptions(known: string[], chosen: string): SelectOption<string>[] {
   const voices = chosen && !known.includes(chosen) ? [...known, chosen] : known;
   return [
-    { value: '', label: 'Harness default' },
+    { value: '', label: translate('Harness default') },
     ...voices.map((voice) => ({
       value: voice,
       label: voice.charAt(0).toUpperCase() + voice.slice(1),
@@ -72,7 +73,7 @@ function TokenLimitSelect({
       value={value === undefined ? '' : String(value)}
       className={width}
       options={[
-        { value: '', label: 'Factory default' },
+        { value: '', label: translate('Factory default') },
         ...limits.map((limit) => ({
           value: String(limit),
           label: `${formatTokenLimit(limit)}${limit === RECOMMENDED_LIMIT ? ' (recommended)' : ''}`,
@@ -345,10 +346,16 @@ export function GeneralSettingsSection() {
     (m) => !(m.id in state.compactionTokenLimitPerModel),
   );
   const modelLabel = (id: string) => state.models.find((m) => m.id === id)?.displayName ?? id;
-  const defaultLimitLabel =
-    state.compactionTokenLimit !== undefined
-      ? `the ${formatTokenLimit(state.compactionTokenLimit)}-token default limit`
-      : "Factory's model-dependent default limit";
+  const limit = state.compactionTokenLimit;
+  const defaultLimitLabel = () => {
+    if (limit === undefined)
+      return isChinese()
+        ? 'Factory 根据模型设置的默认上限'
+        : "Factory's model-dependent default limit";
+    return isChinese()
+      ? `默认上限 ${formatTokenLimit(limit)} Token`
+      : `the ${formatTokenLimit(limit)}-token default limit`;
+  };
 
   return (
     <div>
@@ -358,9 +365,13 @@ export function GeneralSettingsSection() {
       <Card className="mb-8">
         <SettingRow
           label="Enter while working"
-          description={`What Enter does while the agent works. Steer hands the message to the agent at its next step; Queue sends it after the turn. ${
-            touch ? 'Press and hold Send for the other.' : 'Cmd/Ctrl+Enter does the other.'
-          }`}
+          description={
+            isChinese()
+              ? `智能体执行期间，按回车可以引导下一步操作，或将消息排到本轮结束后发送。${touch ? '长按发送可执行另一操作。' : '按 Cmd/Ctrl+Enter 可执行另一操作。'}`
+              : `What Enter does while the agent works. Steer hands the message to the agent at its next step; Queue sends it after the turn. ${
+                  touch ? 'Press and hold Send for the other.' : 'Cmd/Ctrl+Enter does the other.'
+                }`
+          }
         >
           <Select
             label="Enter while working"
@@ -485,16 +496,20 @@ export function GeneralSettingsSection() {
         title="Per-model token limits"
         description={
           <>
-            Override the compaction limit for specific models. Models without an override use{' '}
-            <span className="tabular-nums">{defaultLimitLabel}</span>.
+            {isChinese()
+              ? '为单个模型设置压缩阈值。未设置的模型采用'
+              : 'Override the compaction limit for specific models. Models without an override use '}
+            <span className="tabular-nums">{defaultLimitLabel()}</span>
+            {isChinese() ? '。' : '.'}
           </>
         }
       />
       <Card padded>
         {overrideEntries.length === 0 && (
           <div className="px-1 py-1.5 text-body text-muted">
-            No overrides — every model uses{' '}
-            <span className="tabular-nums">{defaultLimitLabel}</span>.
+            {isChinese() ? '暂无自定义设置，所有模型都采用' : 'No overrides — every model uses '}
+            <span className="tabular-nums">{defaultLimitLabel()}</span>
+            {isChinese() ? '。' : '.'}
           </div>
         )}
 

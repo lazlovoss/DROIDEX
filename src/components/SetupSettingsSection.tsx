@@ -1,3 +1,4 @@
+import { isChinese, translate } from '../i18n/language';
 import { useEffect, useState } from 'react';
 import { useOnboarding } from '../hooks/useOnboarding';
 import { isRemoteClient } from '../lib/desktop';
@@ -40,14 +41,15 @@ export function SetupSettingsSection({ onClose }: { onClose: () => void }) {
   };
 
   const hasUpdate = update !== null && update.status !== 'idle';
-  let updateStatus = `Installed v${appVersion}`;
+  let updateStatus = `${translate('Installed')} v${appVersion}`;
   if (hasUpdate) {
     updateStatus = appUpdateLabel(update);
     if (update.status === 'available') updateStatus = `${update.version} is available`;
     else if (update.status === 'downloading') updateStatus += `, ${String(update.percent)}%`;
     else if (update.status === 'failed') updateStatus += `. ${update.error}`;
   } else if (checkResult === 'failed') updateStatus = "Couldn't check for updates";
-  else if (checkResult === 'current') updateStatus = `v${appVersion} is up to date`;
+  else if (checkResult === 'current')
+    updateStatus = isChinese() ? `v${appVersion} 已是最新版本` : `v${appVersion} is up to date`;
 
   return (
     <div>

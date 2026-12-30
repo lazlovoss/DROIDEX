@@ -1,3 +1,4 @@
+import { translate, isChinese, useLanguage } from '../i18n/language';
 import ComposerDock from './composer/ComposerDock';
 import { canvasIntentForDraft } from '../features/canvas/canvasChatIntent';
 import {
@@ -371,9 +372,13 @@ function resolvePromptPlaceholder(options: {
 }): string {
   // A phone's line has no room for the menu hint, and no keyboard to type it.
   if (options.isSpecMode)
-    return options.phone ? 'Describe what to build…' : 'Describe what to build in spec mode...';
+    return translate(
+      options.phone ? 'Describe what to build…' : 'Describe what to build in spec mode...',
+    );
   if (options.placeholder !== undefined) return options.placeholder;
-  if (options.designComposer) return 'Describe a change to the design…';
+  if (options.designComposer) return translate('Describe a change to the design…');
+  if (isChinese())
+    return options.phone ? '你想做些什么？' : '你想做些什么？（输入 / 选择技能，@ 引用文件）';
   const menuHint = options.phone ? '' : '  (/ for skills, @ for files)';
   return `What would you like to work on?${menuHint}`;
 }
@@ -1097,7 +1102,7 @@ export default function PromptInput({
   const chipModel = primaryModelId ? selectedModel : providerDefault;
   const selectedModelLabel = primaryModelId
     ? (selectedModel?.displayName ?? primaryModelId)
-    : (providerDefault?.displayName ?? 'Default model');
+    : (providerDefault?.displayName ?? translate('Default model'));
   // The chip's own model decides whether its harness offers reasoning at all,
   // whichever provider it belongs to: one that publishes no efforts shows none
   // on the chip and is created with none. That is the provider default when
@@ -1706,6 +1711,7 @@ export default function PromptInput({
   // new chat; it renders as the top section of the composer card.
   const showStartIn = !activeSession && (!!cwd || designComposer);
   const enterSteers = state.liveEnterBehavior === 'steer';
+  useLanguage();
   const promptPlaceholder = resolvePromptPlaceholder({
     isSpecMode,
     designComposer,
