@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { translate } from '../i18n/language';
 import type { FileChange, DiffOp } from '../lib/diff';
-import { displayPath } from '../lib/pathDisplay';
+import { displayPath, splitPath } from '../lib/pathDisplay';
 import { Caret } from './transcript/primitives';
 import { ChangeCount } from './transcript/ChangeCount';
-import { RowBody, RowEnd, RowLine, RowObject, RowVerb, ToolPanel } from './transcript/row';
+import { RowBody, RowEnd, RowLine, RowVerb, ToolPanel } from './transcript/row';
 
 const ADD_FG = 'var(--diff-add-fg)';
 const DEL_FG = 'var(--diff-del-fg)';
@@ -112,6 +112,7 @@ export function DiffCard({
 }) {
   const [open, setOpen] = useState(false);
   const label = displayPath(change.path, cwd);
+  const { dir, name } = splitPath(label);
   const toggle = () => {
     setOpen((value) => !value);
   };
@@ -123,10 +124,15 @@ export function DiffCard({
           type="button"
           aria-expanded={onOpen ? undefined : open}
           onClick={onOpen ?? toggle}
-          className="touch-target flex min-w-0 items-center gap-2 text-left"
+          className="group/file touch-target flex min-w-0 items-center gap-2 text-left"
         >
           <ChangeVerb verb={change.verb} running={running} />
-          <RowObject title={change.path}>{label}</RowObject>
+          <span title={change.path} className="min-w-0 truncate">
+            {dir && <span className="text-muted/70">{dir}</span>}
+            <span className="text-link underline decoration-transparent underline-offset-2 transition-colors can-hover:group-hover/file:decoration-current">
+              {name}
+            </span>
+          </span>
         </button>
         <button
           type="button"

@@ -53,6 +53,12 @@ export function pathFileName(path: string): string {
   return slash >= 0 ? normalized.slice(slash + 1) : normalized;
 }
 
+export function splitPath(path: string): { dir: string; name: string } {
+  const slash = path.lastIndexOf('/');
+  if (slash < 0 || slash === path.length - 1) return { dir: '', name: path };
+  return { dir: path.slice(0, slash + 1), name: path.slice(slash + 1) };
+}
+
 // Return a workspace-relative path for the root-bound Files preview API.
 // Its host-side realpath checks also reject symlink escapes before reading.
 export function relativeWorkspaceFilePath(path: string, cwd: string): string {

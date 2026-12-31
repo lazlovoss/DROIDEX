@@ -145,13 +145,13 @@ const STEP_STATUS: Record<TodoItem['status'], string> = {
 };
 
 function stepTone(step: TodoItem, active: boolean): string {
-  if (active) return 'text-primary';
+  if (active) return 'font-medium text-prose-heading';
   return step.status === 'completed' ? 'text-secondary' : 'text-muted';
 }
 
 function StepMark({ done, active }: { done: boolean; active: boolean }) {
   if (active)
-    return <Spinner className="size-icon-sm text-primary motion-safe:animate-spin-slow" />;
+    return <Spinner className="size-icon-sm text-prose-heading motion-safe:animate-spin-slow" />;
   const Icon = done ? CircleCheckFilled : CircleDashed;
   return <Icon className="size-icon-sm text-muted opacity-70" />;
 }

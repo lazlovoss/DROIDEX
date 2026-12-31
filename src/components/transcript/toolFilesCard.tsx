@@ -76,11 +76,11 @@ function ToolFileChip({
       <span className={`max-w-40 truncate${reading ? ' shimmer-text' : ''}`}>{name}</span>
     </>
   );
-  const look = `${CHIP_LOOK} text-secondary${entering ? ' chip-enter' : ''}`;
+  const look = `${CHIP_LOOK}${entering ? ' chip-enter' : ''}`;
   const inViewer = image !== null || elsewhere !== null;
   if (!inViewer && !(onOpen && inWorkspace)) {
     return (
-      <span title={path} className={look}>
+      <span title={path} className={`${look} text-secondary`}>
         {body}
       </span>
     );
@@ -104,7 +104,7 @@ function ToolFileChip({
         else if (elsewhere !== null) openFiles({ kind: 'file', path: elsewhere, name });
         else onOpen?.(file);
       }}
-      className={`${look} touch-target hover:bg-elevated hover:text-primary`}
+      className={`${look} touch-target text-link hover:bg-elevated`}
     >
       {body}
     </button>
