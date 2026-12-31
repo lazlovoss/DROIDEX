@@ -101,7 +101,7 @@ export function ThinkingItem({
         <Caret open={open} />
       </RowToggle>
       <RowBody open={open}>
-        <div className="text-body text-quiet whitespace-pre-wrap break-words">
+        <div className="rounded-lg bg-surface px-3.5 py-2.5 text-body leading-relaxed text-secondary whitespace-pre-wrap break-words phone:px-3">
           {text}
           {active && <StreamingCaret />}
         </div>

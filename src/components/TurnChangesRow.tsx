@@ -94,15 +94,23 @@ export default function TurnChangesRow({
                   disabled={!onOpenFile}
                   onClick={() => onOpenFile?.(file.path, file)}
                   title={file.path}
-                  className="flex w-full min-w-0 items-center gap-2.5 px-3 py-1.5 text-left text-label transition-colors enabled:hover:bg-elevated/50 disabled:cursor-default"
+                  className="group/file flex w-full min-w-0 items-center gap-2.5 px-3 py-1.5 text-left text-label transition-colors enabled:hover:bg-elevated/50 disabled:cursor-default"
                 >
                   <Suspense
                     fallback={<File className="size-icon-sm shrink-0 text-muted" aria-hidden />}
                   >
                     <FileTypeIcon filename={name} className="size-icon-sm shrink-0" />
                   </Suspense>
-                  <span className="shrink-0 text-primary">{name}</span>
-                  <span className="min-w-0 flex-1 truncate text-muted">{folder}</span>
+                  <span
+                    className={`shrink-0 ${
+                      onOpenFile
+                        ? 'text-link underline decoration-transparent underline-offset-2 transition-colors can-hover:group-hover/file:decoration-current'
+                        : 'text-primary'
+                    }`}
+                  >
+                    {name}
+                  </span>
+                  <span className="min-w-0 flex-1 truncate text-muted/70">{folder}</span>
                   <ChangeCount added={file.added} removed={file.removed} />
                 </button>
               </li>

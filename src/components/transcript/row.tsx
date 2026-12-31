@@ -55,7 +55,6 @@ export function RowLine({ children }: { children: ReactNode }) {
  *  call that did not happen says so in the muted tone. */
 export function RowVerb({
   live = false,
-  failed = false,
   className,
   children,
 }: {
@@ -64,9 +63,7 @@ export function RowVerb({
   className?: string;
   children: ReactNode;
 }) {
-  let tone = 'text-secondary';
-  if (failed) tone = 'text-muted';
-  if (live) tone = 'shimmer-text font-medium';
+  const tone = live ? 'shimmer-text font-medium' : 'text-muted';
   return <span className={cn('shrink-0', tone, className)}>{children}</span>;
 }
 

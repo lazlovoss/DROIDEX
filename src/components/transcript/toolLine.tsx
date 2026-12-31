@@ -9,7 +9,7 @@ import {
   type ToolCallLabel,
 } from '../../lib/tools';
 import type { OpenReviewFileHandler } from '../../lib/reviewFocus';
-import { compactPath } from '../../lib/pathDisplay';
+import { compactPath, splitPath } from '../../lib/pathDisplay';
 import { LazyBoundary } from '../ui/LazyBoundary';
 import { Caret, ChatSkeleton, InterruptedTag } from './primitives';
 import {
@@ -43,14 +43,19 @@ function ToolTarget({
   if (call.objectKind !== 'path') {
     return <RowObject title={call.object}>{call.object}</RowObject>;
   }
-  const shown = compactPath(call.object);
-  const slash = shown.lastIndexOf('/');
-  const dir = slash >= 0 ? shown.slice(0, slash + 1) : '';
-  const name = slash >= 0 ? shown.slice(slash + 1) : shown;
+  const { dir, name } = splitPath(compactPath(call.object));
   const parts = (
     <>
-      {dir && <span className="text-muted/50">{dir}</span>}
-      <span className="text-muted transition-colors group-hover/path:text-primary">{name}</span>
+      {dir && <span className="text-muted/70">{dir}</span>}
+      <span
+        className={
+          onOpenReviewFile
+            ? 'text-link underline decoration-transparent underline-offset-2 transition-colors can-hover:group-hover/path:decoration-current'
+            : 'text-secondary'
+        }
+      >
+        {name}
+      </span>
     </>
   );
   if (!onOpenReviewFile) return <span className="min-w-0 truncate">{parts}</span>;

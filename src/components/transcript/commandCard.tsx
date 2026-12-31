@@ -81,8 +81,14 @@ export function ToolCallCard({
     <ToolPanel className="text-code">
       {(code ?? status) && (
         <div className="flex min-w-0 items-baseline gap-2 font-mono">
-          {prompt && <span className="select-none text-muted">$</span>}
-          <span className="min-w-0 flex-1 whitespace-pre-wrap break-words text-primary">
+          {prompt && (
+            <span className={`select-none ${failed ? 'text-muted' : 'text-prose-code'}`}>$</span>
+          )}
+          <span
+            className={`min-w-0 flex-1 whitespace-pre-wrap break-words ${
+              failed ? 'text-primary' : 'text-prose-code'
+            }`}
+          >
             {code}
           </span>
           {status && <span className="shrink-0 font-sans text-caption text-muted">{status}</span>}
@@ -160,11 +166,19 @@ export function CommandLine({
   const failed = error && !live;
   const label = (
     <>
-      {failed ? <FailedMark /> : <SquareTerminal className="size-icon-sm shrink-0 text-muted" />}
+      {failed ? (
+        <FailedMark />
+      ) : (
+        <SquareTerminal className="size-icon-sm shrink-0 text-prose-code" />
+      )}
       <RowVerb live={live} failed={failed}>
         {live ? 'Running' : 'Ran'}
       </RowVerb>
-      <RowObject>{command}</RowObject>
+      {failed ? (
+        <RowObject>{command}</RowObject>
+      ) : (
+        <code className="exec-command min-w-0 truncate">{command}</code>
+      )}
     </>
   );
   // Captured output stays reachable even while the call is still running.

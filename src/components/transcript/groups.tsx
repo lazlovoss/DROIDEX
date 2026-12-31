@@ -242,7 +242,9 @@ export function DiffGroup({
       >
         <span
           className={`min-w-0 truncate tabular-nums ${
-            writing ? 'shimmer-text font-medium' : 'text-muted group-hover:text-secondary'
+            writing
+              ? 'shimmer-text font-medium'
+              : 'font-medium text-prose-heading transition-opacity group-hover:opacity-85'
           }`}
         >
           {label}
@@ -256,7 +258,7 @@ export function DiffGroup({
       <RowBody open={open}>
         {/* Gated on writing, not session liveness: adding the class to a settled
             group would replay the entrance on every card already shown. */}
-        <div className={`space-y-2.5${writing ? ' tool-rows-live' : ''}`}>
+        <div className={`space-y-2${writing ? ' tool-rows-live' : ''}`}>
           {shown.map((c) => (
             <DiffCard
               key={c.event.id}

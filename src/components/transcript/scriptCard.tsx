@@ -145,7 +145,7 @@ export function ScriptLine({
         {failed ? (
           <FailedMark />
         ) : (
-          <SquareTerminal aria-hidden="true" className="size-icon-sm shrink-0 text-muted" />
+          <SquareTerminal aria-hidden="true" className="size-icon-sm shrink-0 text-prose-code" />
         )}
         <RowVerb live={running} failed={failed}>
           {running ? call.liveVerb : call.verb}
