@@ -2,7 +2,6 @@ import { useId, useRef } from 'react';
 import { AlertTriangle } from '@droidex/icons';
 
 import type { BypassConfirmScope } from './AutonomySelector';
-import { translate } from '../i18n/language';
 import { Button } from './ui/Button';
 import { Dialog, DialogActions, DialogTitle } from './ui/Dialog';
 
@@ -42,7 +41,7 @@ export default function BypassConfirmDialogContent({
     >
       <DialogTitle>Enable bypass permissions?</DialogTitle>
       <p id={descriptionId} className="mt-3 text-body text-secondary">
-        {translate(BYPASS_CONFIRM_COPY[scope])}
+        {BYPASS_CONFIRM_COPY[scope]}
       </p>
       <div className="mt-4 flex items-start gap-3 rounded-lg bg-danger-soft p-4">
         <AlertTriangle className="mt-0.5 size-icon-sm shrink-0 text-danger" aria-hidden="true" />

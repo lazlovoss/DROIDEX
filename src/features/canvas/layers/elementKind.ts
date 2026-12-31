@@ -14,7 +14,6 @@ import {
   Vector,
   type IconComponent,
 } from '@droidex/icons';
-import { translate } from '../../../i18n/language';
 import type { OutlineNode } from '@droidex/protocol';
 
 type LayerKind =
@@ -56,8 +55,7 @@ const BREAK_TAGS = new Set(['hr', 'br', 'wbr']);
 
 /** A row's kind: the icon it shows and the name a screen reader hears after its label. */
 export function layerKind(node: OutlineNode): { icon: IconComponent; label: string } {
-  const kind = KINDS[kindOf(node)];
-  return { icon: kind.icon, label: translate(kind.label) };
+  return KINDS[kindOf(node)];
 }
 
 function kindOf(node: OutlineNode): LayerKind {

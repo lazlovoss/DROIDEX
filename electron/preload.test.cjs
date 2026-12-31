@@ -140,7 +140,6 @@ const invokeContract = [
     'window-appearance-set',
     { translucent: true, backgroundColor: '#0a0a0a' },
   ],
-  ['setUiLanguage', ['zh-CN'], 'ui-language-set', { language: 'zh-CN' }],
   ['getAppUpdate', [], 'app-update-get', undefined],
   ['checkAppUpdate', [true], 'app-update-check', true],
   ['downloadAppUpdate', [], 'app-update-download', undefined],

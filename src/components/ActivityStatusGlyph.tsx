@@ -13,7 +13,6 @@ import {
   type IconComponent,
 } from '@droidex/icons';
 import { ACTIVITY_LABELS, type ActivityStatus } from '../lib/sidebarActivity';
-import { translate } from '../i18n/language';
 import { Spinner } from './ui/Spinner';
 
 export type GlyphStatus = ActivityStatus | 'queued' | 'waiting';
@@ -95,7 +94,7 @@ export function ActivityStatusGlyph({
   // Skip the announcement when the adjacent label already names the status.
   decorative?: boolean;
 }) {
-  const label = decorative ? undefined : translate(LABELS[status]);
+  const label = decorative ? undefined : LABELS[status];
   if (asksUser(status))
     return <StateDot asking label={label} className={`w-icon-sm ${className}`} />;
   const look = `size-icon-sm shrink-0 ${TONE[status]} ${className}`;

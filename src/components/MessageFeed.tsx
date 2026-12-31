@@ -12,7 +12,6 @@ import {
   type ReactNode,
   type RefObject,
 } from 'react';
-import { translate, translateTemplate } from '../i18n/language';
 import { ChatDraftContext } from '../features/composer-drafts/chatDraft';
 import { Button } from './ui/Button';
 import { Card } from './ui/Card';
@@ -78,7 +77,7 @@ const InlineSpecCard = memo(function InlineSpecCard({
 }) {
   const [expanded, setExpanded] = useState(false);
   const title = useMemo(
-    () => /^#{1,3}\s+(.+)$/m.exec(content)?.[1]?.trim() ?? translate('Specification'),
+    () => /^#{1,3}\s+(.+)$/m.exec(content)?.[1]?.trim() ?? 'Specification',
     [content],
   );
   const sections = useMemo(() => (content.match(/^#{1,3}\s+/gm) ?? []).length, [content]);
@@ -91,7 +90,7 @@ const InlineSpecCard = memo(function InlineSpecCard({
           setExpanded((e) => !e);
         }}
         title={title}
-        meta={sections > 0 ? translateTemplate('{0} sections', [String(sections)]) : undefined}
+        meta={sections > 0 ? `${String(sections)} sections` : undefined}
         action={
           onOpenWiki && (
             <Button size="sm" onClick={onOpenWiki}>
@@ -499,10 +498,10 @@ function hasRunningFold(items: readonly FeedItem[]): boolean {
 }
 
 function feedWorkingLabel(last: FeedItem | undefined, pollingSubagents: boolean): string {
-  if (pollingSubagents) return translate('Checking subagents');
-  if (last?.type === 'tools') return translate('Running');
-  if (last?.type === 'diff' || last?.type === 'diffs') return translate('Updating files');
-  return translate('Working');
+  if (pollingSubagents) return 'Checking subagents';
+  if (last?.type === 'tools') return 'Running';
+  if (last?.type === 'diff' || last?.type === 'diffs') return 'Updating files';
+  return 'Working';
 }
 
 function isOwnReply(item: FeedItem): boolean {

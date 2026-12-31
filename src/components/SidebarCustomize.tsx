@@ -9,7 +9,6 @@ import {
   DEFAULT_SIDEBAR_PREFERENCES,
   type SidebarActivityPreferences,
 } from '../lib/sidebarActivity';
-import { translate } from '../i18n/language';
 
 const LazyMenu = lazy(() => import('./SidebarCustomizeMenu'));
 
@@ -95,12 +94,7 @@ export function SidebarCustomize({
       {!inHeading && (
         <div className="ml-5 mr-3.5 flex min-h-control-md items-center gap-2">
           <span className="flex-1 text-label text-muted">
-            {unreadOnly
-              ? 'Unread'
-              : (() => {
-                  const viewLabel = VIEW_LABELS[preferences.view];
-                  return viewLabel ? translate(viewLabel) : null;
-                })()}
+            {unreadOnly ? 'Unread' : VIEW_LABELS[preferences.view]}
           </span>
           {unreadOnly && unreadCount > 0 && (
             <button

@@ -2,7 +2,6 @@ import { AlertTriangle, Trash } from '@droidex/icons';
 import { Spinner } from './ui/Spinner';
 import { useRef } from 'react';
 import { worktreeName } from '../lib/git';
-import { translate } from '../i18n/language';
 import type { GitWorktree } from '../types/vcs';
 import { Button } from './ui/Button';
 import { Dialog, DialogActions, DialogTitle } from './ui/Dialog';
@@ -19,14 +18,14 @@ interface WorktreeRemovalDialogProps {
 }
 
 function removalTitle(isChecking: boolean, hasUnsavedChanges: boolean): string {
-  if (isChecking || !hasUnsavedChanges) return translate('Delete this worktree?');
-  return translate('Delete worktree and discard changes?');
+  if (isChecking || !hasUnsavedChanges) return 'Delete this worktree?';
+  return 'Delete worktree and discard changes?';
 }
 
 function removalActionLabel(isChecking: boolean, hasUnsavedChanges: boolean): string {
-  if (isChecking) return translate('Checking…');
-  if (hasUnsavedChanges) return translate('Delete anyway');
-  return translate('Delete worktree');
+  if (isChecking) return 'Checking…';
+  if (hasUnsavedChanges) return 'Delete anyway';
+  return 'Delete worktree';
 }
 
 function RemovalStatus({

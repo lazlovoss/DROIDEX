@@ -8,7 +8,6 @@ import {
   HISTORY_UNAVAILABLE_MESSAGE,
 } from '../lib/historyStatusCopy';
 import { hasConnectedAgentTransport } from '../lib/runtimeHealth';
-import { translate, useLanguage } from '../i18n/language';
 import type { StandingToast } from '../lib/toast';
 
 // A reconnect usually takes less than this, and then nothing needs saying.
@@ -19,7 +18,6 @@ const PASSING_MS = 1500;
  * toast corner, so a state coming and going never moves the window's content.
  */
 export default function RuntimeStatusBanner() {
-  useLanguage();
   const health = useRuntimeHealth();
   const history = useHistoryHealth();
   const [seenHealthy, setSeenHealthy] = useState(false);
@@ -46,15 +44,13 @@ const PERSISTENCE_MESSAGES = {
 };
 
 function warning(message: string | undefined): StandingToast | null {
-  return message ? { message: translate(message), variant: 'warning' } : null;
+  return message ? { message, variant: 'warning' } : null;
 }
 
-function restartingNotice(): StandingToast {
-  return {
-    message: translate('Agent runtime is restarting. History, files, and notes stay available.'),
-    variant: 'loading',
-  };
-}
+const RESTARTING: StandingToast = {
+  message: 'Agent runtime is restarting. History, files, and notes stay available.',
+  variant: 'loading',
+};
 
 function runtimeNotice(
   lifecycle: ReturnType<typeof useRuntimeHealth>['lifecycle'],
@@ -65,9 +61,9 @@ function runtimeNotice(
 ): StandingToast | null {
   switch (lifecycle) {
     case 'restarting':
-      return restartingNotice();
+      return RESTARTING;
     case 'starting':
-      return seenHealthy ? restartingNotice() : null;
+      return seenHealthy ? RESTARTING : null;
     case 'recovery-required':
       return warning(
         reason ?? 'Agent runtime needs recovery. Restart DROIDEX if sending a message still fails.',
@@ -77,7 +73,7 @@ function runtimeNotice(
     case 'healthy':
     case 'degraded':
       return transport === 'disconnected' && hasConnected
-        ? { message: translate('Reconnecting to the agent runtime…'), variant: 'loading' }
+        ? { message: 'Reconnecting to the agent runtime…', variant: 'loading' }
         : null;
   }
 }

@@ -12,7 +12,6 @@ import {
 import type { GithubAvailability } from '../../types/vcs';
 import type { GithubSetupAction } from '../../hooks/useGithubSetup';
 import { useGithubAuthCodeCopy } from '../../hooks/useGithubAuthCodeCopy';
-import { translate } from '../../i18n/language';
 import { Button } from '../ui/Button';
 import { Popover } from '../ui/Popover';
 
@@ -44,54 +43,48 @@ function setupContent(
 ): SetupContent {
   if (action === 'installing') {
     return {
-      title: translate('GitHub CLI required'),
-      description: translate('Install GitHub CLI to load pull requests, checks, and comments.'),
-      label: translate('Installing…'),
+      title: 'GitHub CLI required',
+      description: 'Install GitHub CLI to load pull requests, checks, and comments.',
+      label: 'Installing…',
       icon: 'busy',
     };
   }
   if (action === 'authenticating') {
     if (authCode) {
       return {
-        title: translate('Connect GitHub'),
-        description: translate('GitHub is waiting for the one-time code shown here.'),
-        label: translate('Show sign-in code'),
+        title: 'Connect GitHub',
+        description: 'GitHub is waiting for the one-time code shown here.',
+        label: 'Show sign-in code',
         icon: 'signin',
       };
     }
     return {
-      title: translate('Connect GitHub'),
-      description: translate(
-        'Sign in through GitHub CLI to load pull requests, checks, and comments.',
-      ),
-      label: translate('Waiting for GitHub…'),
+      title: 'Connect GitHub',
+      description: 'Sign in through GitHub CLI to load pull requests, checks, and comments.',
+      label: 'Waiting for GitHub…',
       icon: 'busy',
     };
   }
   if (availability.installed) {
     return {
-      title: translate('Connect GitHub'),
-      description: translate(
-        'Sign in through GitHub CLI to load pull requests, checks, and comments.',
-      ),
-      label: translate('Sign in to GitHub'),
+      title: 'Connect GitHub',
+      description: 'Sign in through GitHub CLI to load pull requests, checks, and comments.',
+      label: 'Sign in to GitHub',
       icon: 'signin',
     };
   }
   if (availability.installMethod === 'manual') {
     return {
-      title: translate('GitHub CLI required'),
-      description: translate(
-        'Use the official installation page, then return here to check GitHub CLI.',
-      ),
-      label: translate(manualGuideOpened ? 'Check installation' : 'Install GitHub CLI'),
+      title: 'GitHub CLI required',
+      description: 'Use the official installation page, then return here to check GitHub CLI.',
+      label: manualGuideOpened ? 'Check installation' : 'Install GitHub CLI',
       icon: 'external',
     };
   }
   return {
-    title: translate('GitHub CLI required'),
-    description: translate('Install GitHub CLI to load pull requests, checks, and comments.'),
-    label: translate('Install GitHub CLI'),
+    title: 'GitHub CLI required',
+    description: 'Install GitHub CLI to load pull requests, checks, and comments.',
+    label: 'Install GitHub CLI',
     icon: 'download',
   };
 }

@@ -7,7 +7,6 @@
 
 import { useRef, type PointerEvent } from 'react';
 import type { AnnotationDraft, AnnotationRect, CanvasFrame } from '@droidex/protocol';
-import { translate, translateTemplate } from '../../i18n/language';
 import {
   draftBounds,
   isTextDraft,
@@ -167,8 +166,9 @@ function Mark({
 /** What a mark is, its words, who drew it and the frame its middle sits on. */
 function markName({ draft, author }: ShownMark, frames: AnnotationLayerProps['frames']): string {
   const arrow = draft.kind === 'line' && (draft.arrowStart || draft.arrowEnd);
-  const kind = translate(arrow ? 'Arrow' : KIND_NAMES[draft.kind]);
-  const words = isTextDraft(draft) ? translateTemplate('{0} “{1}”', [kind, draft.text]) : kind;
+  const kind = arrow ? 'Arrow' : KIND_NAMES[draft.kind];
+  const words = isTextDraft(draft) ? `${kind} “${draft.text}”` : kind;
+  const by = author.kind === 'agent' ? ' by the agent' : '';
   const { x, y, width, height } = draftBounds(draft);
   const middle = { x: x + width / 2, y: y + height / 2 };
   const under = frames.findLast(
@@ -178,10 +178,7 @@ function markName({ draft, author }: ShownMark, frames: AnnotationLayerProps['fr
       middle.y >= rect.y &&
       middle.y <= rect.y + rect.height,
   );
-  const target = under ? under.name : translate('the board');
-  return author.kind === 'agent'
-    ? translateTemplate('{0} by the agent, on {1}', [words, target])
-    : translateTemplate('{0}, on {1}', [words, target]);
+  return `${words}${by}, on ${under ? under.name : 'the board'}`;
 }
 
 /** A shape, line or stroke, with a wider invisible copy of it that takes the press. */

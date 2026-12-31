@@ -1,4 +1,3 @@
-import { translate, translateTemplate } from '../../i18n/language';
 import type { ReactNode } from 'react';
 import { autoFixPrompt, BOT_DEFAULT_NAME } from '@droidex/protocol';
 
@@ -86,7 +85,7 @@ const FIRST_SENTENCE = /^[^\n]*?[.!?](?=\s)/;
 export function statusNotice(text: string): ChatNotice | undefined {
   if (MCP_STATUS.test(text))
     return {
-      lead: translate('Some tools are unavailable'),
+      lead: 'Some tools are unavailable',
       body: text,
       preview: [...text.matchAll(MCP_SERVER)].map((server) => server[1]).join(', '),
     };
@@ -121,15 +120,7 @@ export function chatNotices(
   if (toItsAgent) return [{ lead: BOT_DEFAULT_NAME, body: unescaped(toItsAgent), from: 'bot' }];
   if (text.startsWith(REPORT_PREFIX)) return reports(text);
   const autoFix = autoFixPrompt.exec(text);
-  if (autoFix) {
-    return [
-      {
-        lead: translateTemplate('Auto-fix on PR #{0}', [autoFix[2]]),
-        body: '',
-        preview: autoFix[3],
-      },
-    ];
-  }
+  if (autoFix) return [{ lead: `Auto-fix on PR #${autoFix[2]}`, body: '', preview: autoFix[3] }];
   // One message: its head is the second line, and everything after it is the
   // message, however much of it looks like another head.
   const fromBot = text.startsWith(BOT_MESSAGE_PREFIX);
@@ -153,7 +144,7 @@ export function chatNotices(
 
 function startedNotice(starter: string, body: string): ChatNotice {
   return OTHER_STARTER.test(starter)
-    ? { lead: translateTemplate('Started by {0}', [starter.replace(CHAT_ID, '')]), body }
+    ? { lead: `Started by ${starter.replace(CHAT_ID, '')}`, body }
     : { lead: starter, body, from: 'bot' };
 }
 
@@ -173,8 +164,8 @@ function reports(text: string): ChatNotice[] | null {
     const body = lines.slice(index + 1, index + 1 + count).join('\n');
     index += count;
     found.push({
-      lead: translateTemplate('Report from {0}', [head[1]]),
-      body: head[2] === 'failed' ? translateTemplate('Failed: {0}', [body]) : body,
+      lead: `Report from ${head[1]}`,
+      body: head[2] === 'failed' ? `Failed: ${body}` : body,
     });
   }
   return shown(found);
@@ -235,15 +226,9 @@ function wakes(text: string, heading: RegExp, describe: DescribeWake): ChatNotic
 function reporter(report: string): ChatNotice {
   const asking = WORKER_ASKING.exec(report);
   const asked = WORKER_ASKED.exec(report);
-  let lead = translate(WORKER_WAKE);
-  if (asking) {
-    lead =
-      asking[2] === 'for permission'
-        ? translateTemplate('{0} is asking for permission', [asking[1]])
-        : translateTemplate('{0} is asking a question', [asking[1]]);
-  } else if (asked) {
-    lead = translateTemplate('{0} asked the lead', [asked[1]]);
-  }
+  let lead = WORKER_WAKE;
+  if (asking) lead = `${asking[1]} is asking ${asking[2]}`;
+  else if (asked) lead = `${asked[1]} asked the lead`;
   return { lead, body: '' };
 }
 
@@ -265,8 +250,8 @@ function legacyBrief(text: string): ChatNotice | null {
 
 function legacyBriefLead(head: string): string {
   if (head.startsWith(LEGACY_THREAD_BRIEF_PREFIX))
-    return translate('Task from the chat that started this agent');
+    return 'Task from the chat that started this agent';
   if (!head.startsWith(LEGACY_CHAT_BRIEF_PREFIX)) return '';
   const owner = LEGACY_STARTED_BY.exec(head)?.[1].trim();
-  return owner ? translateTemplate('Task from {0}', [owner]) : translate('Task from another chat');
+  return owner ? `Task from ${owner}` : 'Task from another chat';
 }

@@ -9,7 +9,6 @@ import {
   type McpServerInfo,
 } from '@droidex/protocol';
 
-import { translate } from '../../../i18n/language';
 import { Button } from '../../../components/ui/Button';
 import { Card } from '../../../components/ui/Card';
 import { SectionHeader } from '../../../components/ui/SectionHeader';
@@ -114,7 +113,7 @@ export function ConnectorSection({
                   key={name}
                   host={host}
                   label={label}
-                  about={translate(ABOUT[id])}
+                  about={ABOUT[id]}
                   problem={problems[name]}
                   action={
                     <Button

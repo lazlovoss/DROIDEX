@@ -4,8 +4,7 @@
 // picked, then the fields the panel adds.
 
 import { useMemo, type ReactNode } from 'react';
-import { isChinese } from '../../i18n/language';
-import { localizedBlurSteps } from './elementPanelChoices';
+import { BLUR_STEPS } from './elementPanelChoices';
 import { Labelled, Section } from './ElementPanelRows';
 import { blurOf, isOpaque } from './panelValues';
 import { ShadowRows } from './ShadowRows';
@@ -33,15 +32,13 @@ export function ElementEffects({
   onHover,
   children,
 }: ElementEffectsProps) {
-  const lang = isChinese() ? 'zh-CN' : 'en';
-  const blurSteps = useMemo(() => localizedBlurSteps(), [lang]);
   const filterOptions = useMemo(
-    () => [...(tokenOptions('filter') ?? []), ...blurSteps],
-    [tokenOptions, blurSteps],
+    () => [...(tokenOptions('filter') ?? []), ...BLUR_STEPS],
+    [tokenOptions],
   );
   const backdropOptions = useMemo(
-    () => [...(tokenOptions('backdropFilter') ?? []), ...blurSteps],
-    [tokenOptions, blurSteps],
+    () => [...(tokenOptions('backdropFilter') ?? []), ...BLUR_STEPS],
+    [tokenOptions],
   );
   const backdrop = blurOf(value('backdropFilter'));
   // A previewed fill token is named, not a colour; its option holds the colour.

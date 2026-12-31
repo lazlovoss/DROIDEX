@@ -1,4 +1,4 @@
-import { translate, translateTemplate } from '../i18n/language';
+import { translate } from '../i18n/language';
 // Settings → Keyboard. One row per rebindable app action; the bindings
 // themselves live in lib/shortcuts.
 
@@ -68,17 +68,14 @@ export function KeyboardShortcutsSettings() {
         {SHORTCUT_DEFINITIONS.map((definition) => {
           const active = capturing === definition.action;
           const conflicts = conflictingActions(bindings, definition.action);
-          const localizedLabel = translate(definition.label);
           return (
             <SettingRow
               key={definition.action}
-              label={localizedLabel}
+              label={translate(definition.label)}
               description={
                 conflicts.length > 0 ? (
                   <span className="text-warning">
-                    {translateTemplate('Also bound to {0}.', [
-                      conflicts.map((other) => translate(other.label)).join(', '),
-                    ])}
+                    Also bound to {conflicts.map((other) => other.label).join(', ')}.
                   </span>
                 ) : undefined
               }
@@ -95,10 +92,8 @@ export function KeyboardShortcutsSettings() {
                   size="sm"
                   aria-label={
                     active
-                      ? translateTemplate('Cancel changing the {0} shortcut', [
-                          localizedLabel.toLowerCase(),
-                        ])
-                      : translateTemplate('Change the {0} shortcut', [localizedLabel.toLowerCase()])
+                      ? `Cancel changing the ${definition.label.toLowerCase()} shortcut`
+                      : `Change the ${definition.label.toLowerCase()} shortcut`
                   }
                   onClick={() => {
                     setCapturing(active ? null : definition.action);

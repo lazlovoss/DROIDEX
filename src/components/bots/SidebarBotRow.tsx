@@ -6,7 +6,6 @@ import { Row } from '../ui/Row';
 import { openBotChat, useBotChatOpen } from './botChatOpen';
 import { reactBot } from './botReactions';
 import { MOOD_LABEL } from './moodLabels';
-import { translate, translateTemplate } from '../../i18n/language';
 import { MoodMark } from './kit/MoodMark';
 import { useBotStatus } from './botStatus';
 import { BOT_ID } from './chat/botUi';
@@ -74,8 +73,8 @@ export function SidebarBotRow({ onOpen }: { onOpen?: () => void }) {
 
   const label = [
     chat.name,
-    chat.met ? translate(MOOD_LABEL[chat.mood]) : translate('new'),
-    unread && translateTemplate('{0} unread', [String(chat.unread)]),
+    chat.met ? MOOD_LABEL[chat.mood] : 'new',
+    unread && `${String(chat.unread)} unread`,
   ]
     .filter(Boolean)
     .join(', ');

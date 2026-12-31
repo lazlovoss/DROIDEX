@@ -1,4 +1,3 @@
-import { translate, translateTemplate } from '../i18n/language';
 import { getBridgeInfo, onSidecarStatus, openBridgeSocket } from './desktop';
 import type { BridgeSocket, SidecarSupervisorSnapshot } from './desktopContract';
 import { noteBridgeEventReceived } from './rendererPerf';
@@ -195,9 +194,8 @@ export class Bridge {
           {
             type: 'connection',
             status: 'error',
-            message: translate(
+            message:
               'This page and the agent runtime are different DROIDEX versions. Update DROIDEX on your laptop, then reload.',
-            ),
           },
         ]);
         return;
@@ -248,9 +246,7 @@ export class Bridge {
       {
         type: 'error',
         code: 'bridge.resync_required',
-        message: translate(
-          'The renderer sent an invalid event resume cursor and started a fresh stream.',
-        ),
+        message: 'The renderer sent an invalid event resume cursor and started a fresh stream.',
         recoverable: false,
       },
     ]);
@@ -274,9 +270,8 @@ export class Bridge {
       {
         type: 'error',
         code: 'bridge.resync_required',
-        message: translate(
+        message:
           'The agent runtime sent a malformed event batch. Reconnecting with a fresh cursor.',
-        ),
         recoverable: true,
       },
     ]);
@@ -293,7 +288,7 @@ export class Bridge {
         type: 'error',
         code: 'bridge.invalid_reply',
         requestId: parsed.requestId,
-        message: translateTemplate('The agent runtime sent a malformed {0} reply.', [type]),
+        message: `The agent runtime sent a malformed ${type} reply.`,
         recoverable: true,
       },
     ]);
@@ -447,10 +442,7 @@ function eventsFromSnapshot(message: BridgeSnapshotMessage): ServerEvent[] {
     events.push({
       type: 'error',
       code: 'history.unavailable',
-      message: translateTemplate(
-        'Canonical history could not open: {0} History reads and writes are disabled. Quit DROIDEX, repair storage or restore a backup, then restart. Do not delete the canonical database.',
-        [unavailableReason],
-      ),
+      message: `Canonical history could not open: ${unavailableReason} History reads and writes are disabled. Quit DROIDEX, repair storage or restore a backup, then restart. Do not delete the canonical database.`,
       recoverable: false,
     });
   }
@@ -459,10 +451,7 @@ function eventsFromSnapshot(message: BridgeSnapshotMessage): ServerEvent[] {
     events.push({
       type: 'error',
       code: 'history.search_unavailable',
-      message: translateTemplate(
-        'History search is unavailable: {0} Canonical session history is unaffected.',
-        [searchUnavailableReason],
-      ),
+      message: `History search is unavailable: ${searchUnavailableReason} Canonical session history is unaffected.`,
       recoverable: false,
     });
   }
@@ -496,9 +485,7 @@ function eventsFromSnapshot(message: BridgeSnapshotMessage): ServerEvent[] {
       code: 'history.unflushed_work',
       message:
         message.snapshot.persistence.message ??
-        translate(
-          'The previous agent runtime exited with unflushed history. Restored sessions use the last durable snapshot.',
-        ),
+        'The previous agent runtime exited with unflushed history. Restored sessions use the last durable snapshot.',
       recoverable: true,
     });
   }

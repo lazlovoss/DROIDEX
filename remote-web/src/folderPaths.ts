@@ -1,5 +1,3 @@
-import { translate } from '../../src/i18n/language';
-
 export interface Crumb {
   label: string;
   path: string;
@@ -25,7 +23,7 @@ export function breadcrumb(path: string, home: string | null): Crumb[] {
   let root: Crumb;
   let rest: string;
   if (home && (path === home || path.startsWith(`${home}${separator}`))) {
-    root = { label: translate('Home'), path: home };
+    root = { label: 'Home', path: home };
     rest = path.slice(home.length);
   } else if (separator === '/') {
     root = { label: '/', path: '/' };
@@ -55,29 +53,24 @@ export interface ListingProblem {
 export function describeListingError(message: string): ListingProblem {
   if (/EACCES|EPERM|permission|not permitted/i.test(message))
     return {
-      title: translate('DROIDEX can’t read this folder'),
-      detail: translate(
+      title: 'DROIDEX can’t read this folder',
+      detail:
         'Your laptop blocked access. On a Mac, allow DROIDEX in System Settings → Privacy & Security → Files and Folders.',
-      ),
       retryable: false,
     };
   if (/ENOENT|no such file/i.test(message))
     return {
-      title: translate('This folder no longer exists'),
-      detail: translate('It may have been moved or deleted on your laptop.'),
+      title: 'This folder no longer exists',
+      detail: 'It may have been moved or deleted on your laptop.',
       retryable: false,
     };
   if (/ENOTDIR|not a directory/i.test(message))
-    return {
-      title: translate('That isn’t a folder'),
-      detail: translate('Choose a folder instead.'),
-      retryable: false,
-    };
+    return { title: 'That isn’t a folder', detail: 'Choose a folder instead.', retryable: false };
   if (/not connected|disconnected|did not answer|unlock this browser|signed out/i.test(message))
     return {
-      title: translate('Lost the connection to your laptop'),
-      detail: translate('Wait a moment for DROIDEX to reconnect, then try again.'),
+      title: 'Lost the connection to your laptop',
+      detail: 'Wait a moment for DROIDEX to reconnect, then try again.',
       retryable: true,
     };
-  return { title: translate('Couldn’t open this folder'), detail: message, retryable: true };
+  return { title: 'Couldn’t open this folder', detail: message, retryable: true };
 }

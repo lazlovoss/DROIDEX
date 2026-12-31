@@ -1,7 +1,6 @@
 import { useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { SectionHeader } from '../../components/ui/SectionHeader';
 import { SegmentedControl } from '../../components/ui/SegmentedControl';
-import { isChinese, translate, translateTemplate } from '../../i18n/language';
 import { useWidth } from '../../hooks/useWidth';
 import {
   activityCalendar,
@@ -44,11 +43,7 @@ function weeksOf(days: readonly CalendarDay[]): Week[] {
 }
 
 function shortDate(date: Date): string {
-  return date.toLocaleDateString(isChinese() ? 'zh-CN' : 'en', {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-  });
+  return date.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
 }
 
 /** The weeks that fit, newest last, spread edge to edge: the year on a page, half of it on a phone. */
@@ -134,34 +129,21 @@ export function ProfileActivity({
   const peakColumn = period === 'Weekly' ? peakWeekly : peakCumulative;
 
   const describeDay = (day: CalendarDay) => {
-    if (reported) {
-      return translateTemplate('{0} tokens on {1}', [
-        formatTokens(day.tokens),
-        shortDate(day.date),
-      ]);
-    }
+    if (reported) return `${formatTokens(day.tokens)} tokens on ${shortDate(day.date)}`;
     return recorded.has(day.key)
-      ? translateTemplate('Active on {0}, tokens not reported', [shortDate(day.date)])
-      : translateTemplate('No activity on {0}', [shortDate(day.date)]);
+      ? `Active on ${shortDate(day.date)}, tokens not reported`
+      : `No activity on ${shortDate(day.date)}`;
   };
   const describe = (index: number) => {
     const week = shown[Math.floor(index / 7)];
     if (period === 'Daily') return describeDay(days[index]);
     if (period === 'Weekly') {
-      return translateTemplate('{0} tokens in the week of {1}', [
-        formatTokens(week.tokens),
-        shortDate(week.days[0].date),
-      ]);
+      return `${formatTokens(week.tokens)} tokens in the week of ${shortDate(week.days[0].date)}`;
     }
     const end = week.days.findLast((day) => !day.future) ?? week.days[0];
-    return translateTemplate('{0} tokens by {1}', [
-      formatTokens(week.cumulative),
-      shortDate(end.date),
-    ]);
+    return `${formatTokens(week.cumulative)} tokens by ${shortDate(end.date)}`;
   };
-  const summary = reported
-    ? translateTemplate('{0} tokens in the last year', [formatTokens(total)])
-    : status;
+  const summary = reported ? `${formatTokens(total)} tokens in the last year` : status;
   const tip = activity && pointed !== null && pointed <= lastDay ? pointed : null;
 
   const onKeyDown = (event: KeyboardEvent) => {
@@ -190,10 +172,7 @@ export function ProfileActivity({
           <SegmentedControl
             size="sm"
             label="Token activity by"
-            options={PERIODS.map((option) => ({
-              value: option.value,
-              label: translate(option.label),
-            }))}
+            options={PERIODS}
             value={period}
             onChange={setPeriod}
             disabled={!reported}
@@ -293,7 +272,7 @@ export function ProfileActivity({
                 fill="var(--text-muted)"
                 className="select-none text-caption"
               >
-                {first.date.toLocaleDateString(isChinese() ? 'zh-CN' : 'en', { month: 'short' })}
+                {first.date.toLocaleDateString(undefined, { month: 'short' })}
               </text>
             );
           })}

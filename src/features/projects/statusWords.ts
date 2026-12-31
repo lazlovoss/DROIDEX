@@ -1,6 +1,5 @@
 import type { ProjectTaskView, ProjectWorkerView } from '@droidex/protocol';
 import type { GlyphStatus } from '../../components/ActivityStatusGlyph';
-import { translate, translateTemplate } from '../../i18n/language';
 import { PROVIDER_LABELS } from '../providers/providerIdentity';
 import { shownTaskState } from './taskGroups';
 
@@ -75,42 +74,32 @@ export function taskStatus(
   waited: Waited | undefined,
   { runner, activity, leadRunning, pullRequestOpen }: TaskActivity,
 ): StatusWords {
-  if (waited) return waiting(translate(WAITED[waited]), WAITED_GLYPH[waited]);
+  if (waited) return waiting(WAITED[waited], WAITED_GLYPH[waited]);
   const state = shownTaskState(task);
   switch (state) {
     case 'done':
-      return quiet(task.resolvedSummary ?? translate('Done'), 'settled');
+      return quiet(task.resolvedSummary ?? 'Done', 'settled');
     case 'working': {
       const worker = runner ?? task.workers.findLast(({ state }) => state === 'working');
-      if (runner) {
-        const current = activity ?? translate('Working');
-        return working(
-          worker
-            ? translateTemplate('{0} on {1}', [current, PROVIDER_LABELS[worker.harness]])
-            : current,
-        );
-      }
-      return quiet(
-        worker
-          ? translateTemplate('Idle on {0}', [PROVIDER_LABELS[worker.harness]])
-          : translate('Idle'),
-        'interrupted',
-      );
+      const harness = worker ? ` on ${PROVIDER_LABELS[worker.harness]}` : '';
+      return runner
+        ? working(`${activity ?? 'Working'}${harness}`)
+        : quiet(`Idle${harness}`, 'interrupted');
     }
     case 'queued':
-      return quiet(translate(QUEUED), 'queued');
+      return quiet(QUEUED, 'queued');
     case 'checking':
-      if (leadRunning) return working(translate('The lead is checking the result'));
+      if (leadRunning) return working('The lead is checking the result');
       return quiet(
-        translate(pullRequestOpen ? 'Waiting on its pull request' : 'Waiting for the lead'),
+        pullRequestOpen ? 'Waiting on its pull request' : 'Waiting for the lead',
         'interrupted',
       );
     case 'planned':
-      return quiet(translate('Not started yet'), 'ready');
+      return quiet('Not started yet', 'ready');
     case 'waiting on you':
-      return waiting(translate('Waiting for you'));
+      return waiting('Waiting for you');
     case 'paused':
-      return quiet(stuckReport(task) ?? translate('Paused'), 'interrupted');
+      return quiet(stuckReport(task) ?? 'Paused', 'interrupted');
   }
 }
 
@@ -118,17 +107,17 @@ export function taskStatus(
 export function workerStatus(worker: ProjectWorkerView, running: boolean): StatusWords {
   switch (worker.state) {
     case 'working':
-      return running ? working(translate('Working')) : quiet(translate('Idle'), 'interrupted');
+      return running ? working('Working') : quiet('Idle', 'interrupted');
     case 'waiting on you':
-      return waiting(translate('Waiting for you'));
+      return waiting('Waiting for you');
     case 'queued':
-      return quiet(translate(QUEUED), 'queued');
+      return quiet(QUEUED, 'queued');
     case 'paused':
-      return quiet(translate('Paused'), 'interrupted');
+      return quiet('Paused', 'interrupted');
     case 'done':
-      return quiet(translate('Done'), 'settled');
+      return quiet('Done', 'settled');
     case 'stopped':
-      return quiet(translate('Stopped'), 'interrupted');
+      return quiet('Stopped', 'interrupted');
   }
 }
 

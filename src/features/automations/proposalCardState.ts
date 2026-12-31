@@ -5,7 +5,6 @@ import {
   type AutomationSchedule,
 } from '@droidex/protocol';
 import { normalizeAutonomy } from '../../lib/autonomy';
-import { translate } from '../../i18n/language';
 import { isReasoningEffort } from '../../lib/reasoningEffort';
 import { cronExpressionIssue, deviceTimeZone, isTimeZone, validTime } from './schedule';
 import { parseToolResultObject } from './toolNames';
@@ -30,37 +29,33 @@ export function proposalState({
   modelIssue: string | null;
 }): ProposalCardState {
   if (toolError) {
-    return {
-      kind: 'failed',
-      label: translate('Couldn’t prepare'),
-      helper: translate('Review the error and try again.'),
-    };
+    return { kind: 'failed', label: 'Couldn’t prepare', helper: 'Review the error and try again.' };
   }
   if (proposal?.status === 'confirmed') {
     return {
       kind: 'scheduled',
-      label: translate('Scheduled'),
-      helper: translate('Saved in DROIDEX Automations and ready for its next run.'),
+      label: 'Scheduled',
+      helper: 'Saved in DROIDEX Automations and ready for its next run.',
     };
   }
   if (running || !proposal) {
     return {
       kind: 'preparing',
-      label: translate('Preparing'),
-      helper: translate('Resolving this chat’s workspace, model, reasoning, and timezone.'),
+      label: 'Preparing',
+      helper: 'Resolving this chat’s workspace, model, reasoning, and timezone.',
     };
   }
   if (proposal.missingFields.length > 0 || modelIssue) {
     return {
       kind: 'review',
-      label: translate('Needs review'),
-      helper: translate('Choose the missing run details before confirming.'),
+      label: 'Needs review',
+      helper: 'Choose the missing run details before confirming.',
     };
   }
   return {
     kind: 'ready',
-    label: translate('Ready to schedule'),
-    helper: translate('Nothing runs until you confirm this proposal.'),
+    label: 'Ready to schedule',
+    helper: 'Nothing runs until you confirm this proposal.',
   };
 }
 
@@ -171,13 +166,13 @@ function isWholeNumberWithin(value: unknown, minimum: number, maximum: number): 
 
 function derivePreviewTitle(prompt: string): string {
   const compact = prompt.replace(/\s+/g, ' ').trim();
-  if (!compact) return translate('Scheduled task');
+  if (!compact) return 'Scheduled task';
   const sentence = compact.split(/[.!?]/, 1)[0]?.trim() || compact;
   return sentence.length > 72 ? `${sentence.slice(0, 69).trimEnd()}…` : sentence;
 }
 
 export function compactError(value: string | undefined): string {
-  if (!value) return translate('DROIDEX could not prepare this automation.');
+  if (!value) return 'DROIDEX could not prepare this automation.';
   const parsed = parseToolResultObject(value);
   if (parsed && typeof parsed.error === 'string') return clipError(parsed.error);
   return clipError(value);
@@ -185,6 +180,6 @@ export function compactError(value: string | undefined): string {
 
 function clipError(value: string): string {
   const trimmed = value.trim();
-  if (!trimmed) return translate('DROIDEX could not prepare this automation.');
+  if (!trimmed) return 'DROIDEX could not prepare this automation.';
   return trimmed.length > 220 ? `${trimmed.slice(0, 217)}…` : trimmed;
 }

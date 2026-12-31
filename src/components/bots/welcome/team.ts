@@ -1,5 +1,4 @@
 import { BOT_HARNESSES, type BotSnapshot, type ProviderKind } from '@droidex/protocol';
-import { isChinese, translate, translateTemplate } from '../../../i18n/language';
 import { PROVIDER_LABELS } from '../../../features/providers/providerIdentity';
 import type { AgentStatus, AgentStatuses } from '../../onboarding/agents';
 import { signedIn } from '../accounts';
@@ -19,8 +18,8 @@ export function statusWord(
   customize: BotSnapshot['customize'],
   statuses: AgentStatuses,
 ): string {
-  if (signedIn(customize, agent).length > 0) return translate('Signed in');
-  return translate(STATUS_WORD[statuses[agent].state]);
+  if (signedIn(customize, agent).length > 0) return 'Signed in';
+  return STATUS_WORD[statuses[agent].state];
 }
 
 const LOOKING = 'Let me see who’s here.';
@@ -31,11 +30,9 @@ function stillLooking(statuses: AgentStatuses): boolean {
 
 /** What the bot says when none of the team can do its thinking. */
 export function nothingToThinkWithLine(statuses: AgentStatuses): string {
-  return translate(
-    stillLooking(statuses)
-      ? LOOKING
-      : 'I can think with Codex, Claude Code or Droid. Sign in to one when you can.',
-  );
+  return stillLooking(statuses)
+    ? LOOKING
+    : 'I can think with Codex, Claude Code or Droid. Sign in to one when you can.';
 }
 
 const COUNT = ['Three', 'Four', 'Five', 'Six', 'Seven', 'Eight'];
@@ -44,19 +41,14 @@ const COUNT = ['Three', 'Four', 'Five', 'Six', 'Seven', 'Eight'];
 export function teamLine(team: ProviderKind[], statuses: AgentStatuses): string {
   switch (team.length) {
     case 0:
-      return translate(
-        stillLooking(statuses) ? LOOKING : 'Nobody’s signed in yet. Come and look around anyway.',
-      );
+      return stillLooking(statuses)
+        ? LOOKING
+        : 'Nobody’s signed in yet. Come and look around anyway.';
     case 1:
-      return translateTemplate('Just {0} and me. We’ll manage.', [PROVIDER_LABELS[team[0]]]);
+      return `Just ${PROVIDER_LABELS[team[0]]} and me. We’ll manage.`;
     case 2:
-      return translateTemplate('{0} and {1}. Good start.', [
-        PROVIDER_LABELS[team[0]],
-        PROVIDER_LABELS[team[1]],
-      ]);
+      return `${PROVIDER_LABELS[team[0]]} and ${PROVIDER_LABELS[team[1]]}. Good start.`;
     default:
-      return isChinese()
-        ? `你们 ${String(team.length)} 位都在，足够开工了。`
-        : `${COUNT[team.length - 3]} of you. That’s plenty to get going.`;
+      return `${COUNT[team.length - 3]} of you. That’s plenty to get going.`;
   }
 }

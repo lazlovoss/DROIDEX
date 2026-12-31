@@ -7,7 +7,6 @@ import {
   type RefObject,
 } from 'react';
 import { prefersReducedMotion } from '../../lib/motion';
-import { translate } from '../../i18n/language';
 
 /** The row or section a search has led to. Each pick is a new object, so picking it again scrolls back to it. */
 export const FoundContext = createContext<{ label: string } | undefined>(undefined);
@@ -18,8 +17,7 @@ export function useFound(
 ): [ref: RefObject<HTMLDivElement | null>, found: boolean] {
   const ref = useRef<HTMLDivElement>(null);
   const target = useContext(FoundContext);
-  const found =
-    target && (target.label === title || translate(target.label) === title) ? target : undefined;
+  const found = target?.label === title ? target : undefined;
   useEffect(() => {
     if (!found) return;
     ref.current?.scrollIntoView({

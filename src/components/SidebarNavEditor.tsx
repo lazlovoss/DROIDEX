@@ -1,4 +1,3 @@
-import { translate, translateTemplate } from '../i18n/language';
 import { useId, useRef, useState } from 'react';
 import { Reorder, useDragControls, useReducedMotion } from 'framer-motion';
 import { GripVertical, type IconComponent } from '@droidex/icons';
@@ -106,7 +105,6 @@ function EditorRow({
 }) {
   const dragControls = useDragControls();
   const reduceMotion = useReducedMotion();
-  const localized = translate(label);
   return (
     <Reorder.Item
       as="div"
@@ -121,7 +119,7 @@ function EditorRow({
     >
       <button
         type="button"
-        aria-label={translateTemplate('Move {0}', [localized])}
+        aria-label={`Move ${label}`}
         aria-describedby={helpId}
         aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"
         onPointerDown={(event) => {
@@ -143,13 +141,9 @@ function EditorRow({
           shown ? 'text-primary' : 'text-muted',
         )}
       >
-        {localized}
+        {label}
       </span>
-      <Switch
-        label={translateTemplate('Show {0}', [localized])}
-        checked={shown}
-        onChange={onToggle}
-      />
+      <Switch label={`Show ${label}`} checked={shown} onChange={onToggle} />
     </Reorder.Item>
   );
 }

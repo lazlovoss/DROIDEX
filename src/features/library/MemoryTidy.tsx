@@ -16,7 +16,6 @@ import { Select, type SelectOption } from '../../components/ui/Select';
 import { Tooltip } from '../../components/ui/Tooltip';
 import { shallowEqual, useStoreSelector } from '../../hooks/useStore';
 import { toast } from '../../lib/toast';
-import { isChinese, translate, translateTemplate } from '../../i18n/language';
 import { PROVIDER_LABELS, providerModelCatalog } from '../providers/providerIdentity';
 import { configureMemoryTidy, runMemoryTidy } from './libraryClient';
 import { formatRelativeTime } from './libraryFormat';
@@ -67,7 +66,7 @@ export function MemoryTidyButton({
   const { running, run } = useTidyRun(onSnapshot);
   if (!canTidy(memories)) return null;
   return (
-    <Tooltip label={translate(TIDY_TOOLTIP)} placement="top">
+    <Tooltip label={TIDY_TOOLTIP} placement="top">
       <Button variant="ghost" size="sm" loading={running} onClick={run}>
         Tidy
       </Button>
@@ -179,15 +178,11 @@ export function MemoryUpkeepSettings({
           label="Tidy now"
           description={
             tidy.lastRunAt
-              ? translateTemplate('Last run {0}', [
-                  isChinese()
-                    ? formatRelativeTime(tidy.lastRunAt)
-                    : formatRelativeTime(tidy.lastRunAt).toLowerCase(),
-                ])
+              ? `Last run ${formatRelativeTime(tidy.lastRunAt).toLowerCase()}`
               : 'Not run yet'
           }
         >
-          <Tooltip label={translate(TIDY_TOOLTIP)} placement="top">
+          <Tooltip label={TIDY_TOOLTIP} placement="top">
             <Button
               variant="secondary"
               size="sm"

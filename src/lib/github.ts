@@ -1,4 +1,3 @@
-import { translate, translateTemplate } from '../i18n/language';
 import type {
   CreatePrOptions,
   CreatePrResult,
@@ -236,13 +235,13 @@ export function prKind(pr: Pick<PullRequest, 'state' | 'isDraft'>): PrKind {
 export function prKindLabel(kind: PrKind): string {
   switch (kind) {
     case 'merged':
-      return translate('Merged');
+      return 'Merged';
     case 'closed':
-      return translate('Closed');
+      return 'Closed';
     case 'draft':
-      return translate('Draft');
+      return 'Draft';
     default:
-      return translate('Open');
+      return 'Open';
   }
 }
 
@@ -318,55 +317,37 @@ export function checksSummary(checks: PrCheck[]): ChecksSummary {
 export function checksBadge(summary: ChecksSummary): PrBadge | null {
   if (summary.total === 0) return null;
   if (summary.fail > 0) {
-    return { label: translateTemplate('{0} failing', [String(summary.fail)]), tone: 'danger' };
+    return { label: `${String(summary.fail)} failing`, tone: 'danger' };
   }
   if (summary.pending > 0) {
-    return { label: translateTemplate('{0} running', [String(summary.pending)]), tone: 'neutral' };
+    return { label: `${String(summary.pending)} running`, tone: 'neutral' };
   }
   if (summary.pass === summary.total) {
-    return {
-      label: translateTemplate('{0}/{1} passed', [String(summary.pass), String(summary.total)]),
-      tone: 'success',
-    };
+    return { label: `${String(summary.pass)}/${String(summary.total)} passed`, tone: 'success' };
   }
   if (summary.pass > 0) {
-    return {
-      label: translateTemplate('{0}/{1} passed', [String(summary.pass), String(summary.total)]),
-      tone: 'neutral',
-    };
+    return { label: `${String(summary.pass)}/${String(summary.total)} passed`, tone: 'neutral' };
   }
   if (summary.skipped === summary.total) {
-    return {
-      label: translateTemplate('{0} skipped', [String(summary.skipped)]),
-      tone: 'neutral',
-    };
+    return { label: `${String(summary.skipped)} skipped`, tone: 'neutral' };
   }
   if (summary.neutral === summary.total) {
-    return {
-      label: translateTemplate('{0} neutral', [String(summary.neutral)]),
-      tone: 'neutral',
-    };
+    return { label: `${String(summary.neutral)} neutral`, tone: 'neutral' };
   }
   if (summary.unknown === summary.total) {
-    return {
-      label: translateTemplate('{0} unknown', [String(summary.unknown)]),
-      tone: 'neutral',
-    };
+    return { label: `${String(summary.unknown)} unknown`, tone: 'neutral' };
   }
-  return {
-    label: translateTemplate('{0} checks completed', [String(summary.total)]),
-    tone: 'neutral',
-  };
+  return { label: `${String(summary.total)} checks completed`, tone: 'neutral' };
 }
 
 export function reviewDecisionBadge(pr: PullRequest | null): PrBadge | null {
   switch (pr?.reviewDecision) {
     case 'approved':
-      return { label: translate('Approved'), tone: 'success' };
+      return { label: 'Approved', tone: 'success' };
     case 'changes_requested':
-      return { label: translate('Changes requested'), tone: 'danger' };
+      return { label: 'Changes requested', tone: 'danger' };
     case 'review_required':
-      return { label: translate('Review required'), tone: 'neutral' };
+      return { label: 'Review required', tone: 'neutral' };
     default:
       return null;
   }

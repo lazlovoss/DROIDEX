@@ -2,7 +2,6 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Search } from '@droidex/icons';
 import { SPRING, TRANSITION } from '../../../lib/motion';
-import { translate } from '../../../i18n/language';
 import { BubbleShell } from './BotBubble';
 import { STEADY_MS, type Doing } from './doing';
 
@@ -27,8 +26,8 @@ export function DoingBubble({ doing, first }: { doing: Doing; first: boolean }) 
     <BubbleShell from="bot" first={first} last arriving>
       <span
         role="status"
-        aria-label={translate(DOING_LABEL[shown])}
-        title={translate(DOING_LABEL[shown])}
+        aria-label={DOING_LABEL[shown]}
+        title={DOING_LABEL[shown]}
         className="flex h-control-md w-11 items-center justify-center text-secondary"
       >
         <AnimatePresence initial={false} mode="popLayout">

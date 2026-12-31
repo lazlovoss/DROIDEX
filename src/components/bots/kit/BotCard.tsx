@@ -7,7 +7,6 @@ import type { ReactNode } from 'react';
 import { ChevronRight, ExternalLink } from '@droidex/icons';
 import type { ProviderKind, ReasoningEffort } from '@droidex/protocol';
 import { PROVIDER_LABELS, PROVIDER_MARKS } from '../../../features/providers/providerIdentity';
-import { translate } from '../../../i18n/language';
 import { ModelIcon } from '../../ModelIcon';
 import { Card } from '../../ui/Card';
 import { cn } from '../../ui/cn';
@@ -169,9 +168,7 @@ export function BotCardActions({ children }: { children: ReactNode }) {
 export const ROLE_LABEL = { reader: 'Reads', writer: 'Edits' } as const;
 
 export function effortName(effort: ReasoningEffort): string {
-  return translate(
-    effort === 'xhigh' ? 'Extra high' : effort.charAt(0).toUpperCase() + effort.slice(1),
-  );
+  return effort === 'xhigh' ? 'Extra high' : effort.charAt(0).toUpperCase() + effort.slice(1);
 }
 
 /** A 32px tile that holds an app's or an agent's mark. */

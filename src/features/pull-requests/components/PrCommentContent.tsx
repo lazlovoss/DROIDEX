@@ -1,7 +1,6 @@
 import { useState } from 'react';
 
 import { Badge } from '../../../components/ui/Badge';
-import { translate } from '../../../i18n/language';
 import type { PrComment } from '../../../types/vcs';
 import { hunkLineTone, hunkLines } from '../lib/prTimeline';
 
@@ -34,10 +33,7 @@ export function ReactionChips({ reactions }: { reactions: PrComment['reactions']
             : null;
         if (!details) return null;
         return (
-          <Badge
-            key={reaction.content}
-            title={`${String(reaction.count)} ${translate(details.label)}`}
-          >
+          <Badge key={reaction.content} title={`${String(reaction.count)} ${details.label}`}>
             <span aria-hidden="true">{details.emoji}</span>
             <span className="tabular-nums">{reaction.count}</span>
           </Badge>

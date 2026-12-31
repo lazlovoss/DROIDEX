@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import { remoteBrowser } from '../lib/desktop';
-import { isChinese, translate, translateTemplate } from '../i18n/language';
 import type { RemoteHomeScreen, RemoteNotificationState } from '../lib/desktopContract';
 import { SettingRow } from './settingsKit';
 import { Switch } from './Switch';
@@ -21,14 +20,14 @@ const NOTIFICATION_HINT: Record<RemoteNotificationState, string> = {
 
 // Your laptop can trust a browser for a single connection, which leaves no expiry to show.
 function trustLabel(trustedUntil: number): string {
-  if (trustedUntil <= Date.now()) return translate('Trusted for this connection only');
-  const until = new Date(trustedUntil).toLocaleString(isChinese() ? 'zh-CN' : undefined, {
+  if (trustedUntil <= Date.now()) return 'Trusted for this connection only';
+  const until = new Date(trustedUntil).toLocaleString(undefined, {
     month: 'short',
     day: 'numeric',
     hour: 'numeric',
     minute: '2-digit',
   });
-  return translateTemplate('Trusted until {0}', [until]);
+  return `Trusted until ${until}`;
 }
 
 /** Settings → Remote inside a paired browser: this browser's own pairing. */
@@ -110,7 +109,7 @@ export function RemoteBrowserSettings() {
           <SettingRow
             switchControl
             label="Notifications"
-            description={notifications ? translate(NOTIFICATION_HINT[notifications]) : 'Checking…'}
+            description={notifications ? NOTIFICATION_HINT[notifications] : 'Checking…'}
           >
             {(notifications === 'on' || notifications === 'off') && (
               <Switch

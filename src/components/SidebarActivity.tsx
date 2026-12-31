@@ -4,7 +4,6 @@ import { LayoutGroup } from 'framer-motion';
 import type { SessionSummary } from '@droidex/protocol';
 import { CircleCheck } from '@droidex/icons';
 import { ACTIVITY_SECTIONS, type ActivitySection } from '../lib/sidebarActivity';
-import { translate } from '../i18n/language';
 import { SECTION_GAP, SidebarSectionHeading } from './SidebarSectionHeading';
 import { EmptyState } from './ui/EmptyState';
 import { SidebarMovingRow, SidebarSessionList, sidebarOrder } from './SidebarSessionList';
@@ -68,9 +67,9 @@ export function SidebarActivity({
             openGroups[group.key] ??
             (!working || rows.some((session) => session.appSessionId === activeAppSessionId));
           return (
-            <section key={group.key} aria-label={translate(group.label)}>
+            <section key={group.key} aria-label={group.label}>
               <SidebarSectionHeading
-                label={working ? `${String(rows.length)} working` : translate(group.label)}
+                label={working ? `${String(rows.length)} working` : group.label}
                 open={open}
                 count={working ? undefined : rows.length}
                 working={working}

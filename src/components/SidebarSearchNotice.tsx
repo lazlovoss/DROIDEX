@@ -3,7 +3,6 @@ import {
   HISTORY_SEARCH_UNAVAILABLE_MESSAGE,
 } from '../lib/historyStatusCopy';
 import type { SidebarSearchNoticeKind } from '../lib/sidebarSearchStatus';
-import { translate } from '../i18n/language';
 import { Button } from './ui/Button';
 
 export interface SidebarSearchNoticeAction {
@@ -59,13 +58,13 @@ export default function SidebarSearchNotice({
 function noticeMessage(kind: SidebarSearchNoticeKind, emptyMessage?: string): string {
   switch (kind) {
     case 'unavailable':
-      return translate(HISTORY_SEARCH_UNAVAILABLE_MESSAGE);
+      return HISTORY_SEARCH_UNAVAILABLE_MESSAGE;
     case 'indexing':
-      return translate(HISTORY_INDEXING_INCOMPLETE_MESSAGE);
+      return HISTORY_INDEXING_INCOMPLETE_MESSAGE;
     case 'pending':
-      return translate('Searching messages...');
+      return 'Searching messages...';
     case 'empty':
-      return emptyMessage ? translate(emptyMessage) : translate('No sessions found');
+      return emptyMessage ?? 'No sessions found';
   }
 }
 

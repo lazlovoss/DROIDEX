@@ -1,5 +1,4 @@
 import { useState, type ReactNode } from 'react';
-import { translate } from '../../i18n/language';
 import type { UsageBreakdown } from '../../../packages/remote/src/usage';
 import { SectionHeader } from '../../components/ui/SectionHeader';
 import { SegmentedControl } from '../../components/ui/SegmentedControl';
@@ -22,7 +21,7 @@ function rankedRow(row: UsageBreakdown<number | null>, name: string, mark: React
     name,
     mark,
     amount: row.tokens,
-    amountText: unreported ? translate('Not reported') : formatTokens(row.tokens),
+    amountText: unreported ? 'Not reported' : formatTokens(row.tokens),
   };
 }
 
@@ -38,10 +37,7 @@ export function ProfileBreakdown({ usage, color }: { usage: ProfileUsageSnapshot
           <SegmentedControl
             size="sm"
             label="Usage range"
-            options={RANGES.map((option) => ({
-              value: option.value,
-              label: translate(option.label),
-            }))}
+            options={RANGES}
             value={range}
             onChange={setRange}
           />
@@ -51,7 +47,7 @@ export function ProfileBreakdown({ usage, color }: { usage: ProfileUsageSnapshot
         <UsageRanking
           title="Agents"
           color={color}
-          empty={translate(EMPTY)}
+          empty={EMPTY}
           rows={harnesses
             .filter((row) => row.events > 0)
             .map((row) => rankedRow(row, row.name, agentMark(row.id)))}
@@ -59,12 +55,12 @@ export function ProfileBreakdown({ usage, color }: { usage: ProfileUsageSnapshot
         <UsageRanking
           title="Models"
           color={color}
-          empty={translate(EMPTY)}
+          empty={EMPTY}
           rows={models
             .filter((row) => row.events > 0)
             .map((row) => ({
               ...rankedRow(row, modelDisplayName(row.name), modelMark(row.name)),
-              ...(isUnpriced(row) ? { note: translate('Not priced') } : {}),
+              ...(isUnpriced(row) ? { note: 'Not priced' } : {}),
             }))}
         />
       </div>

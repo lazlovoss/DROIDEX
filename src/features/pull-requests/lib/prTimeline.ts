@@ -1,25 +1,22 @@
-import { translate } from '../../../i18n/language';
 import type { PrBadge } from '../../../lib/github';
 import type { PrComment, PrCommit, PullRequest } from '../../../types/vcs';
 
 // What the author did, phrased the way GitHub phrases it in the timeline.
 export function commentActionLabel(comment: PrComment): string {
   const state = (comment.state ?? '').toLowerCase();
-  if (state === 'approved') return translate('approved these changes');
-  if (state === 'changes_requested') return translate('requested changes');
-  if (state === 'dismissed') return translate('dismissed a review');
-  if (comment.kind === 'inline') return translate('commented on a file');
-  if (comment.kind === 'review') return translate('reviewed');
-  return translate('commented');
+  if (state === 'approved') return 'approved these changes';
+  if (state === 'changes_requested') return 'requested changes';
+  if (state === 'dismissed') return 'dismissed a review';
+  if (comment.kind === 'inline') return 'commented on a file';
+  if (comment.kind === 'review') return 'reviewed';
+  return 'commented';
 }
 
 export function reviewBadge(comment: PrComment): PrBadge | null {
   const state = (comment.state ?? '').toLowerCase();
-  if (state === 'approved') return { label: translate('Approved'), tone: 'success' };
-  if (state === 'changes_requested') {
-    return { label: translate('Changes requested'), tone: 'danger' };
-  }
-  if (state === 'dismissed') return { label: translate('Dismissed'), tone: 'neutral' };
+  if (state === 'approved') return { label: 'Approved', tone: 'success' };
+  if (state === 'changes_requested') return { label: 'Changes requested', tone: 'danger' };
+  if (state === 'dismissed') return { label: 'Dismissed', tone: 'neutral' };
   return null;
 }
 

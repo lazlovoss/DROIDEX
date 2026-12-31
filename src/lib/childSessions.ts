@@ -1,6 +1,5 @@
 import { childSessionName, type ChildStatus, type TranscriptEvent } from '@droidex/protocol';
 import type { ChildSessionInfo } from '../hooks/storeChildSession';
-import { isChinese, translate, translateTemplate } from '../i18n/language';
 import { childSessionInfo } from './childSessionEvents';
 
 export function transcriptEventIsVisible(
@@ -75,7 +74,7 @@ export function agentStatus(child: ChildSessionInfo, turnLive: boolean): AgentSt
 }
 
 export function childSessionLabel(childSession: ChildSessionInfo, index: number): string {
-  const role = translate(childSession.role === 'validator' ? 'Validator' : 'Worker');
+  const role = childSession.role === 'validator' ? 'Validator' : 'Worker';
   return childSessionName(childSession) ?? `${role} ${String(index + 1)}`;
 }
 
@@ -84,18 +83,15 @@ export function childSessionMeta(
   status: AgentStatus,
   displayedModel: string,
 ): string {
-  const statusText = translate(AGENT_STATUS_LABEL[status]);
   return [
-    translate(childSession.role === 'validator' ? 'Validator' : 'Worker'),
-    isChinese() ? statusText : statusText.toLowerCase(),
+    childSession.role,
+    AGENT_STATUS_LABEL[status].toLowerCase(),
     displayedModel,
     childSession.reasoningEffort,
     // Autonomy is only known once a live runtime confirmed it; a parent value
     // must never stand in for an unopened or historical child.
-    childSession.autonomy
-      ? translateTemplate('{0} autonomy', [childSession.autonomy])
-      : translate('provider managed'),
-    translate(childSession.transcriptAvailable ? 'transcript' : 'no transcript'),
+    childSession.autonomy ? `${childSession.autonomy} autonomy` : 'provider managed',
+    childSession.transcriptAvailable ? 'transcript' : 'no transcript',
   ]
     .filter(Boolean)
     .join(' · ');

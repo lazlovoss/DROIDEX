@@ -1,7 +1,6 @@
 import type { SkillInfo } from '@droidex/protocol';
 import { Books, Paperclip } from '@droidex/icons';
 import { catalogRowText } from '../../lib/catalogRowText';
-import { translate } from '../../i18n/language';
 import { VISUALIZE_COMMAND } from '../../lib/composePrompt';
 import { VisualizeIcon } from '../icons/VisualizeIcon';
 import { AddList, type AddRow } from './AddList';
@@ -15,9 +14,9 @@ function catalogGroups(
 ) {
   const offer = harnessOffer(commands, catalog);
   return [
-    { label: translate('Commands'), rows: catalogRows(offer.commands, onPickRow) },
-    { label: translate('Skills'), rows: catalogRows(offer.skills, onPickRow) },
-    { label: translate('Plugins'), rows: catalogRows(offer.plugins, onPickRow) },
+    { label: 'Commands', rows: catalogRows(offer.commands, onPickRow) },
+    { label: 'Skills', rows: catalogRows(offer.skills, onPickRow) },
+    { label: 'Plugins', rows: catalogRows(offer.plugins, onPickRow) },
   ];
 }
 
@@ -64,14 +63,14 @@ export default function AddPicker({
   const actions: AddRow[] = [
     {
       key: 'files',
-      name: translate('Files'),
+      name: 'Files',
       description: 'Attach files or images',
       icon: Paperclip,
       run: onAttachFiles,
     },
     {
       key: 'library',
-      name: translate('Library files'),
+      name: 'Library files',
       description: 'Attach saved docs, images and designs',
       icon: Books,
       search: 'library artifacts docs images files canvas designs',
@@ -80,8 +79,8 @@ export default function AddPicker({
     },
     {
       key: 'visualize',
-      name: translate('Visualize'),
-      description: translate(VISUALIZE_COMMAND.desc),
+      name: 'Visualize',
+      description: VISUALIZE_COMMAND.desc,
       icon: VisualizeIcon,
       checked: visualizeSelected,
       run: onToggleVisualize,
@@ -91,7 +90,7 @@ export default function AddPicker({
       ? [
           {
             key: 'spec',
-            name: translate('Spec mode'),
+            name: 'Spec mode',
             description: 'Plan before making changes',
             icon: spec.icon,
             checked: specMode,

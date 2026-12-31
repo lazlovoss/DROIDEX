@@ -4,7 +4,6 @@ import type { ArtifactSortBy } from '@droidex/protocol';
 import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Field';
 import { Menu } from '../../components/ui/Menu';
-import { translate } from '../../i18n/language';
 
 const SORT_OPTIONS: { value: ArtifactSortBy; label: string; title: string }[] = [
   { value: 'recent', label: 'Recently updated', title: 'Recent files' },
@@ -39,11 +38,7 @@ export function SortTitle({
         }}
         className="-ml-2 flex h-control-md items-center gap-1.5 rounded-md px-2 text-subheading text-primary transition-colors duration-quick hover:bg-elevated aria-expanded:bg-elevated"
       >
-        {title ??
-          (() => {
-            const option = SORT_OPTIONS.find((item) => item.value === sortBy);
-            return option ? translate(option.title) : undefined;
-          })()}
+        {title ?? SORT_OPTIONS.find((option) => option.value === sortBy)?.title}
         <ChevronDown className="size-icon-sm text-muted" aria-hidden="true" />
       </button>
       <Menu
@@ -63,7 +58,7 @@ export function SortTitle({
               onChange(option.value);
             }}
           >
-            {translate(option.label)}
+            {option.label}
           </Menu.Item>
         ))}
       </Menu>

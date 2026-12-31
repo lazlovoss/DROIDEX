@@ -1,5 +1,4 @@
 import { ACTIVITY_LABELS, canSettleSession } from '../lib/sidebarActivity';
-import { translate } from '../i18n/language';
 import { organizeChat } from '../lib/commands';
 import { Fragment, Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useStoreApi, useStoreDispatch, useStoreSelector, type AppState } from '../hooks/useStore';
@@ -435,7 +434,7 @@ export default function Sidebar({
         modelUltracode={model.ultracode}
         workspace={workspaceContextForCwd(m.cwd)}
         inbox={inbox}
-        detail={twoLine ? reasonFor(m, status) || translate(ACTIVITY_LABELS[status]) : undefined}
+        detail={twoLine ? reasonFor(m, status) || ACTIVITY_LABELS[status] : undefined}
         actionable={section === 'attention' || section === 'review'}
         changes={changesFor(m)}
         // The PR view already names the PR in its group header.

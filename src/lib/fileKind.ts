@@ -2,7 +2,6 @@
 // "PDF", "Video") and the letters on its mark. Pure mapping from the file name (extension first, MIME as fallback) so the
 // same logic serves pasted blobs, picker paths, and queued-prompt restores.
 
-import { translate } from '../i18n/language';
 import { formatFileSize } from './fileSize';
 import { pathFileName } from './pathDisplay';
 
@@ -133,7 +132,7 @@ export function fileKindInfo(name: string, mime?: string): FileKindInfo {
     (ext.length > 0 ? KIND_BY_EXTENSION[ext] : undefined) ??
     (mime !== undefined ? (kindFromMime(mime) ?? undefined) : undefined) ??
     'file';
-  return { kind, label: translate(KIND_LABELS[kind]) };
+  return { kind, label: KIND_LABELS[kind] };
 }
 
 const FORMAT_LETTERS: Record<string, string> = {

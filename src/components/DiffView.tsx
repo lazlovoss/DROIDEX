@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { translate } from '../i18n/language';
 import type { FileChange, DiffOp } from '../lib/diff';
 import { displayPath } from '../lib/pathDisplay';
 import { Caret } from './transcript/primitives';
@@ -91,11 +90,9 @@ const LIVE_VERB_LABEL: Record<FileChange['verb'], string> = {
 // plain verb. Rows that mount settled (history) never animate.
 function ChangeVerb({ verb, running }: { verb: FileChange['verb']; running: boolean }) {
   const [mountedRunning] = useState(running);
-  if (running) return <RowVerb live>{translate(LIVE_VERB_LABEL[verb])}</RowVerb>;
+  if (running) return <RowVerb live>{LIVE_VERB_LABEL[verb]}</RowVerb>;
   return (
-    <RowVerb className={mountedRunning ? 'text-swap-enter' : undefined}>
-      {translate(VERB_LABEL[verb])}
-    </RowVerb>
+    <RowVerb className={mountedRunning ? 'text-swap-enter' : undefined}>{VERB_LABEL[verb]}</RowVerb>
   );
 }
 

@@ -1,5 +1,3 @@
-const { pick } = require('./i18n.cjs');
-
 const HELP_URL = 'https://github.com/droidex-anas/DROIDEX#readme';
 const LATEST_RELEASE_URL = 'https://github.com/droidex-anas/DROIDEX/releases/latest';
 const PRIVACY_SECURITY_PANE = '/System/Library/PreferencePanes/Security.prefPane';
@@ -10,12 +8,12 @@ function createApplicationMenuTemplate(options) {
   // browser's close-window chord instead.
   const closeWindowItem = { role: 'close', accelerator: 'CmdOrCtrl+Shift+W' };
   const reloadItem = () => ({
-    label: pick(`Reload ${options.appName}`, `重新加载 ${options.appName}`),
+    label: `Reload ${options.appName}`,
     accelerator: 'CmdOrCtrl+R',
     click: () => options.reload(false),
   });
   const forceReloadItem = () => ({
-    label: pick(`Force Reload ${options.appName}`, `强制重新加载 ${options.appName}`),
+    label: `Force Reload ${options.appName}`,
     accelerator: 'CmdOrCtrl+Alt+R',
     click: () => options.reload(true),
   });
@@ -38,11 +36,11 @@ function createApplicationMenuTemplate(options) {
               { role: 'about' },
               { type: 'separator' },
               {
-                label: pick('Check for Updates…', '检查更新…'),
+                label: 'Check for Updates…',
                 click: () => options.checkForUpdates(),
               },
               {
-                label: pick('Privacy & Security Settings…', '隐私与安全性设置…'),
+                label: 'Privacy & Security Settings…',
                 click: () => options.openPath(PRIVACY_SECURITY_PANE),
               },
               { type: 'separator' },
@@ -58,11 +56,11 @@ function createApplicationMenuTemplate(options) {
         ]
       : []),
     {
-      label: pick('File', '文件'),
+      label: 'File',
       submenu: [isMac ? closeWindowItem : { role: 'quit' }],
     },
     {
-      label: pick('Edit', '编辑'),
+      label: 'Edit',
       submenu: [
         { role: 'undo' },
         { role: 'redo' },
@@ -75,23 +73,22 @@ function createApplicationMenuTemplate(options) {
         { role: 'selectAll' },
       ],
     },
-    { label: pick('View', '视图'), submenu: viewItems },
+    { label: 'View', submenu: viewItems },
     {
-      label: pick('Window', '窗口'),
+      label: 'Window',
       submenu: isMac
         ? [{ role: 'minimize' }, { role: 'zoom' }, { type: 'separator' }, { role: 'front' }]
         : [{ role: 'minimize' }, closeWindowItem],
     },
     {
       role: 'help',
-      label: pick('Help', '帮助'),
       submenu: [
         {
-          label: pick(`${options.appName} Help`, `${options.appName} 帮助`),
+          label: `${options.appName} Help`,
           click: () => options.openExternal(HELP_URL),
         },
         {
-          label: pick('View Latest Release', '查看最新版本'),
+          label: 'View Latest Release',
           click: () => options.openExternal(LATEST_RELEASE_URL),
         },
       ],

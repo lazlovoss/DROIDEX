@@ -1,4 +1,3 @@
-import { translate } from '../../i18n/language';
 import type { AppState } from '../../hooks/useStore';
 import { saveImageUnlessStale } from '../../hooks/attachmentStaging';
 import { draftTileIds } from '../../features/tabs/tabNavigation';
@@ -65,7 +64,7 @@ function draftFrom(state: AppState, key: ComposerDraftKey): ComposerDraft | unde
 
 async function readAttachmentDataUrl(path: string): Promise<string> {
   const api = desktopApi();
-  if (!api?.readLocalImage) throw new Error(translate('Reading attachments needs the desktop app'));
+  if (!api?.readLocalImage) throw new Error('Reading attachments needs the desktop app');
   const image = await api.readLocalImage(localImageUrl(path));
   const { blobToDataUrl } = await import('../../lib/imageFiles');
   return blobToDataUrl(new Blob([new Uint8Array(image.data)], { type: image.mime }));
@@ -147,8 +146,8 @@ const isTooLarge = (error: unknown) =>
   error instanceof Error && error.message.includes('size limit');
 const tooLarge = () =>
   isRemoteClient()
-    ? translate('That file is too large to send from here. Attach it on your laptop instead.')
-    : translate('That file is too large to paste. Drop it onto the composer instead.');
+    ? 'That file is too large to send from here. Attach it on your laptop instead.'
+    : 'That file is too large to paste. Drop it onto the composer instead.';
 
 function stageImageBlob({
   targetKey,
@@ -168,7 +167,7 @@ function stageImageBlob({
   quality: ImagePasteQuality;
 } & ComposerDraftPasteHost): void {
   if (!isDesktop()) {
-    toast.error(translate('Image attachments need the desktop app'));
+    toast.error('Image attachments need the desktop app');
     return;
   }
   const task = (async () => {
@@ -196,9 +195,7 @@ function stageImageBlob({
       }));
     } catch (error) {
       toast.error(
-        isRemoteClient() && isTooLarge(error)
-          ? tooLarge()
-          : translate('Could not attach that image'),
+        isRemoteClient() && isTooLarge(error) ? tooLarge() : 'Could not attach that image',
       );
     }
   })();
@@ -221,7 +218,7 @@ function stageFileBlob({
   sequence: number;
 } & ComposerDraftPasteHost): void {
   if (!isDesktop()) {
-    toast.error(translate('File attachments need the desktop app'));
+    toast.error('File attachments need the desktop app');
     return;
   }
   if (file.size > MAX_PASTED_FILE_BYTES) {
@@ -251,7 +248,7 @@ function stageFileBlob({
         nextSequence: Math.max(current.nextSequence, sequence + 1),
       }));
     } catch (error) {
-      toast.error(isTooLarge(error) ? tooLarge() : translate('Could not attach that file'));
+      toast.error(isTooLarge(error) ? tooLarge() : 'Could not attach that file');
     }
   })();
   entry.additions.track(task);
