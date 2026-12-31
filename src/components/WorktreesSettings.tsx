@@ -1,3 +1,4 @@
+import { translate, useLanguage } from '../i18n/language';
 import { AnimatePresence, motion } from 'framer-motion';
 import { GitBranch, Laptop, RefreshCw, Worktree } from '@droidex/icons';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -126,6 +127,7 @@ async function enrichPullRequests(
 }
 
 export function WorktreesSettings() {
+  useLanguage();
   const dispatch = useStoreDispatch();
   const store = useStoreApi();
   const state = useStoreSelector(
@@ -338,26 +340,28 @@ export function WorktreesSettings() {
 
       <Card className="mb-6">
         <SettingRow
-          label="Default for new chats"
-          description="Where new conversations start in a Git repository. You can still change it before sending."
+          label={translate('Default for new chats')}
+          description={translate(
+            'Where new conversations start in a Git repository. You can still change it before sending.',
+          )}
         >
           <Select<ChatExecutionMode>
-            label="Default for new chats"
+            label={translate('Default for new chats')}
             value={defaultMode}
             options={[
               {
                 value: 'local',
-                label: 'Work locally',
+                label: translate('Work locally'),
                 icon: <Laptop aria-hidden="true" className="size-icon-sm shrink-0 text-muted" />,
               },
               {
                 value: 'worktree',
-                label: 'Temporary worktree',
+                label: translate('Temporary worktree'),
                 icon: <Worktree aria-hidden="true" className="size-icon-sm shrink-0 text-muted" />,
               },
               {
                 value: 'persistent-worktree',
-                label: 'Persistent worktree',
+                label: translate('Persistent worktree'),
                 icon: <GitBranch aria-hidden="true" className="size-icon-sm shrink-0 text-muted" />,
               },
             ]}
