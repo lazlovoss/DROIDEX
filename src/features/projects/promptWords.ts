@@ -1,3 +1,4 @@
+import { translate } from '../../i18n/language';
 import type { ProjectView } from '@droidex/protocol';
 import {
   capitalise,
@@ -26,14 +27,14 @@ export function promptFrom(project: ProjectView, entry: WaitingEntry): PromptFro
 }
 
 function promptPhrase(entry: WaitingEntry): string {
-  if (entry.kind === 'permission') return 'needs a permission';
+  if (entry.kind === 'permission') return translate('needs a permission');
   switch (entry.item.kind) {
     case 'gate':
-      return 'wants your approval';
+      return translate('wants your approval');
     case 'question':
-      return 'asked you a question';
+      return translate('asked you a question');
     case 'failure':
-      return 'needs a decision';
+      return translate('needs a decision');
   }
 }
 
@@ -76,8 +77,8 @@ export function gateWords(text: string): GateWords {
 
 /** What the answered line says the user did. */
 export function answeredWord(answer: string): string {
-  if (answer === 'Approve' || answer === 'Allow once') return 'Approved';
-  if (answer === 'Deny') return 'Denied';
+  if (answer === 'Approve' || answer === 'Allow once') return translate('Approved');
+  if (answer === 'Deny') return translate('Denied');
   return answer;
 }
 

@@ -26,18 +26,21 @@ import { Button } from './ui/Button';
 import { Chip } from './ui/Chip';
 import { SegmentedControl, type Segment } from './ui/SegmentedControl';
 import { usePaletteNavigation } from './usePaletteNavigation';
+import { translate, translateTemplate } from '../i18n/language';
 
 type HarnessFilter = 'all' | NativeImportProvider;
 
-const HARNESS_SEGMENTS: readonly Segment<HarnessFilter>[] = [
-  { value: 'all', label: 'All harnesses', text: 'All' },
-  ...IMPORT_HARNESSES.map((provider) => ({
-    value: provider,
-    label: nativeSourceLabel(provider),
-    text: HARNESSES[provider].shortName,
-    mark: <ModelIcon provider={PROVIDER_MARKS[provider]} size={14} />,
-  })),
-];
+function harnessSegments(): readonly Segment<HarnessFilter>[] {
+  return [
+    { value: 'all', label: translate('All harnesses'), text: translate('All') },
+    ...IMPORT_HARNESSES.map((provider) => ({
+      value: provider,
+      label: nativeSourceLabel(provider),
+      text: HARNESSES[provider].shortName,
+      mark: <ModelIcon provider={PROVIDER_MARKS[provider]} size={14} />,
+    })),
+  ];
+}
 
 const QUERY_DEBOUNCE_MS = 120;
 const LIST_LIMIT = 80;
@@ -49,17 +52,26 @@ function footerSummary(
   count: number,
   isExactLookup: boolean,
 ): string {
-  if (loading) return isExactLookup ? 'Looking up session…' : 'Scanning local sessions…';
+  if (loading) return translate(isExactLookup ? 'Looking up session…' : 'Scanning local sessions…');
   const next = stillReading.at(0);
-  if (stillReading.length > 1) return `Reading ${String(stillReading.length)} more harnesses…`;
-  if (next) return `Reading ${HARNESSES[next].shortName}…`;
+  if (stillReading.length > 1)
+    return translateTemplate('Reading {0} more harnesses…', [String(stillReading.length)]);
+  if (next) return translateTemplate('Reading {0}…', [HARNESSES[next].shortName]);
   if (unread.length > 0)
-    return `Couldn’t read ${unread.map((provider) => HARNESSES[provider].shortName).join(', ')}`;
+    return translateTemplate('Couldn’t read {0}', [
+      unread.map((provider) => HARNESSES[provider].shortName).join(', '),
+    ]);
   if (isExactLookup) {
-    if (count > 0) return `${String(count)} exact ${count === 1 ? 'match' : 'matches'}`;
-    return 'Direct ID lookup';
+    if (count > 0) {
+      return translateTemplate(count === 1 ? '{0} exact match' : '{0} exact matches', [
+        String(count),
+      ]);
+    }
+    return translate('Direct ID lookup');
   }
-  if (count > 0) return `${String(count)} ${count === 1 ? 'session' : 'sessions'}`;
+  if (count > 0) {
+    return translateTemplate(count === 1 ? '{0} session' : '{0} sessions', [String(count)]);
+  }
   return IMPORT_HARNESSES.map(nativeSourceLabel).join(', ');
 }
 
@@ -165,7 +177,7 @@ export default function ImportSessionPalette() {
     <div className="flex items-center justify-between gap-2">
       <SegmentedControl
         label="Filter by harness"
-        options={HARNESS_SEGMENTS}
+        options={harnessSegments()}
         value={providerFilter}
         onChange={setProviderFilter}
         size="sm"

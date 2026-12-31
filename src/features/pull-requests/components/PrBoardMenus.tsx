@@ -5,6 +5,7 @@ import { CountBadge } from '../../../components/ui/Badge';
 import { Button } from '../../../components/ui/Button';
 import { Menu } from '../../../components/ui/Menu';
 import { comparablePath } from '../../../lib/pathComparison';
+import { translate } from '../../../i18n/language';
 import {
   PR_QUICK_FILTERS,
   PR_SORT_OPTIONS,
@@ -15,7 +16,7 @@ import {
 
 function repoScopeLabel(repos: readonly RepoOption[], activeRepo: RepoOption | null): string {
   if (repos.length === 1) return repos[0].repoName;
-  return activeRepo ? activeRepo.repoName : 'All repositories';
+  return activeRepo ? activeRepo.repoName : translate('All repositories');
 }
 
 export function RepoScopeMenu({
@@ -109,10 +110,11 @@ export function PrFilterMenu({
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const activeCount = (quickFilter !== 'all' ? 1 : 0) + (sort !== 'priority' ? 1 : 0);
-  const activeFilterLabel =
+  const rawActiveFilterLabel =
     quickFilter !== 'all'
       ? (PR_QUICK_FILTERS.find((item) => item.id === quickFilter)?.label ?? null)
       : null;
+  const activeFilterLabel = rawActiveFilterLabel ? translate(rawActiveFilterLabel) : null;
 
   return (
     <div className="flex items-center gap-2">
@@ -165,7 +167,7 @@ export function PrFilterMenu({
               onQuickFilterChange(item.id);
             }}
           >
-            {item.label}
+            {translate(item.label)}
           </Menu.Item>
         ))}
         <Menu.Divider />
@@ -178,7 +180,7 @@ export function PrFilterMenu({
               onSortChange(item.id);
             }}
           >
-            {item.label}
+            {translate(item.label)}
           </Menu.Item>
         ))}
       </Menu>

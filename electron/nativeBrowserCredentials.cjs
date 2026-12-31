@@ -2,6 +2,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { setTimeout: wait } = require('node:timers/promises');
 const { callPageScript } = require('./browserPageScript.cjs');
+const { pick } = require('./i18n.cjs');
 const { keychainProblem, SecretsRefusal } = require('./secretsFile.cjs');
 
 // How long a login the user allowed once can be filled: long enough for a site
@@ -140,12 +141,22 @@ function createNativeBrowserCredentials({ app, appName, safeStorage, dialog, get
         // First-time opt-in. The user can enable, skip for now, or never ask.
         const { response } = await dialog.showMessageBox(getMainWindow(), {
           type: 'question',
-          buttons: ['Enable & save login', 'Not now', 'Never'],
+          buttons: [
+            pick('Enable & save login', '启用并保存登录信息'),
+            pick('Not now', '暂不'),
+            pick('Never', '永不'),
+          ],
           defaultId: 0,
           cancelId: 1,
-          title: `Save logins in ${appName}?`,
-          message: `Let ${appName} securely save logins for its browser?`,
-          detail: `Logins are encrypted with your OS keychain so you stay signed in across restarts (${origin}). An agent asks you before it uses one, and ${appName} hides the password from it. You can change this in Settings.`,
+          title: pick(`Save logins in ${appName}?`, `在 ${appName} 中保存登录信息？`),
+          message: pick(
+            `Let ${appName} securely save logins for its browser?`,
+            `允许 ${appName} 为内置浏览器安全保存登录信息？`,
+          ),
+          detail: pick(
+            `Logins are encrypted with your OS keychain so you stay signed in across restarts (${origin}). An agent asks you before it uses one, and ${appName} hides the password from it. You can change this in Settings.`,
+            `登录信息会通过系统钥匙串加密保存，重启后仍可保持登录（${origin}）。智能体使用前会先征求你的同意，且 ${appName} 会对其隐藏密码。你随时可以在设置中更改。`,
+          ),
         });
         if (response === 2) {
           setCredentialConsent('disabled');
@@ -158,12 +169,15 @@ function createNativeBrowserCredentials({ app, appName, safeStorage, dialog, get
       }
       const { response } = await dialog.showMessageBox(getMainWindow(), {
         type: 'question',
-        buttons: ['Save password', 'Not now'],
+        buttons: [pick('Save password', '保存密码'), pick('Not now', '暂不')],
         defaultId: 0,
         cancelId: 1,
-        title: 'Save password',
-        message: `Save this login for ${origin}?`,
-        detail: `${appName} stores it encrypted with your OS keychain. An agent asks you before it uses it, and ${appName} hides the password from it.`,
+        title: pick('Save password', '保存密码'),
+        message: pick(`Save this login for ${origin}?`, `保存 ${origin} 的此登录信息？`),
+        detail: pick(
+          `${appName} stores it encrypted with your OS keychain. An agent asks you before it uses it, and ${appName} hides the password from it.`,
+          `${appName} 会通过系统钥匙串加密保存。智能体使用前会先征求你的同意，且 ${appName} 会对其隐藏密码。`,
+        ),
       });
       if (response === 0) saveCredential(origin, login);
     } catch {

@@ -10,6 +10,7 @@ import { discardAttachment, pathForFile, saveAttachment, saveImage } from '../..
 import { isDurableAttachmentPath } from '../../../lib/fileKind';
 import { blobToDataUrl, processImage } from '../../../lib/imageFiles';
 import { isDrawableImage, type ImagePasteQuality } from '../../../lib/images';
+import { translate } from '../../../i18n/language';
 import { toast } from '../../../lib/toast';
 
 export interface LibraryItem {
@@ -144,7 +145,7 @@ export async function addFromLibrary(id: string, artifactId: string): Promise<vo
     removeFromLibrary(id, artifactId);
     editDraft(id, { library: [...readDraft(id).library, { artifact, path: objectPath }] });
   } catch {
-    toast.error('Could not add that from your library.');
+    toast.error(translate('Could not add that from your library.'));
   } finally {
     editDraft(id, { saving: readDraft(id).saving - 1 });
   }
@@ -168,8 +169,11 @@ async function addFiles(id: string, files: File[], quality: ImagePasteQuality): 
   const paths = kept.flatMap((one) => (one.status === 'fulfilled' ? [one.value] : []));
   editDraft(id, { saving: readDraft(id).saving - files.length });
   addPaths(id, paths);
-  if (paths.length < files.length)
-    toast.error(files.length === 1 ? 'Could not add that file.' : 'Could not add all of those.');
+  if (paths.length < files.length) {
+    toast.error(
+      translate(files.length === 1 ? 'Could not add that file.' : 'Could not add all of those.'),
+    );
+  }
 }
 
 /** Adds what you paste or drop. */

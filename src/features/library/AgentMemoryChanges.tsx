@@ -4,6 +4,7 @@ import { Button } from '../../components/ui/Button';
 import { Tooltip } from '../../components/ui/Tooltip';
 import { rowFill } from '../../components/ui/Row';
 import { formatRelativeTime } from './libraryFormat';
+import { translate, translateTemplate } from '../../i18n/language';
 import type { AgentMemoryChange, AgentMemoryChangeGroup } from './memoryGrouping';
 
 const COLLAPSED_COUNT = 3;
@@ -18,7 +19,7 @@ const ROW = `group flex h-11 items-center gap-3 px-3 ${rowFill(false)}`;
 
 function changeDetail(who: string, change: AgentMemoryChange): string {
   const why = change.action === 'retired' ? change.entry.retiredReason : change.entry.sourceQuote;
-  const was = change.replaced ? `Was: ${change.replaced.text}` : undefined;
+  const was = change.replaced ? translateTemplate('Was: {0}', [change.replaced.text]) : undefined;
   return [who, why, was].filter(Boolean).join(' · ');
 }
 
@@ -38,7 +39,7 @@ function ChangeRow({
       <Tooltip label={changeDetail(who, change)} placement="top" className="min-w-0 flex-1">
         <div className="flex h-11 min-w-0 items-center gap-4">
           <span className="w-36 shrink-0 truncate text-body-strong text-primary">
-            {ACTION_LABEL[change.action]}
+            {translate(ACTION_LABEL[change.action])}
           </span>
           <span className="min-w-0 flex-1 truncate text-body text-muted">{change.entry.text}</span>
         </div>

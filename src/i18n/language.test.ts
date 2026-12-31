@@ -1,6 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { resolveLanguage } from './language';
+import {
+  ensureLanguageReady,
+  resolveLanguage,
+  setLanguage,
+  translate,
+  translateTemplate,
+} from './language';
 import { searchSettings } from '../lib/settingsSearch';
 
 test('explicit language overrides system language', () => {
@@ -19,4 +25,12 @@ test('language setting is discoverable in either language without translating ro
       label: 'Interface language',
     });
   }
+});
+test('lazy Chinese catalog loads on demand and formats templates', async () => {
+  setLanguage('zh-CN');
+  await ensureLanguageReady();
+  assert.equal(translate('Appearance'), '外观');
+  assert.equal(translateTemplate('Unknown {0} and {1}', ['A', 2]), 'Unknown A and 2');
+  setLanguage('en');
+  assert.equal(translate('Appearance'), 'Appearance');
 });

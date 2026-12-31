@@ -5,6 +5,7 @@ import type { LazySurface } from '../../lib/lazySurfaces';
 import { Menu } from '../ui/Menu';
 import { Row } from '../ui/Row';
 import { UTILITY_TOOL_OPTIONS } from './utilityToolOptions';
+import { translate } from '../../i18n/language';
 
 const TOOL_SURFACES: Record<UtilityTool, LazySurface> = {
   review: 'review',
@@ -55,7 +56,7 @@ export function UtilityToolGrid({
             {Icon && (
               <Icon className="size-icon-md text-muted transition-colors group-hover:text-primary" />
             )}
-            <span>{option.label}</span>
+            <span>{translate(option.label)}</span>
           </button>
         );
       })}
@@ -83,10 +84,10 @@ export function UtilityToolList({
             icon={Icon ? <Icon className="size-icon-md" /> : null}
             label={
               <>
-                <span className="block truncate">{option.label}</span>
+                <span className="block truncate">{translate(option.label)}</span>
                 {option.description && (
                   <span className="block truncate text-caption text-muted">
-                    {option.description}
+                    {translate(option.description)}
                   </span>
                 )}
               </>
@@ -129,7 +130,7 @@ export function UtilityToolMenu({
               onSelect(tool);
             }}
           >
-            <span className="min-w-0 flex-1 truncate">{option.label}</span>
+            <span className="min-w-0 flex-1 truncate">{translate(option.label)}</span>
             {option.shortcut && <Menu.Shortcut>{option.shortcut}</Menu.Shortcut>}
           </Menu.Item>
         );

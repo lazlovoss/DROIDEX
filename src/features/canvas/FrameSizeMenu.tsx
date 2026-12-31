@@ -4,6 +4,7 @@
 
 import { Fragment, useState, type KeyboardEvent, type RefObject } from 'react';
 import { RotateCcw } from '@droidex/icons';
+import { translate, translateTemplate } from '../../i18n/language';
 import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Field';
 import { Menu } from '../../components/ui/Menu';
@@ -64,7 +65,9 @@ function PresetList({ rect, onResize }: { rect: FrameRect; onResize: (size: Fram
       <Picker.List label="Frame sizes" className="pt-0">
         {PRESETS.map((preset, index) => (
           <Fragment key={preset.name}>
-            {preset.group !== PRESETS[index - 1]?.group && <Menu.Label>{preset.group}</Menu.Label>}
+            {preset.group !== PRESETS[index - 1]?.group && (
+              <Menu.Label>{translate(preset.group)}</Menu.Label>
+            )}
             <Picker.Option
               index={index}
               checked={fits(preset)}
@@ -72,7 +75,7 @@ function PresetList({ rect, onResize }: { rect: FrameRect; onResize: (size: Fram
                 onResize({ width: preset.width, height: preset.height });
               }}
             >
-              <span className="min-w-0 flex-1 truncate">{preset.name}</span>
+              <span className="min-w-0 flex-1 truncate">{translate(preset.name)}</span>
               <Menu.Meta>{`${String(preset.width)} × ${String(preset.height)}`}</Menu.Meta>
             </Picker.Option>
           </Fragment>
@@ -98,7 +101,7 @@ function SizeFields({ rect, onResize }: { rect: FrameRect; onResize: (size: Fram
   const field = (label: 'Width' | 'Height', value: string, onChange: (next: string) => void) => (
     <Input
       variant="compact"
-      aria-label={label}
+      aria-label={translate(label)}
       inputMode="numeric"
       value={value}
       invalid={refused && dimension(value) === null}
@@ -135,7 +138,10 @@ function SizeFields({ rect, onResize }: { rect: FrameRect; onResize: (size: Fram
       </div>
       {refused && (dimension(width) === null || dimension(height) === null) && (
         <Menu.Note role="alert" className="tabular-nums">
-          {`Width and height run from ${String(MIN_FRAME_PX)} to ${String(MAX_FRAME_PX)}.`}
+          {translateTemplate('Width and height run from {0} to {1}.', [
+            String(MIN_FRAME_PX),
+            String(MAX_FRAME_PX),
+          ])}
         </Menu.Note>
       )}
     </div>

@@ -1,3 +1,4 @@
+import { isChinese, translate, translateTemplate } from '../i18n/language';
 import { isRecord, type TranscriptEvent } from '@droidex/protocol';
 import { browserToolOf, describeBrowserCall } from './browserTools';
 import { isChildSessionTool } from './childSessionEvents';
@@ -204,9 +205,9 @@ function loadedTools(
   // The loader DROIDEX's own servers offer a harness that has no tool search.
   if (tool === 'load_tools' && own?.startsWith('droidex-'))
     return {
-      verb: 'Loaded',
-      liveVerb: 'Loading',
-      object: 'tools',
+      verb: translate('Loaded'),
+      liveVerb: translate('Loading'),
+      object: translate('tools'),
       objectKind: 'text',
       source: serverLabel(own),
     };
@@ -215,11 +216,11 @@ function loadedTools(
   const servers = new Set(tools.map((tool) => tool.server));
   const [server] = servers;
   return {
-    verb: 'Loaded',
-    liveVerb: 'Loading',
+    verb: translate('Loaded'),
+    liveVerb: translate('Loading'),
     object:
       tools.length > NAMED_LOADED_TOOLS
-        ? `${String(tools.length)} tools`
+        ? translateTemplate('{0} tools', [String(tools.length)])
         : tools.map((tool) => tool.name).join(', '),
     objectKind: 'text',
     source: servers.size === 1 ? server : undefined,
@@ -291,8 +292,8 @@ function describeScriptCall(
     const raw = typeof args.script === 'string' ? args.script : '';
     const object = scriptSummary(raw);
     return {
-      verb: 'Ran script',
-      liveVerb: 'Running script',
+      verb: translate('Ran script'),
+      liveVerb: translate('Running script'),
       object,
       objectKind: object ? 'text' : 'none',
     };
@@ -302,23 +303,23 @@ function describeScriptCall(
     const action = typeof args.action === 'string' ? args.action : 'wait';
     if (action === 'kill') {
       return {
-        verb: `Stopped ${target}`,
-        liveVerb: `Stopping ${target}`,
+        verb: translate(`Stopped ${target}`),
+        liveVerb: translate(`Stopping ${target}`),
         object: '',
         objectKind: 'none',
       };
     }
     if (action === 'status') {
       return {
-        verb: `Checked ${target}`,
-        liveVerb: `Checking ${target}`,
+        verb: translate(`Checked ${target}`),
+        liveVerb: translate(`Checking ${target}`),
         object: '',
         objectKind: 'none',
       };
     }
     return {
-      verb: `Waited for ${target}`,
-      liveVerb: `Waiting for ${target}`,
+      verb: translate(`Waited for ${target}`),
+      liveVerb: translate(`Waiting for ${target}`),
       object: '',
       objectKind: 'none',
     };
@@ -346,14 +347,27 @@ export function describeToolCall(
 ): ToolCallLabel {
   const label = labelToolCall(name, args, outcome, labelProjectTool);
   // DROIDEX's own tools already say what they did not do ("Didn't start").
-  if (!outcome.failed || label.verb.startsWith("Didn't")) return label;
+  if (
+    !outcome.failed ||
+    label.verb.startsWith("Didn't") ||
+    (isChinese() && label.verb.startsWith('未能'))
+  ) {
+    return label;
+  }
   // A server's tool goes by its own name ("Couldn't create issue"); a
   // first-party one by what it does ("Couldn't read").
   const { cat } = toolMeta(name, args);
   const { server, tool } = splitToolName(name ?? '');
   const action =
-    server || cat === 'other' ? humanizeToolName(droidexTool(name)?.tool ?? tool) : CAT_LABEL[cat];
-  return { ...label, verb: `Couldn't ${action.toLowerCase() || 'run the tool'}` };
+    server || cat === 'other'
+      ? humanizeToolName(droidexTool(name)?.tool ?? tool)
+      : translate(CAT_LABEL[cat]);
+  return {
+    ...label,
+    verb: isChinese()
+      ? `无法${action || '运行工具'}`
+      : `Couldn't ${action.toLowerCase() || 'run the tool'}`,
+  };
 }
 
 function labelToolCall(
@@ -403,7 +417,7 @@ function labelToolCall(
   if (cat === 'other') {
     // No card, no borrowed verb: the tool says its own name, and one argument
     // stands in for what it was asked to do.
-    const label = humanizeToolName(tool) || 'Tool';
+    const label = humanizeToolName(tool) || translate('Tool');
     const object = detail || toolArgumentSummary(a);
     return {
       verb: label,
@@ -416,7 +430,13 @@ function labelToolCall(
   const said = describeLookup(name, cat, a);
   if (said) return { ...said, objectKind: 'text', source };
   const [verb, liveVerb] = CAT_VERBS[cat];
-  return { verb, liveVerb, object: detail, objectKind, source };
+  return {
+    verb: translate(verb),
+    liveVerb: translate(liveVerb),
+    object: detail,
+    objectKind,
+    source,
+  };
 }
 
 // DROIDEX's own MCP servers, under whatever prefix the harness gives them
@@ -589,7 +609,7 @@ function droidexMcpTarget(args: Record<string, unknown>): string {
     preview.length > ARG_SUMMARY_LIMIT
       ? `${preview.slice(0, ARG_SUMMARY_LIMIT - 1).trimEnd()}…`
       : preview;
-  return [shortened, model, args.report_back === true ? 'reports here' : '']
+  return [shortened, model, args.report_back === true ? translate('reports here') : '']
     .filter(Boolean)
     .join(' · ');
 }
@@ -626,7 +646,13 @@ function droidexMcpLabel(
     return phrase(failed, ['Denied', 'Denying', 'deny'], 'thread request', detail);
   if (verbs) return phrase(failed, verbs, action === 'brief' ? 'project brief' : thing, detail);
   const label = humanizeToolName(tool);
-  return said(failed, label, label, detail, `Didn't run ${label.toLowerCase()}`);
+  return said(
+    failed,
+    label,
+    label,
+    detail,
+    isChinese() ? `未能运行 ${label}` : `Didn't run ${label.toLowerCase()}`,
+  );
 }
 
 // A pull request's number, given as one or read from its URL.
@@ -651,7 +677,7 @@ export function prWatchLabel(
   const watches = Array.isArray(result.watches) ? result.watches.map(recordOf) : [];
   const pr =
     pullNumber(args.pr) ?? (watches.length === 1 ? pullNumber(watches[0].prNumber) : undefined);
-  const object = pr ? `PR #${pr}` : 'its pull requests';
+  const object = pr ? `PR #${pr}` : translate('its pull requests');
   if (tool === 'pr_watch_status') return phrase(failed, CHECKED, '', object);
   return phrase(failed, PR_WATCH_VERBS.get(args.mode) ?? CHECKED, '', object);
 }
@@ -672,7 +698,7 @@ function chatToolLabel(
   { output, failed }: ToolCallOutcome,
 ): ToolCallLabel {
   const answer = toolAnswer(output);
-  const title = answer.title ?? 'a chat';
+  const title = answer.title ?? translate('a chat');
   switch (tool) {
     case 'session_list':
       return phrase(failed, ['Listed', 'Listing', 'list'], 'chats');
@@ -687,18 +713,18 @@ function chatToolLabel(
     case 'secret_request':
       return said(
         failed,
-        'Asked you for',
-        'Asking you for',
-        cutTitle(args.label) || cutTitle(args.name) || 'a secret',
-        "Didn't get",
+        translate('Asked you for'),
+        translate('Asking you for'),
+        cutTitle(args.label) || cutTitle(args.name) || translate('a secret'),
+        translate("Didn't get"),
       );
     case 'secret_run': {
       const argv = Array.isArray(args.argv)
         ? args.argv.filter((arg) => typeof arg === 'string')
         : [];
       return {
-        verb: failed ? "Didn't run with a secret" : 'Ran with a secret',
-        liveVerb: 'Running with a secret',
+        verb: failed ? translate("Didn't run with a secret") : translate('Ran with a secret'),
+        liveVerb: translate('Running with a secret'),
         object: argv.join(' '),
         objectKind: argv.length > 0 ? 'command' : 'none',
       };
@@ -708,7 +734,7 @@ function chatToolLabel(
         failed,
         ['Set up', 'Setting up', 'set up'],
         '',
-        cutTitle(args.name) || 'a saved key',
+        cutTitle(args.name) || translate('a saved key'),
       );
     case 'secret_list':
       return phrase(failed, ['Listed', 'Listing', 'list'], 'saved secrets');
@@ -717,14 +743,14 @@ function chatToolLabel(
         failed,
         ['Suggested', 'Suggesting', 'suggest'],
         '',
-        cutTitle(args.title) || 'a task',
+        cutTitle(args.title) || translate('a task'),
       );
     case 'task_withdraw':
       return phrase(
         failed,
         ['Took back', 'Taking back', 'take back'],
         '',
-        cutTitle(args.title) || 'a task',
+        cutTitle(args.title) || translate('a task'),
       );
     case 'pr_watch_set':
     case 'pr_watch_status':
@@ -740,10 +766,10 @@ function sendLabel(
   failed?: boolean,
 ): ToolCallLabel {
   const asked = Array.isArray(args.answers) && args.answers.length > 0;
-  const liveVerb = asked ? 'Answering' : 'Messaging';
+  const liveVerb = asked ? translate('Answering') : translate('Messaging');
   if (!(delivery ? delivery.endsWith('answered') : asked))
     return {
-      verb: failed ? "Didn't message" : 'Messaged',
+      verb: failed ? translate("Didn't message") : translate('Messaged'),
       liveVerb,
       object: title,
       objectKind: 'text',
@@ -751,9 +777,9 @@ function sendLabel(
   // 'already-answered': the question was answered before these answers landed.
   const answered = !failed && delivery !== 'already-answered';
   return {
-    verb: answered ? 'Answered' : "Didn't answer",
+    verb: answered ? translate('Answered') : translate("Didn't answer"),
     liveVerb,
-    object: `${title}'s question`,
+    object: translateTemplate("{0}'s question", [title]),
     objectKind: 'text',
   };
 }
@@ -761,14 +787,37 @@ function sendLabel(
 // Done, live, and the bare verb a refusal negates: "Didn't check".
 export type Verbs = [done: string, live: string, base: string];
 
+function localizePhrase(verb: string, thing: string): string {
+  if (!isChinese()) return thing ? `${verb} ${thing}` : verb;
+  if (!thing) return translate(verb);
+  const full = `${verb} ${thing}`;
+  const translatedFull = translate(full);
+  if (translatedFull !== full) return translatedFull;
+  return `${translate(verb)} ${translate(thing)}`;
+}
+
+function localizeRefused(base: string, thing: string): string {
+  if (!isChinese()) return thing ? `Didn't ${base} ${thing}` : `Didn't ${base}`;
+  const full = thing ? `Didn't ${base} ${thing}` : `Didn't ${base}`;
+  const translatedFull = translate(full);
+  if (translatedFull !== full) return translatedFull;
+  const head = translate(`Didn't ${base}`);
+  return thing ? `${head} ${translate(thing)}` : head;
+}
+
 export function phrase(
   failed: boolean | undefined,
   [done, live, base]: Verbs,
   thing: string,
   object = '',
 ): ToolCallLabel {
-  const tail = thing ? ` ${thing}` : '';
-  return said(failed, done + tail, live + tail, object, `Didn't ${base}${tail}`);
+  return said(
+    failed,
+    localizePhrase(done, thing),
+    localizePhrase(live, thing),
+    object,
+    localizeRefused(base, thing),
+  );
 }
 
 function quoted(value: unknown): string {
@@ -797,7 +846,12 @@ function libraryToolLabel(
     case 'memory_get':
       return phrase(failed, READ, 'a Library memory');
     case 'artifact_read':
-      return phrase(failed, READ, '', quoted(toolResult(output).title) || 'a Library artifact');
+      return phrase(
+        failed,
+        READ,
+        '',
+        quoted(toolResult(output).title) || translate('a Library artifact'),
+      );
     case 'memory_note':
       return phrase(failed, ['Noted', 'Noting', 'note'], '', quoted(args.text));
     case 'memory_remember':
@@ -811,7 +865,7 @@ function libraryToolLabel(
         failed,
         ['Saved', 'Saving', 'save'],
         '',
-        `${quoted(args.title) || 'an artifact'} to the Library`,
+        translateTemplate('{0} to the Library', [quoted(args.title) || translate('an artifact')]),
       );
   }
 }
@@ -860,51 +914,61 @@ function describeLookup(
     const domains = args.allowed_domains ?? args.domains;
     const site = Array.isArray(domains) && typeof domains[0] === 'string' ? domains[0] : undefined;
     return {
-      verb: 'Searched the web for',
-      liveVerb: 'Searching the web for',
+      verb: translate('Searched the web for'),
+      liveVerb: translate('Searching the web for'),
       object: site ? `${query} · ${site}` : query,
     };
   }
   const url = text('url');
   if (cat === 'web' && url)
-    return { verb: 'Fetched', liveVerb: 'Fetching', object: readableAddress(url) };
+    return {
+      verb: translate('Fetched'),
+      liveVerb: translate('Fetching'),
+      object: readableAddress(url),
+    };
   const pattern = text('pattern') ?? text('query');
   if (cat !== 'search' || !pattern) return null;
   const where = text('path');
   // A search inside one file keeps that file as its clickable target.
   if (where && /\.[a-z\d]+$/i.test(pathFileName(where))) return null;
   const [verb, liveVerb] = CAT_VERBS.search;
-  return { verb, liveVerb, object: where ? `${pattern} in ${where}` : pattern };
+  return {
+    verb: translate(verb),
+    liveVerb: translate(liveVerb),
+    object: where ? translateTemplate('{0} in {1}', [pattern, where]) : pattern,
+  };
 }
 
 /* ── Routine activity: read-only lookups that only say the agent looked.
    Several in a row fold into one line that counts them by kind. ── */
 
-function times(count: number): string {
-  if (count === 1) return '';
-  return count === 2 ? ' twice' : ` ${String(count)} times`;
+function routineTimes(label: string, n: number): string {
+  const base = translate(label);
+  if (n === 1) return base;
+  if (n === 2) return translateTemplate('{0} twice', [base]);
+  return translateTemplate('{0} {1} times', [base, String(n)]);
 }
 
-function counted(count: number, one: string, many: string): string {
-  return `${String(count)} ${count === 1 ? one : many}`;
+function routineCount(one: string, many: string, n: number): string {
+  return translateTemplate(n === 1 ? one : many, [String(n)]);
 }
 
 const ROUTINE_PHRASES: Record<string, (count: number) => string> = {
-  list_agents: (n) => `Checked on the workers${times(n)}`,
-  read_handoff: (n) => `Read ${counted(n, 'handoff', 'handoffs')}`,
-  read_team: (n) => `Read ${counted(n, 'team file', 'team files')}`,
-  read_transcript: (n) => `Read the transcript${times(n)}`,
-  check_limits: (n) => `Checked usage limits${times(n)}`,
-  route: (n) => `Ranked harnesses for ${counted(n, 'task', 'tasks')}`,
-  pr_status: (n) => `Checked ${counted(n, 'pull request', 'pull requests')}`,
-  pr_watch_status: (n) => `Checked its pull requests${times(n)}`,
-  library_search: (n) => `Searched the Library${times(n)}`,
-  artifact_read: (n) => `Read ${counted(n, 'Library entry', 'Library entries')}`,
-  session_list: (n) => `Listed chats${times(n)}`,
-  session_read: (n) => `Read ${counted(n, 'chat', 'chats')}`,
-  secret_list: (n) => `Listed saved secrets${times(n)}`,
-  'background work': (n) => `Waited for background work${times(n)}`,
-  script: (n) => `Waited for a script${times(n)}`,
+  list_agents: (n) => routineTimes('Checked on the workers', n),
+  read_handoff: (n) => routineCount('Read {0} handoff', 'Read {0} handoffs', n),
+  read_team: (n) => routineCount('Read {0} team file', 'Read {0} team files', n),
+  read_transcript: (n) => routineTimes('Read the transcript', n),
+  check_limits: (n) => routineTimes('Checked usage limits', n),
+  route: (n) => routineCount('Ranked harnesses for {0} task', 'Ranked harnesses for {0} tasks', n),
+  pr_status: (n) => routineCount('Checked {0} pull request', 'Checked {0} pull requests', n),
+  pr_watch_status: (n) => routineTimes('Checked its pull requests', n),
+  library_search: (n) => routineTimes('Searched the Library', n),
+  artifact_read: (n) => routineCount('Read {0} Library entry', 'Read {0} Library entries', n),
+  session_list: (n) => routineTimes('Listed chats', n),
+  session_read: (n) => routineCount('Read {0} chat', 'Read {0} chats', n),
+  secret_list: (n) => routineTimes('Listed saved secrets', n),
+  'background work': (n) => routineTimes('Waited for background work', n),
+  script: (n) => routineTimes('Waited for a script', n),
 };
 
 const ROUTINE_ALIASES = new Map([
@@ -938,7 +1002,10 @@ export function summarizeRoutine(kinds: readonly string[]): string {
   const shown = runs.length > NAMED_ROUTINE_KINDS ? runs.slice(0, NAMED_ROUTINE_KINDS - 1) : runs;
   const named = shown.map(([kind, count]) => ROUTINE_PHRASES[kind](count));
   const rest = kinds.length - shown.reduce((sum, [, count]) => sum + count, 0);
-  if (rest > 0) named.push(`${String(rest)} more ${rest === 1 ? 'lookup' : 'lookups'}`);
+  if (rest > 0) {
+    named.push(routineCount('{0} more lookup', '{0} more lookups', rest));
+  }
+  if (isChinese()) return named.join('，');
   return named
     .map((phrase, index) =>
       index === 0 ? phrase : phrase.charAt(0).toLowerCase() + phrase.slice(1),

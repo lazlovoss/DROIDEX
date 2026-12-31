@@ -3,6 +3,7 @@ const { setAppIcon } = require('./appIcon.cjs');
 const { setApiKey } = require('./apiKeyStore.cjs');
 const { getOnboarding, setOnboarding } = require('./onboardingStore.cjs');
 const { openExternal } = require('./externalLinks.cjs');
+const { setUiLanguage } = require('./i18n.cjs');
 const {
   loadHardwareAccelerationPreference,
   saveHardwareAccelerationPreference,
@@ -47,6 +48,7 @@ function registerAppPreferencesIpc({
     return setAppIcon(payload?.mode);
   });
   desktopIpc.handle('window-appearance-set', (payload) => updateWindowAppearance(payload));
+  desktopIpc.handle('ui-language-set', (payload) => setUiLanguage(payload?.language));
   desktopIpc.handle('open-external', ({ url }) => {
     return openExternal(url);
   });

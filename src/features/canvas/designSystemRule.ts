@@ -3,6 +3,7 @@
 // what a frame's build says under them. The sidecar applies the rule; a frame
 // only ever shows what its own build carried.
 
+import { translate, translateTemplate } from '../../i18n/language';
 import type { CanvasBuildState, CanvasDiagnostic, DesignSystemAdherence } from '@droidex/protocol';
 
 export const DESIGN_SYSTEM_RULES: readonly {
@@ -40,12 +41,16 @@ export function blockedByStrictRule(diagnostics: readonly CanvasDiagnostic[]): b
 }
 
 export function kitNotesLabel(notes: readonly CanvasDiagnostic[]): string {
-  return notes.length === 1 ? '1 kit note' : `${String(notes.length)} kit notes`;
+  return notes.length === 1
+    ? translate('1 kit note')
+    : translateTemplate('{0} kit notes', [String(notes.length)]);
 }
 
 /** The first few findings, one per line, and how many more there are. */
 export function kitNotesSummary(notes: readonly CanvasDiagnostic[]): string {
   const named = notes.slice(0, NAMED_NOTES).map((note) => note.message);
   const more = notes.length - named.length;
-  return [...named, ...(more > 0 ? [`+${String(more)} more`] : [])].join('\n');
+  return [...named, ...(more > 0 ? [translateTemplate('+{0} more', [String(more)])] : [])].join(
+    '\n',
+  );
 }

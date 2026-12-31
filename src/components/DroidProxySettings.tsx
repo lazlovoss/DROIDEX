@@ -1,5 +1,6 @@
 import { useId, useState } from 'react';
 import { ChevronDown } from '@droidex/icons';
+import { translate, translateTemplate } from '../i18n/language';
 import { Spinner } from './ui/Spinner';
 
 import {
@@ -63,7 +64,7 @@ const INSTALL_PHASE_LABELS: Record<DroidProxyInstallPhase, string> = {
 };
 
 function installLabel(install: DroidProxyInstallState): string {
-  const base = INSTALL_PHASE_LABELS[install.phase];
+  const base = translate(INSTALL_PHASE_LABELS[install.phase]);
   if (install.phase !== 'downloading') return `${base}…`;
   if (install.totalBytes) {
     const percent = Math.round(((install.receivedBytes ?? 0) / install.totalBytes) * 100);
@@ -87,21 +88,27 @@ const INSTALL_UNAVAILABLE_COPY: Record<
 
 function appDescription(status: DroidProxyStatus, installError: string | null): string {
   if (status.appInstalled && installError)
-    return `Installed, but setup did not finish: ${installError}`;
+    return translateTemplate('Installed, but setup did not finish: {0}', [installError]);
   if (status.appInstalled)
-    return status.proxyRunning
-      ? 'Installed and serving your subscriptions on localhost:8317.'
-      : 'Installed. Launch it to serve your subscriptions.';
-  if (status.installUnavailable) return INSTALL_UNAVAILABLE_COPY[status.installUnavailable];
-  if (installError) return `Install failed: ${installError} Try again, or use manual download.`;
-  return 'Not installed. One click installs and launches it; then connect below.';
+    return translate(
+      status.proxyRunning
+        ? 'Installed and serving your subscriptions on localhost:8317.'
+        : 'Installed. Launch it to serve your subscriptions.',
+    );
+  if (status.installUnavailable)
+    return translate(INSTALL_UNAVAILABLE_COPY[status.installUnavailable]);
+  if (installError)
+    return translateTemplate('Install failed: {0} Try again, or use manual download.', [
+      installError,
+    ]);
+  return translate('Not installed. One click installs and launches it; then connect below.');
 }
 
 function proxyDescription(status: { proxyRunning: boolean; backendRunning: boolean }): string {
-  if (status.proxyRunning) return 'Running on localhost:8317.';
+  if (status.proxyRunning) return translate('Running on localhost:8317.');
   if (status.backendRunning)
-    return 'Backend is up but the proxy frontend is down. Relaunch DroidProxy.';
-  return 'Not running. Launch DroidProxy to serve subscriptions.';
+    return translate('Backend is up but the proxy frontend is down. Relaunch DroidProxy.');
+  return translate('Not running. Launch DroidProxy to serve subscriptions.');
 }
 
 // Run coding-subscription models (Claude, Codex, Gemini, Kimi, …) inside Droid

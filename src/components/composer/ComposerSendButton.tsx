@@ -6,6 +6,7 @@ import { Button } from '../ui/Button';
 import { Menu } from '../ui/Menu';
 import { useLongPress } from '../../hooks/useLongPress';
 import { TRANSITION } from '../../lib/motion';
+import { translate } from '../../i18n/language';
 import type { SubmitMode } from './submitComposerPrompt';
 
 // What each way of sending while the agent works does, for touch, where no ⌘⏎ says it.
@@ -201,8 +202,8 @@ export function ComposerSendButton({
             }}
           >
             <span className="min-w-0 flex-1">
-              <span className="block">{SUBMIT_MODE_COPY[mode].label}</span>
-              <Menu.Description>{SUBMIT_MODE_COPY[mode].description}</Menu.Description>
+              <span className="block">{translate(SUBMIT_MODE_COPY[mode].label)}</span>
+              <Menu.Description>{translate(SUBMIT_MODE_COPY[mode].description)}</Menu.Description>
             </span>
           </Menu.Item>
         ))}

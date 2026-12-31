@@ -27,12 +27,12 @@ import { SectionHeader } from '../../components/ui/SectionHeader';
 import { Select } from '../../components/ui/Select';
 import { Tooltip } from '../../components/ui/Tooltip';
 import { toast } from '../../lib/toast';
+import { isChinese, translate, translateTemplate } from '../../i18n/language';
 import { PROVIDER_LABELS, PROVIDER_MARKS } from '../providers/providerIdentity';
 import { fetchMemoryHeaderPreview, installDroidexMemorySkill } from './libraryClient';
 import { formatRelativeTime } from './libraryFormat';
 import { MemoryUpkeepSettings } from './MemoryTidy';
 
-const NAMES = new Intl.ListFormat('en', { type: 'conjunction' });
 const HEADERLESS = LISTED_HARNESSES.filter(
   (provider) => harnessDefinition(provider).library === null,
 ).map((provider) => PROVIDER_LABELS[provider]);
@@ -146,7 +146,16 @@ export function HeaderAndHarnessesPanel({
         <section>
           <SectionHeader
             title="Session header preview"
-            description={`Shared through native instructions only, never in your messages. Excludes personal facts. ${NAMES.format(HEADERLESS)} ${HEADERLESS.length === 1 ? 'uses' : 'use'} memory tools without a header.`}
+            description={translateTemplate(
+              HEADERLESS.length === 1
+                ? 'Shared through native instructions only, never in your messages. Excludes personal facts. {0} uses memory tools without a header.'
+                : 'Shared through native instructions only, never in your messages. Excludes personal facts. {0} use memory tools without a header.',
+              [
+                new Intl.ListFormat(isChinese() ? 'zh-CN' : 'en', { type: 'conjunction' }).format(
+                  HEADERLESS,
+                ),
+              ],
+            )}
             action={
               <div className="flex items-center gap-2">
                 {projects.length > 0 && (
@@ -229,7 +238,7 @@ export function HeaderAndHarnessesPanel({
                   <span>{PROVIDER_LABELS[harness]}</span>
                 </span>
               }
-              description={note}
+              description={translate(note)}
             >
               <Switch
                 label={`Use Library only for ${PROVIDER_LABELS[harness]}`}

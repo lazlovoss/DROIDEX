@@ -12,6 +12,7 @@ import {
   type BotHomeHarness,
 } from '@droidex/protocol';
 import { bot } from '../../../features/bot/bot';
+import { translate, translateTemplate } from '../../../i18n/language';
 import { PROVIDER_LABELS, PROVIDER_MARKS } from '../../../features/providers/providerIdentity';
 import { ModelIcon } from '../../ModelIcon';
 import { Switch } from '../../Switch';
@@ -109,7 +110,7 @@ export function Crew({
   const thinkWith = (agent: BotHomeHarness) => {
     if (agent === thinksWith) return;
     onThinksWith(agent);
-    say(HARNESSES[agent].bot.home.welcome, { kind: 'hop' });
+    say(translate(HARNESSES[agent].bot.home.welcome), { kind: 'hop' });
   };
   // A radio group: the arrows move the choice and the focus together.
   const radios = useRef<Partial<Record<BotHomeHarness, HTMLButtonElement | null>>>({});
@@ -150,14 +151,18 @@ export function Crew({
               onToggle={(enabled) => {
                 const next = allow(logins, accounts, enabled);
                 if (!firstToThink(customize, next) && firstToThink(customize, logins)) {
-                  say(`I need ${PROVIDER_LABELS[agent]} to think with. Add another one first.`);
+                  say(
+                    translateTemplate('I need {0} to think with. Add another one first.', [
+                      PROVIDER_LABELS[agent],
+                    ]),
+                  );
                   return;
                 }
                 onLogins(next);
                 say(
                   enabled
-                    ? HARNESSES[agent].bot.welcome
-                    : `Okay, ${PROVIDER_LABELS[agent]} sits this one out.`,
+                    ? translate(HARNESSES[agent].bot.welcome)
+                    : translateTemplate('Okay, {0} sits this one out.', [PROVIDER_LABELS[agent]]),
                   towards(index),
                 );
               }}

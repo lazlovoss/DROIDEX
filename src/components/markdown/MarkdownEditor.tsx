@@ -42,6 +42,7 @@ import {
 import { insertNewlineContinueMarkup, liveMarkdown } from '../composer/liveMarkdown';
 import { markdownStyles } from '../composer/liveMarkdownTheme';
 import { applyDraftFormat, type DraftFormatAction } from '../../lib/composerFormatting';
+import { translate } from '../../i18n/language';
 import { Tooltip } from '../ui/Tooltip';
 import { cn } from '../ui/cn';
 import { newerCopy, unwrapSelection, wrappedLines } from './wrappedLines';
@@ -594,12 +595,13 @@ function MarkdownTopToolbar({
             {group.map((item) => {
               const Icon = item.icon;
               const active = item.markKey ? marks[item.markKey] : false;
-              const tip = item.shortcut ? `${item.label} (${item.shortcut})` : item.label;
+              const itemLabel = translate(item.label);
+              const tip = item.shortcut ? `${itemLabel} (${item.shortcut})` : itemLabel;
               return (
                 <Tooltip key={item.action} label={tip} placement="bottom">
                   <button
                     type="button"
-                    aria-label={item.label}
+                    aria-label={itemLabel}
                     aria-pressed={item.markKey ? active : undefined}
                     onMouseDown={(event) => {
                       event.preventDefault();

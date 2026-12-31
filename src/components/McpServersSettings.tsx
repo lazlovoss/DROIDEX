@@ -20,6 +20,7 @@ import {
   switchMcpServers,
 } from '../features/mcp-servers/client';
 import { AddMcpServerDialog } from './McpServerForm';
+import { translate, translateTemplate } from '../i18n/language';
 import { Button } from './ui/Button';
 import { PageHeader } from './ui/Page';
 import { SectionHeader } from './ui/SectionHeader';
@@ -276,14 +277,19 @@ function RestartNotice({
   isRestarting: boolean;
   onRestart: () => void;
 }) {
-  let text = 'Changes apply to new chats.';
+  let text = translate('Changes apply to new chats.');
   if (chatsBehind > 0 && chatsPendingRestart === chatsBehind)
-    text = 'Open chats restart when you send their next message. They keep their history.';
+    text = translate(
+      'Open chats restart when you send their next message. They keep their history.',
+    );
   else if (chatsBehind > 0)
     text =
       chatsBehind === 1
-        ? 'Changes apply to new chats. One open chat still has its old servers.'
-        : `Changes apply to new chats. ${String(chatsBehind)} open chats still have their old servers.`;
+        ? translate('Changes apply to new chats. One open chat still has its old servers.')
+        : translateTemplate(
+            'Changes apply to new chats. {0} open chats still have their old servers.',
+            [String(chatsBehind)],
+          );
   return (
     <div className="mb-6 mt-2 flex min-h-control-md items-center gap-3">
       <p role="status" className="min-w-0 flex-1 text-pretty text-caption text-muted">

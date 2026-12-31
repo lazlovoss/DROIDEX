@@ -1,4 +1,4 @@
-import { translate } from '../../i18n/language';
+import { translate, translateTemplate } from '../../i18n/language';
 import { useState, type ReactNode } from 'react';
 import { ChevronRight, DesignCanvas } from '@droidex/icons';
 import { Spinner } from '../../components/ui/Spinner';
@@ -114,7 +114,7 @@ export function CanvasToolsRecovery({ canvasId }: { canvasId: string | null }) {
   const { startCanvasChat } = useOpenCanvas();
   return (
     <>
-      <CanvasNote>{CANVAS_TOOLS_MISSING}</CanvasNote>
+      <CanvasNote>{translate(CANVAS_TOOLS_MISSING)}</CanvasNote>
       <div className="flex gap-1.5">
         <CanvasAction
           label={canvasId ? 'New chat with this canvas' : 'New chat'}
@@ -300,5 +300,5 @@ function CanvasStatusLine({ label }: { label: string }) {
 }
 
 function designCountLabel(count: number): string {
-  return count === 1 ? '1 design' : `${String(count)} designs`;
+  return count === 1 ? translate('1 design') : translateTemplate('{0} designs', [String(count)]);
 }

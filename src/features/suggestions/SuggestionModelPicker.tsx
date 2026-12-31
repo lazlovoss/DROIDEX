@@ -1,3 +1,4 @@
+import { translate } from '../../i18n/language';
 import { useEffect, useRef, useState } from 'react';
 import {
   ANSWERING_PROVIDERS,
@@ -107,7 +108,7 @@ export function SuggestionModelPicker({
       : catalog;
   const efforts = picked && !disabled ? effortsOf(picked.model, leftOutEffort) : [];
   const defaultEffort = picked && defaultEffortOf(picked.provider, picked.model);
-  const name = picked ? shortModelName(picked.model.displayName) : 'Automatic';
+  const name = picked ? shortModelName(picked.model.displayName) : translate('Automatic');
 
   useEffect(() => {
     if (!open) return;

@@ -1,6 +1,7 @@
 import { WindowBar } from '../../components/ui/WindowBar';
 import { X, ChatText } from '@droidex/icons';
 import { useMemo, useState } from 'react';
+import { translate } from '../../i18n/language';
 import { BypassConfirmDialog } from '../../components/AutonomySelector';
 import { ChipRow } from '../../components/composer/ChipRow';
 import ComposerQuotes from '../../components/composer/ComposerQuotes';
@@ -244,7 +245,11 @@ export function AutomationEditor({
                       }
                       update('autonomy', value);
                     }}
-                    options={AUTOMATION_AUTONOMY_OPTIONS}
+                    options={AUTOMATION_AUTONOMY_OPTIONS.map((option) => ({
+                      ...option,
+                      label: translate(option.label),
+                      detail: translate(option.detail),
+                    }))}
                   />
                   {confirmBypassOpen && (
                     <BypassConfirmDialog
@@ -292,7 +297,11 @@ export function AutomationEditor({
                     onChange={(value) => {
                       update('executionMode', value);
                     }}
-                    options={CHECKOUT_OPTIONS}
+                    options={CHECKOUT_OPTIONS.map((option) => ({
+                      ...option,
+                      label: translate(option.label),
+                      detail: translate(option.detail),
+                    }))}
                   />
                 </EditorRow>
               </Card>
@@ -310,7 +319,10 @@ export function AutomationEditor({
                     setInvalidInput(null);
                     updateSchedule(scheduleForKind(value, draft.schedule));
                   }}
-                  options={REPEAT_OPTIONS}
+                  options={REPEAT_OPTIONS.map((option) => ({
+                    ...option,
+                    label: translate(option.label),
+                  }))}
                 />
               </EditorRow>
             )}

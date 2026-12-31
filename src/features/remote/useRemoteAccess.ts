@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { RemoteState } from '../../../packages/remote/src/desktop';
+import { translate } from '../../i18n/language';
 import { ipcErrorMessage } from '../../lib/ipcError';
 
 /** Runs a change on the laptop; false when it failed and `error` says why. */
@@ -13,7 +14,7 @@ export function useRemoteAccess() {
   useEffect(() => {
     const api = window.droidex;
     if (!api) {
-      setError('Open the desktop app to set up Remote.');
+      setError(translate('Open the desktop app to set up Remote.'));
       return;
     }
     let active = true;

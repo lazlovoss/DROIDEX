@@ -10,6 +10,7 @@ import { EmptyState } from '../../components/ui/EmptyState';
 import { Input } from '../../components/ui/Field';
 import { SegmentedControl } from '../../components/ui/SegmentedControl';
 import { Tooltip } from '../../components/ui/Tooltip';
+import { isChinese, translate, translateTemplate } from '../../i18n/language';
 import { formatFileSize } from '../../lib/fileSize';
 import { toast } from '../../lib/toast';
 import {
@@ -70,7 +71,9 @@ export function MemoryImportDialog({
       setMaxAgentBytes(response.maxAgentBytes);
       setSelectedPaths(recommendedPaths(response.sources));
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Could not scan harness memory files.');
+      setError(
+        cause instanceof Error ? cause.message : translate('Could not scan harness memory files.'),
+      );
     } finally {
       setScanning(false);
     }
@@ -100,7 +103,7 @@ export function MemoryImportDialog({
     }
     return GROUP_ORDER.filter((cat) => (map.get(cat)?.length ?? 0) > 0).map((cat) => ({
       category: cat,
-      label: IMPORT_CATEGORY_LABELS[cat],
+      label: translate(IMPORT_CATEGORY_LABELS[cat]),
       items: map.get(cat) ?? [],
     }));
   }, [filteredSources]);
@@ -161,19 +164,26 @@ export function MemoryImportDialog({
         cwd: defaultCwd,
       });
       if (result.sessionId) {
-        toast.success('Read-only import session started. Distilled rules will be added to memory.');
-      } else {
         toast.success(
-          `Imported ${String(result.importedCount)} ${result.importedCount === 1 ? 'memory' : 'memories'}` +
-            (result.skippedDuplicateCount > 0
-              ? ` (${String(result.skippedDuplicateCount)} duplicates skipped)`
-              : ''),
+          translate('Read-only import session started. Distilled rules will be added to memory.'),
+        );
+      } else {
+        const count = String(result.importedCount);
+        const dupes = String(result.skippedDuplicateCount);
+        const base =
+          result.importedCount === 1
+            ? translateTemplate('Imported {0} memory', [count])
+            : translateTemplate('Imported {0} memories', [count]);
+        toast.success(
+          result.skippedDuplicateCount > 0
+            ? translateTemplate('{0} ({1} duplicates skipped)', [base, dupes])
+            : base,
         );
       }
       onImported({ importedCount: result.importedCount, sessionId: result.sessionId });
       onClose();
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Import failed.');
+      setError(cause instanceof Error ? cause.message : translate('Import failed.'));
     } finally {
       setRunning(false);
     }
@@ -185,10 +195,12 @@ export function MemoryImportDialog({
       const result = await installDroidexMemorySkill();
       setSkillPath(result.path);
       toast.success(
-        result.created ? 'Installed droidex-memory skill' : 'Updated droidex-memory skill',
+        result.created
+          ? translate('Installed droidex-memory skill')
+          : translate('Updated droidex-memory skill'),
       );
     } catch (cause) {
-      toast.error(cause instanceof Error ? cause.message : 'Could not install skill.');
+      toast.error(cause instanceof Error ? cause.message : translate('Could not install skill.'));
     } finally {
       setInstallingSkill(false);
     }
@@ -226,7 +238,9 @@ export function MemoryImportDialog({
 
         <div className="space-y-2.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-label text-secondary">Discovered files ({sources.length})</span>
+            <span className="text-label text-secondary">
+              {translateTemplate('Discovered files ({0})', [String(sources.length)])}
+            </span>
             <div className="flex items-center gap-1.5">
               {sources.length > 0 && (
                 <>
@@ -298,7 +312,7 @@ export function MemoryImportDialog({
             />
           ) : groupedSources.length === 0 ? (
             <div className="rounded-xl bg-elevated/40 p-5 text-center text-body text-muted">
-              No files match “{filterQuery}”.
+              {translateTemplate('No files match “{0}”.', [filterQuery])}
             </div>
           ) : (
             <div className="max-h-72 space-y-3 overflow-y-auto pr-1">
@@ -357,8 +371,9 @@ export function MemoryImportDialog({
                           <div className="flex shrink-0 items-center gap-2">
                             {source.alreadyImported && <Badge tone="neutral">Imported</Badge>}
                             <span className="text-caption tabular-nums text-secondary">
-                              {source.estimatedItems}{' '}
-                              {source.estimatedItems === 1 ? 'item' : 'items'}
+                              {isChinese()
+                                ? `${String(source.estimatedItems)} 条`
+                                : `${String(source.estimatedItems)} ${source.estimatedItems === 1 ? 'item' : 'items'}`}
                             </span>
                             <span className="w-14 text-right text-caption tabular-nums text-muted">
                               {formatFileSize(source.sizeBytes)}
@@ -376,9 +391,10 @@ export function MemoryImportDialog({
 
         {overAgentCap && (
           <p role="alert" className="text-caption text-danger">
-            Selected files ({formatFileSize(selectedBytes)}) exceed the{' '}
-            {formatFileSize(maxAgentBytes)} agent-sort limit. Deselect a few files or use Instant
-            local import.
+            {translateTemplate(
+              'Selected files ({0}) exceed the {1} agent-sort limit. Deselect a few files or use Instant local import.',
+              [formatFileSize(selectedBytes), formatFileSize(maxAgentBytes)],
+            )}
           </p>
         )}
 
@@ -416,9 +432,9 @@ export function MemoryImportDialog({
       </DialogBody>
       <DialogActions>
         <div className="mr-auto text-caption tabular-nums text-muted">
-          {selectedPaths.size} {selectedPaths.size === 1 ? 'file' : 'files'} · ~
-          {selectedEstimatedItems} {selectedEstimatedItems === 1 ? 'item' : 'items'} ·{' '}
-          {formatFileSize(selectedBytes)}
+          {isChinese()
+            ? `${String(selectedPaths.size)} 个文件 · 约 ${String(selectedEstimatedItems)} 条 · ${formatFileSize(selectedBytes)}`
+            : `${String(selectedPaths.size)} ${selectedPaths.size === 1 ? 'file' : 'files'} · ~${String(selectedEstimatedItems)} ${selectedEstimatedItems === 1 ? 'item' : 'items'} · ${formatFileSize(selectedBytes)}`}
         </div>
         <Button variant="ghost" onClick={onClose} disabled={running}>
           Cancel

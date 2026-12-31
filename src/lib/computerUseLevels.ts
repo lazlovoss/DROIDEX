@@ -1,4 +1,5 @@
 import type { ComputerUseLevel } from '@droidex/protocol';
+import { translate } from '../i18n/language';
 
 /** What agents may do in an app without asking, as Settings and the chat both say it. */
 export const LEVELS: readonly { value: ComputerUseLevel; label: string }[] = [
@@ -16,5 +17,6 @@ export const MEANING: Record<ComputerUseLevel, string> = {
 };
 
 export function levelLabel(level: ComputerUseLevel): string {
-  return LEVELS.find(({ value }) => value === level)?.label ?? level;
+  const label = LEVELS.find(({ value }) => value === level)?.label;
+  return label ? translate(label) : level;
 }

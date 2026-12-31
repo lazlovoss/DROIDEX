@@ -5,6 +5,7 @@ import type {
   ArtifactSortBy,
   ArtifactTagCount,
 } from '@droidex/protocol';
+import { translate } from '../../i18n/language';
 import type { LibraryFilter } from './LibraryFilterMenu';
 import { ARTIFACT_KIND_META } from './libraryFormat';
 import { NO_PROJECT, type ProjectFolder } from './projectFolders';
@@ -72,13 +73,13 @@ export function useLibraryFilters({
   );
 
   const archive: LibraryFilter = {
-    label: 'Archive',
+    label: translate('Archive'),
     options:
       totalArchivedCount > 0
         ? [
             {
               value: 'archived',
-              label: 'Include archived',
+              label: translate('Include archived'),
               // The count covers the whole Library, so a project page leaves it out.
               count: folder ? undefined : totalArchivedCount,
             },
@@ -90,24 +91,27 @@ export function useLibraryFilters({
     },
   };
   const byProject: LibraryFilter = {
-    label: 'Project',
+    label: translate('Project'),
     options: [
       ...Array.from(projectNames, ([value, label]) => ({ value, label })),
-      { value: NO_PROJECT, label: 'Not in a project' },
+      { value: NO_PROJECT, label: translate('Not in a project') },
     ],
     value: project,
     onChange: setProject,
   };
   const byType: LibraryFilter = {
-    label: 'Type',
-    options: TYPE_ORDER.map((kind) => ({ value: kind, label: ARTIFACT_KIND_META[kind].plural })),
+    label: translate('Type'),
+    options: TYPE_ORDER.map((kind) => ({
+      value: kind,
+      label: translate(ARTIFACT_KIND_META[kind].plural),
+    })),
     value: type === 'all' ? '' : type,
     onChange: (next) => {
       setType(next === '' ? 'all' : (next as TypeFilter));
     },
   };
   const byTag: LibraryFilter = {
-    label: 'Tag',
+    label: translate('Tag'),
     options: tags.map((entry) => ({
       value: entry.tag,
       label: entry.tag,

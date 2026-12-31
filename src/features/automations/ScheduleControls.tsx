@@ -1,4 +1,5 @@
 import { useId, useState, type ReactNode } from 'react';
+import { translate } from '../../i18n/language';
 import { SelectMenu } from './SelectMenu';
 import {
   epochFromZonedInput,
@@ -174,7 +175,7 @@ export function ScheduleControls({
               }}
               options={WEEKDAYS.map((weekday, index) => ({
                 value: String(index),
-                label: weekday,
+                label: translate(weekday),
               }))}
             />
           </EditorRow>

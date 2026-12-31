@@ -1,4 +1,5 @@
 import { Books, Search } from '@droidex/icons';
+import { translate, translateTemplate } from '../../i18n/language';
 import { Button } from '../../components/ui/Button';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { ArtifactGallery, type ArtifactGalleryProps } from './ArtifactGallery';
@@ -32,6 +33,7 @@ export function ArtifactResultsList({
   ...gallery
 }: ArtifactResultsListProps) {
   const { rows, pending, error } = results;
+  const localizedNoun = translate(noun);
   if (rows.length > 0) {
     return (
       <>
@@ -48,7 +50,11 @@ export function ArtifactResultsList({
   }
   if (error) {
     return (
-      <EmptyState icon={Books} title={`Could not load ${noun}`} description={error}>
+      <EmptyState
+        icon={Books}
+        title={translateTemplate('Could not load {0}', [localizedNoun])}
+        description={error}
+      >
         <Button variant="secondary" onClick={results.retry}>
           Retry
         </Button>
@@ -58,7 +64,10 @@ export function ArtifactResultsList({
   if (pending) {
     return (
       <div className="-mx-2">
-        <ArtifactRowsSkeleton label={`Loading ${noun}`} rowClassName="h-12 px-2" />
+        <ArtifactRowsSkeleton
+          label={translateTemplate('Loading {0}', [localizedNoun])}
+          rowClassName="h-12 px-2"
+        />
       </div>
     );
   }
@@ -66,9 +75,15 @@ export function ArtifactResultsList({
     return (
       <EmptyState
         icon={Search}
-        title={query ? `Nothing matches “${query}”` : `No matching ${noun}`}
+        title={
+          query
+            ? translateTemplate('Nothing matches “{0}”', [query])
+            : translateTemplate('No matching {0}', [localizedNoun])
+        }
         description={
-          folderName ? `This list covers ${folderName} only.` : 'Try other words or fewer filters.'
+          folderName
+            ? translateTemplate('This list covers {0} only.', [folderName])
+            : translate('Try other words or fewer filters.')
         }
       >
         <Button variant="secondary" onClick={onClearFilters}>
@@ -80,7 +95,7 @@ export function ArtifactResultsList({
   return (
     <EmptyState
       icon={Books}
-      title={`No active ${noun}`}
+      title={translateTemplate('No active {0}', [localizedNoun])}
       description={anyArchived ? 'Everything here is archived.' : 'New files will appear here.'}
     >
       {anyArchived && (

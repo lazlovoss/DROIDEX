@@ -1,3 +1,4 @@
+import { translate } from '../../i18n/language';
 import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import type {
   BrowserBox,
@@ -138,7 +139,7 @@ export function useSimulatorMarks(
     try {
       const app = await simulatorApi()?.app(appSessionId);
       if (!app) {
-        toast.error('Open an app in the simulator to mark it.');
+        toast.error(translate('Open an app in the simulator to mark it.'));
         return false;
       }
       if (lastUdid.current !== device.udid) return false;
@@ -149,8 +150,8 @@ export function useSimulatorMarks(
       const label = element
         ? (element.label ?? element.identifier ?? element.role)
         : strokes
-          ? 'Sketch'
-          : 'Area';
+          ? translate('Sketch')
+          : translate('Area');
       const reference: SimulatorReference = {
         kind: 'simulator',
         id: `${id}-${crypto.randomUUID().slice(0, 8)}`,

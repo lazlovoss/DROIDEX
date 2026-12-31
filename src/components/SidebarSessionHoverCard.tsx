@@ -3,6 +3,7 @@ import { FolderOpen, Worktree } from '@droidex/icons';
 import type { ProviderKind, ReasoningEffort } from '@droidex/protocol';
 import type { SessionWorkspaceContext } from '../lib/workspaces';
 import { ACTIVITY_LABELS, type ActivityStatus } from '../lib/sidebarActivity';
+import { translate } from '../i18n/language';
 import { PROVIDER_LABELS, PROVIDER_MARKS } from '../features/providers/providerIdentity';
 import { activityIcon } from './ActivityStatusGlyph';
 import { ModelIcon } from './ModelIcon';
@@ -46,9 +47,10 @@ export function SidebarSessionHoverCard({
   const runsOn = [
     PROVIDER_LABELS[provider],
     modelLabel,
-    reasoningEffort && reasoningEffort.charAt(0).toUpperCase() + reasoningEffort.slice(1),
+    reasoningEffort &&
+      translate(reasoningEffort.charAt(0).toUpperCase() + reasoningEffort.slice(1)),
     ultracode && 'Ultracode',
-    fastMode && 'Fast',
+    fastMode && translate('Fast'),
   ].filter(Boolean);
   // "Recent" and "settled" say nothing the row does not; every other status is
   // worth a word the row has no room for.
@@ -78,7 +80,7 @@ export function SidebarSessionHoverCard({
       badge={
         showsStatus ? (
           <Badge tone={BADGE_TONE[activityStatus] ?? 'neutral'} icon={activityIcon(activityStatus)}>
-            {ACTIVITY_LABELS[activityStatus]}
+            {translate(ACTIVITY_LABELS[activityStatus])}
           </Badge>
         ) : undefined
       }

@@ -1,4 +1,4 @@
-import { translate, useLanguage, isChinese } from '../i18n/language';
+import { translate, translateTemplate, useLanguage, isChinese } from '../i18n/language';
 import { RemoteSettings } from './RemoteSettings';
 import { RemoteBrowserSettings } from './RemoteBrowserSettings';
 import { PersonalisationSettings } from '../features/library/PersonalisationSettings';
@@ -183,11 +183,12 @@ function ConfigurationSection() {
 }
 
 function LaptopOnlySection({ title }: { title: string }) {
+  const localized = translate(title);
   return (
     <>
-      <PageHeader title={title} />
+      <PageHeader title={localized} />
       <p className="text-body text-secondary">
-        Open DROIDEX on your laptop to change {title} settings.
+        {translateTemplate('Open DROIDEX on your laptop to change {0} settings.', [localized])}
       </p>
     </>
   );
@@ -474,7 +475,7 @@ export default function SettingsPanel() {
             className="flex min-h-0 min-w-0 flex-1 flex-col pt-safe"
           >
             <PhoneSettingsHeader
-              title={shownTab}
+              title={translate(shownTab)}
               backLabel="Back to settings"
               onBack={() => {
                 setActive(null);

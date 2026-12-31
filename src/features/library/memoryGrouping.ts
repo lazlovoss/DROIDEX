@@ -1,4 +1,5 @@
 import type { LibraryUserProfile, MemoryEntry } from '@droidex/protocol';
+import { isChinese, translate, translateTemplate } from '../../i18n/language';
 import { formatRelativeTime } from './libraryFormat';
 
 export interface MemoryTopicGroup {
@@ -60,14 +61,16 @@ function latestTimestamp(entries: readonly MemoryEntry[], fallback: number): num
 }
 
 export function formatMemoryUpdatedShort(timestampMs: number): string {
-  if (!timestampMs || timestampMs <= 0) return 'Not set yet';
+  if (!timestampMs || timestampMs <= 0) return translate('Not set yet');
   const rel = formatRelativeTime(timestampMs);
-  return rel === 'Just now' ? 'Updated just now' : `Updated ${rel}`;
+  return rel === 'Just now' || rel === '刚刚'
+    ? translate('Updated just now')
+    : translateTemplate('Updated {0}', [rel]);
 }
 
 export function formatMemoryFullDate(timestampMs: number): string {
-  if (!timestampMs || timestampMs <= 0) return 'Not set yet';
-  return new Date(timestampMs).toLocaleDateString(undefined, {
+  if (!timestampMs || timestampMs <= 0) return translate('Not set yet');
+  return new Date(timestampMs).toLocaleDateString(isChinese() ? 'zh-CN' : undefined, {
     month: 'short',
     day: 'numeric',
     year: 'numeric',
@@ -207,7 +210,7 @@ export function groupBuiltMemories(
   const profileSummary =
     profileBits.length > 0
       ? profileBits.join(' · ')
-      : summarizeEntries(profileEntries, 'Your name, role, and timezone for agents');
+      : summarizeEntries(profileEntries, translate('Your name, role, and timezone for agents'));
 
   const styleExcerpt = profile.workingStyle.replace(/\s+/g, ' ').trim();
   const preferencesSummary = styleExcerpt
@@ -216,7 +219,7 @@ export function groupBuiltMemories(
       : styleExcerpt
     : summarizeEntries(
         generalPreferenceEntries,
-        'Working style, tone, and standing preferences across all harnesses',
+        translate('Working style, tone, and standing preferences across all harnesses'),
       );
 
   return {
@@ -276,7 +279,7 @@ export function recentAgentChanges(
     }
     if (entry.sourceKind !== 'agent' || entry.createdAt < since) continue;
     const replaced = entry.replacesId ? byId.get(entry.replacesId) : undefined;
-    add(entry.sourceLabel ?? 'Agent', {
+    add(entry.sourceLabel ?? translate('Agent'), {
       entry,
       action: replaced ? 'replaced' : 'added',
       ...(replaced ? { replaced } : {}),

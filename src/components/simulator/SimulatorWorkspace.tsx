@@ -15,6 +15,7 @@ import { ipcErrorMessage } from '../../lib/ipcError';
 import { openExternal } from '../../lib/onboarding';
 import { setSimulatorShown, simulatorApi, useSimulatorState } from '../../lib/simulator';
 import { toast } from '../../lib/toast';
+import { translate } from '../../i18n/language';
 import { Button } from '../ui/Button';
 import { EmptyState } from '../ui/EmptyState';
 import { Menu } from '../ui/Menu';
@@ -387,7 +388,7 @@ function Unsupported({
   const needsDownload = reason === 'no-xcode' || reason === 'old-xcode';
   return (
     <Centered>
-      <EmptyState icon={Phone} title={title} description={description}>
+      <EmptyState icon={Phone} title={translate(title)} description={translate(description)}>
         {canFix && (
           <div className="flex gap-2">
             {needsDownload && (

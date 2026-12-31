@@ -1,4 +1,5 @@
 import { harnessDefinition, type Autonomy, type ProviderKind } from '@droidex/protocol';
+import { translate } from '../i18n/language';
 import { getLocalStorage } from './localStorage';
 
 // The five autonomy levels are the app's permission modes, in one
@@ -33,7 +34,8 @@ export function autonomyConsequence(
   provider: ProviderKind | undefined,
   level: Autonomy,
 ): string | undefined {
-  return provider && harnessDefinition(provider).autonomy.notes[level];
+  const note = provider && harnessDefinition(provider).autonomy.notes[level];
+  return note ? translate(note) : undefined;
 }
 
 const DEFAULT_AUTONOMY_STORAGE_KEY = 'droid-default-autonomy';

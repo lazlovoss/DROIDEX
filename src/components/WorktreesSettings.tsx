@@ -16,6 +16,7 @@ import { readProjects } from '../features/projects/client';
 import { projectChatIds } from '../features/projects/projectActivity';
 import { selectedChats } from '../features/tabs/tabStrip';
 import { toast } from '../lib/toast';
+import { isChinese, translate, translateTemplate } from '../i18n/language';
 import { utilityTerminalCwds } from '../lib/utilityPanel';
 import { cleanupActiveCwds } from '../lib/worktreeCleanupOwnership';
 import { linkedSessionsForWorktree, uniqueWorktreeRepositories } from '../lib/worktreeSettings';
@@ -69,18 +70,21 @@ function notifyWorktreeRemoved(
   branch: string | null,
 ): void {
   if (reanchorFailed) {
-    toast.error('Worktree removed, but linked chats could not be moved to main');
+    toast.error(translate('Worktree removed, but linked chats could not be moved to main'));
   } else {
-    const outcomes = ['Worktree removed'];
+    const outcomes = [translate('Worktree removed')];
     if (reanchored > 0) {
-      const chats = reanchored === 1 ? 'chat' : 'chats';
-      outcomes.push(`${String(reanchored)} ${chats} moved to main`);
+      outcomes.push(
+        translateTemplate(reanchored === 1 ? '{0} chat moved to main' : '{0} chats moved to main', [
+          String(reanchored),
+        ]),
+      );
     }
-    if (branchWasDeleted(result)) outcomes.push('merged branch deleted');
-    toast.success(outcomes.join('; '));
+    if (branchWasDeleted(result)) outcomes.push(translate('merged branch deleted'));
+    toast.success(outcomes.join(isChinese() ? '；' : '; '));
   }
   if (branch && !branchWasDeleted(result)) {
-    toast.info('Local branch kept because Git did not confirm it was safe to delete');
+    toast.info(translate('Local branch kept because Git did not confirm it was safe to delete'));
   }
 }
 

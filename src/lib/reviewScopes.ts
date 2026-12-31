@@ -1,4 +1,5 @@
 import { comparablePath } from './pathComparison';
+import { translate } from '../i18n/language';
 import type { DiffScope, DiffStatMode } from '../types/vcs';
 
 export interface ReviewScopeOption {
@@ -19,7 +20,7 @@ export const REVIEW_SCOPE_OPTIONS: ReviewScopeOption[] = [
 ];
 
 export function reviewScopeLabel(scope: DiffScope): string {
-  return REVIEW_SCOPE_OPTIONS.find((o) => o.scope === scope)?.label ?? 'Changes';
+  return translate(REVIEW_SCOPE_OPTIONS.find((o) => o.scope === scope)?.label ?? 'Changes');
 }
 
 // The review scope whose file list matches a Context-panel diff summary, so

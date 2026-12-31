@@ -3,6 +3,7 @@ import type { RemoteState, TrustDays } from '../../packages/remote/src/desktop';
 import { CheckSwap } from '../features/remote/CheckSwap';
 import type { RunRemote } from '../features/remote/useRemoteAccess';
 import { remoteApprovalView, reviewRemoteApproval } from '../lib/remoteApprovalUi';
+import { isChinese, translate, translateTemplate } from '../i18n/language';
 import { RemoteLink } from './RemotePairing';
 import { SettingRow } from './settingsKit';
 import { Switch } from './Switch';
@@ -29,22 +30,29 @@ const STATUS: Record<RemoteState['status'], { tone?: 'danger'; label: string }> 
 };
 
 function connectionDetail(state: RemoteState) {
-  if (state.status === 'connected') return `@${state.profile.username} · end-to-end encrypted`;
-  if (state.status === 'connecting') return 'Reaching the relay…';
-  if (state.status === 'error') return state.error ?? 'Retrying the relay connection.';
-  return 'Paired devices can’t reach this laptop.';
+  if (state.status === 'connected')
+    return translateTemplate('@{0} · end-to-end encrypted', [state.profile.username]);
+  if (state.status === 'connecting') return translate('Reaching the relay…');
+  if (state.status === 'error')
+    return state.error ? translate(state.error) : translate('Retrying the relay connection.');
+  return translate('Paired devices can’t reach this laptop.');
 }
 
 function expiryLabel(expiresAt: number) {
   const days = Math.ceil((expiresAt - Date.now()) / DAY_MS);
-  if (days <= 0) return 'Expired';
-  if (days === 1) return 'Expires tomorrow';
-  if (days <= 14) return `Expires in ${String(days)} days`;
-  return `Expires ${new Date(expiresAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}`;
+  if (days <= 0) return translate('Expired');
+  if (days === 1) return translate('Expires tomorrow');
+  if (days <= 14) return translateTemplate('Expires in {0} days', [String(days)]);
+  return translateTemplate('Expires {0}', [
+    new Date(expiresAt).toLocaleDateString(isChinese() ? 'zh-CN' : undefined, {
+      month: 'short',
+      day: 'numeric',
+    }),
+  ]);
 }
 
 function lastSeenLabel(lastSeenAt: number) {
-  if (!lastSeenAt) return 'Not seen yet';
+  if (!lastSeenAt) return translate('Not seen yet');
   const seen = new Date(lastSeenAt);
   const today = new Date();
   const sameDay =
@@ -52,9 +60,19 @@ function lastSeenLabel(lastSeenAt: number) {
     seen.getMonth() === today.getMonth() &&
     seen.getDate() === today.getDate();
   if (sameDay) {
-    return `Seen ${seen.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}`;
+    return translateTemplate('Seen {0}', [
+      seen.toLocaleTimeString(isChinese() ? 'zh-CN' : undefined, {
+        hour: 'numeric',
+        minute: '2-digit',
+      }),
+    ]);
   }
-  return `Seen ${seen.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}`;
+  return translateTemplate('Seen {0}', [
+    seen.toLocaleDateString(isChinese() ? 'zh-CN' : undefined, {
+      month: 'short',
+      day: 'numeric',
+    }),
+  ]);
 }
 
 // A device row keeps its action on the row's line at every width: the name and
@@ -127,7 +145,7 @@ export function RemoteManagement({
         <Card>
           <SettingRow switchControl label="Remote access" description={connectionDetail(state)}>
             <CheckSwap swapped={landed} checkClassName="size-icon-md text-success">
-              <StatusText tone={status.tone}>{status.label}</StatusText>
+              <StatusText tone={status.tone}>{translate(status.label)}</StatusText>
             </CheckSwap>
             <Switch
               label="Remote access"
@@ -219,7 +237,7 @@ export function RemoteManagement({
               value={String(state.trustDays)}
               options={TRUST_OPTIONS.map((option) => ({
                 value: String(option.value),
-                label: option.label,
+                label: translate(option.label),
               }))}
               onChange={(value) => {
                 const choice = TRUST_OPTIONS.find((option) => String(option.value) === value);

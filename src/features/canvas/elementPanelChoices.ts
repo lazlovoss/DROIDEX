@@ -31,6 +31,7 @@ import {
   NoWrap,
   WrapText,
 } from '@droidex/icons';
+import { translate } from '../../i18n/language';
 import type { Segment } from '../../components/ui/SegmentedControl';
 import type { ValueOption } from './ValuePickerField';
 
@@ -147,11 +148,13 @@ const WEIGHT_NAMES: Record<string, string> = {
   '800': 'Extra bold',
   '900': 'Black',
 };
-export const WEIGHTS: ValueOption[] = Object.entries(WEIGHT_NAMES).map(([value, name]) => ({
-  value,
-  label: `${value} ${name}`,
-  hint: value,
-}));
+export function localizedWeights(): ValueOption[] {
+  return Object.entries(WEIGHT_NAMES).map(([value, name]) => ({
+    value,
+    label: `${value} ${translate(name)}`,
+    hint: value,
+  }));
+}
 /** Tailwind's blur steps by their class's step (`blur-md`); a background blur takes the same. */
 const BLUR_PX: Record<string, number> = {
   sm: 4,
@@ -162,11 +165,13 @@ const BLUR_PX: Record<string, number> = {
   '2xl': 40,
   '3xl': 64,
 };
-export const BLUR_STEPS: ValueOption[] = [
-  { value: 'none', label: 'None' },
-  ...Object.entries(BLUR_PX).map(([label, px]) => ({
-    value: `blur(${String(px)}px)`,
-    label,
-    hint: `${String(px)}px`,
-  })),
-];
+export function localizedBlurSteps(): ValueOption[] {
+  return [
+    { value: 'none', label: translate('None') },
+    ...Object.entries(BLUR_PX).map(([label, px]) => ({
+      value: `blur(${String(px)}px)`,
+      label,
+      hint: `${String(px)}px`,
+    })),
+  ];
+}

@@ -231,7 +231,9 @@ export function ThemePresetCard({ resolvedScheme }: { resolvedScheme: 'light' | 
     if (
       !persistThemes(
         upsertCustomTheme(customThemes, preset),
-        'Could not save the theme — browser storage is unavailable. Fix that and try again.',
+        translate(
+          'Could not save the theme — browser storage is unavailable. Fix that and try again.',
+        ),
       )
     )
       return false;
@@ -245,7 +247,9 @@ export function ThemePresetCard({ resolvedScheme }: { resolvedScheme: 'light' | 
     if (
       !persistThemes(
         removeCustomTheme(customThemes, p.id),
-        'Could not delete the theme — browser storage is unavailable. Fix that and try again.',
+        translate(
+          'Could not delete the theme — browser storage is unavailable. Fix that and try again.',
+        ),
       )
     )
       return;
@@ -288,13 +292,13 @@ export function ThemePresetCard({ resolvedScheme }: { resolvedScheme: 'light' | 
     try {
       const parsed = parseThemePresetImport(JSON.parse(await file.text()));
       if (!parsed) {
-        setThemeError('That file is not a valid theme export.');
+        setThemeError(translate('That file is not a valid theme export.'));
         return;
       }
       // Open the editor so the import is previewed and named before saving.
       openEditor({ kind: 'create', draft: parsed });
     } catch {
-      setThemeError('Could not read that file — expected a JSON theme export.');
+      setThemeError(translate('Could not read that file — expected a JSON theme export.'));
     }
   };
 

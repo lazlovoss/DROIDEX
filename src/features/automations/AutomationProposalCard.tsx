@@ -1,6 +1,7 @@
 import { motion, useReducedMotion } from 'framer-motion';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useStoreDispatch, useStoreSelector } from '../../hooks/useStore';
+import { translate } from '../../i18n/language';
 import { AUTONOMY_LABELS } from '../../lib/autonomy';
 import { toast } from '../../lib/toast';
 import { BypassConfirmDialog } from '../../components/AutonomySelector';
@@ -226,7 +227,7 @@ export function AutomationProposalCard({
                     workingDraft.autonomy === 'bypass' ? 'font-medium text-danger' : undefined
                   }
                 >
-                  {AUTONOMY_LABELS[workingDraft.autonomy]}
+                  {translate(AUTONOMY_LABELS[workingDraft.autonomy])}
                 </span>
               }
             />
@@ -253,7 +254,10 @@ export function AutomationProposalCard({
                   setInvalidInput(null);
                   updateSchedule(scheduleForKind(value, workingDraft.schedule));
                 }}
-                options={REPEAT_OPTIONS}
+                options={REPEAT_OPTIONS.map((option) => ({
+                  ...option,
+                  label: translate(option.label),
+                }))}
               />
             </EditorRow>
             <ScheduleControls
@@ -298,7 +302,11 @@ export function AutomationProposalCard({
                   if (value !== 'bypass') setAcknowledgedBypassCallId(null);
                   updateDraft({ autonomy: value });
                 }}
-                options={AUTOMATION_AUTONOMY_OPTIONS}
+                options={AUTOMATION_AUTONOMY_OPTIONS.map((option) => ({
+                  ...option,
+                  label: translate(option.label),
+                  detail: translate(option.detail),
+                }))}
               />
               {confirmBypassIntent !== null && (
                 <BypassConfirmDialog
@@ -349,7 +357,11 @@ export function AutomationProposalCard({
                 onChange={(value) => {
                   updateDraft({ executionMode: value === 'worktree' ? 'worktree' : 'local' });
                 }}
-                options={CHECKOUT_OPTIONS}
+                options={CHECKOUT_OPTIONS.map((option) => ({
+                  ...option,
+                  label: translate(option.label),
+                  detail: translate(option.detail),
+                }))}
               />
             </EditorRow>
           </div>

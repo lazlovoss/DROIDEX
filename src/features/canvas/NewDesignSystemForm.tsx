@@ -4,6 +4,7 @@
 
 import { useId, useRef, useState } from 'react';
 import { Upload } from '@droidex/icons';
+import { translate } from '../../i18n/language';
 import { Button } from '../../components/ui/Button';
 import { DialogActions, DialogBody, DialogTitle } from '../../components/ui/Dialog';
 import { Field, Input } from '../../components/ui/Field';
@@ -71,7 +72,7 @@ export function NewDesignSystemForm({
   const upload = async (file: File | undefined) => {
     if (!file) return;
     if (file.size > MAX_DESIGN_MD_BYTES) {
-      setError('That file is larger than a DESIGN.md can be (16 KiB).');
+      setError(translate('That file is larger than a DESIGN.md can be (16 KiB).'));
       return;
     }
     try {
@@ -80,7 +81,7 @@ export function NewDesignSystemForm({
       setError(null);
       if (name.trim() === '') setName(file.name.replace(/\.(?:md|markdown|txt)$/i, ''));
     } catch {
-      setError('That file could not be read. Choose it again.');
+      setError(translate('That file could not be read. Choose it again.'));
     }
   };
 
@@ -92,8 +93,8 @@ export function NewDesignSystemForm({
       }}
       className="flex min-h-0 flex-1 flex-col"
     >
-      <DialogTitle>{copy.title}</DialogTitle>
-      <p className="mt-1 text-body text-secondary">{copy.hint}</p>
+      <DialogTitle>{translate(copy.title)}</DialogTitle>
+      <p className="mt-1 text-body text-secondary">{translate(copy.hint)}</p>
       <DialogBody className="flex flex-1 flex-col gap-4">
         <Field label="Name">
           <Input
@@ -109,7 +110,7 @@ export function NewDesignSystemForm({
         </Field>
         <div className="flex min-h-0 flex-1 flex-col gap-1.5">
           <label htmlFor={textId} className="select-none text-label text-secondary">
-            {copy.field}
+            {translate(copy.field)}
           </label>
           <textarea
             id={textId}

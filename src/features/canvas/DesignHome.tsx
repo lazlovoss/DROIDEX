@@ -5,7 +5,8 @@
 import { useEffect, useId, useState } from 'react';
 import { Search, X, Books } from '@droidex/icons';
 import { useStoreDispatch } from '../../hooks/useStore';
-import { formatRelativeTime } from '../../lib/time';
+import { formatRelativeTime, isJustNowRelative } from '../../lib/time';
+import { translate, translateTemplate } from '../../i18n/language';
 import { searchCanvases } from './canvasChats';
 import { useCanvasCover } from './canvasCovers';
 import { DESIGN_STARTERS, StarterSketch } from './designStarters';
@@ -210,5 +211,7 @@ function CanvasCard({ summary, onOpen }: { summary: CanvasSummary; onOpen: () =>
 
 function editedLabel(updatedAt: number): string {
   const ago = formatRelativeTime(updatedAt, Date.now());
-  return ago === 'now' ? 'Edited just now' : `Edited ${ago} ago`;
+  return isJustNowRelative(ago)
+    ? translate('Edited just now')
+    : translateTemplate('Edited {0} ago', [ago]);
 }

@@ -3,6 +3,7 @@ import type { BrowserViewport, BrowserViewportMode } from '@droidex/protocol';
 import { cn } from '../ui/cn';
 import { Menu } from '../ui/Menu';
 import { VIEWPORT_LABELS, viewportForMode } from './browserViewport';
+import { translate } from '../../i18n/language';
 import { OVER_PAGE_CHIP } from './overPageChip';
 import { useCloseForPage } from './useCloseForPage';
 
@@ -41,14 +42,14 @@ export function ViewportMenu({
         type="button"
         aria-haspopup="menu"
         aria-expanded={open}
-        aria-label={`Page size: ${VIEWPORT_LABELS[mode]}`}
+        aria-label={`Page size: ${translate(VIEWPORT_LABELS[mode])}`}
         onClick={() => {
           setOpen((value) => !value);
         }}
         className={`${OVER_PAGE_CHIP} gap-2 px-3 text-label text-muted hover:text-secondary aria-expanded:text-secondary`}
       >
         <span className="tabular-nums text-primary">{size(mode)}</span>
-        <span>{VIEWPORT_LABELS[mode]}</span>
+        <span>{translate(VIEWPORT_LABELS[mode])}</span>
       </button>
       <Menu
         ref={menuRef}
@@ -69,7 +70,7 @@ export function ViewportMenu({
               }}
             >
               <span className={cn('flex-1', selected ? 'text-body-strong' : 'text-secondary')}>
-                {VIEWPORT_LABELS[choice]}
+                {translate(VIEWPORT_LABELS[choice])}
               </span>
               <Menu.Meta>{size(choice)}</Menu.Meta>
             </Menu.Item>

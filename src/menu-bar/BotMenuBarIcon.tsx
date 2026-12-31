@@ -3,6 +3,7 @@ import type { BotMood } from '@droidex/protocol';
 import { BotGlyph } from '../components/bots/BotGlyph';
 import { useBotStatus } from '../components/bots/botStatus';
 import { MOOD_LABEL } from '../components/bots/moodLabels';
+import { isChinese, translate, translateTemplate } from '../i18n/language';
 import type { MenuBarApi } from '../lib/desktopContract';
 import { botIcon } from './botIcon';
 
@@ -34,8 +35,13 @@ export function BotMenuBarIcon({ panel }: { panel: Pick<MenuBarApi['panel'], 'se
 
 /** Such as "Working, 2 new messages". */
 function statusText(mood: BotMood, unread: number): string {
-  const label = MOOD_LABEL[mood];
-  const doing = label.charAt(0).toUpperCase() + label.slice(1);
+  const raw = MOOD_LABEL[mood];
+  const doing = isChinese() ? translate(raw) : raw.charAt(0).toUpperCase() + raw.slice(1);
   if (unread === 0) return doing;
-  return `${doing}, ${unread === 1 ? '1 new message' : `${String(unread)} new messages`}`;
+  return isChinese()
+    ? `${doing}，${String(unread)} 条新消息`
+    : translateTemplate(unread === 1 ? '{0}, 1 new message' : '{0}, {1} new messages', [
+        doing,
+        String(unread),
+      ]);
 }

@@ -1,13 +1,19 @@
 import { useSyncExternalStore } from 'react';
 import { getLocalStorage } from '../lib/localStorage';
-import messages from './zh-CN.json';
 
 export type Language = 'system' | 'en' | 'zh-CN';
+export type ResolvedLanguage = 'en' | 'zh-CN';
+
 const key = 'droidex.ui.language';
-const catalog: Readonly<Record<string, string>> = messages;
 const listeners = new Set<() => void>();
 
-export function resolveLanguage(value: Language, system: string) {
+let catalog: Readonly<Record<string, string>> = {};
+let templateCatalog: Readonly<Record<string, string>> = {};
+let catalogLoaded = false;
+let catalogLoading: Promise<void> | null = null;
+let lastSyncedDesktopLanguage: ResolvedLanguage | null = null;
+
+export function resolveLanguage(value: Language, system: string): ResolvedLanguage {
   if (value !== 'system') return value;
   return /^zh(?:-|$)/i.test(system) ? 'zh-CN' : 'en';
 }
@@ -27,21 +33,73 @@ function systemLanguage() {
 }
 
 let preference = readLanguage();
-const snapshot = () => preference + ':' + resolveLanguage(preference, systemLanguage());
+
+function currentResolved(): ResolvedLanguage {
+  return resolveLanguage(preference, systemLanguage());
+}
+
+const snapshot = () => `${preference}:${currentResolved()}:${catalogLoaded ? '1' : '0'}`;
+
+function syncDesktopLanguage(resolved: ResolvedLanguage) {
+  if (typeof window === 'undefined' || lastSyncedDesktopLanguage === resolved) return;
+  const setUiLanguage = window.droidex?.setUiLanguage;
+  if (!setUiLanguage) return;
+  lastSyncedDesktopLanguage = resolved;
+  void setUiLanguage(resolved).catch(() => {
+    lastSyncedDesktopLanguage = null;
+  });
+}
+
 function notify() {
-  document.documentElement.lang = resolveLanguage(preference, navigator.language);
+  const resolved = currentResolved();
+  if (typeof document !== 'undefined') {
+    document.documentElement.lang = resolved;
+  }
+  syncDesktopLanguage(resolved);
   for (const listener of listeners) listener();
 }
+
+export function loadChineseCatalog(): Promise<void> {
+  if (catalogLoaded) return Promise.resolve();
+  catalogLoading ??= import('./zh-CN/index')
+    .then((mod) => {
+      catalog = mod.messages;
+      templateCatalog = mod.templates;
+      catalogLoaded = true;
+      notify();
+    })
+    .catch(() => {
+      catalogLoading = null;
+    });
+  return catalogLoading;
+}
+
+export async function ensureLanguageReady(): Promise<void> {
+  const resolved = currentResolved();
+  syncDesktopLanguage(resolved);
+  if (resolved === 'zh-CN') {
+    await loadChineseCatalog();
+  }
+}
+
 if (typeof window !== 'undefined' && typeof document !== 'undefined') {
   notify();
-  window.addEventListener('languagechange', notify);
+  if (currentResolved() === 'zh-CN') {
+    void loadChineseCatalog();
+  }
+  window.addEventListener('languagechange', () => {
+    if (currentResolved() === 'zh-CN') void loadChineseCatalog();
+    notify();
+  });
   window.addEventListener('storage', (event) => {
     if (event.key === key || event.key === null) {
       preference = readLanguage();
+      if (currentResolved() === 'zh-CN') void loadChineseCatalog();
       notify();
     }
   });
 }
+
 function subscribe(listener: () => void) {
   listeners.add(listener);
   return () => {
@@ -49,7 +107,7 @@ function subscribe(listener: () => void) {
   };
 }
 
-export function useLanguage() {
+export function useLanguage(): Language {
   useSyncExternalStore(subscribe, snapshot, snapshot);
   return preference;
 }
@@ -61,13 +119,34 @@ export function setLanguage(value: Language) {
   } catch {
     // The current window can still switch when storage is unavailable.
   }
+  if (currentResolved() === 'zh-CN') {
+    void loadChineseCatalog();
+  }
   notify();
 }
 
 export function isChinese() {
-  return resolveLanguage(preference, systemLanguage()) === 'zh-CN';
+  return currentResolved() === 'zh-CN';
 }
 
-export function translate(text: string) {
+export function translate(text: string): string {
   return isChinese() && Object.prototype.hasOwnProperty.call(catalog, text) ? catalog[text] : text;
+}
+
+function formatTemplateValue(value: unknown): string {
+  if (typeof value === 'string') return value;
+  if (typeof value === 'number' || typeof value === 'boolean' || typeof value === 'bigint') {
+    return String(value);
+  }
+  return '';
+}
+
+export function translateTemplate(template: string, values: readonly unknown[]): string {
+  const pattern =
+    isChinese() && Object.prototype.hasOwnProperty.call(templateCatalog, template)
+      ? templateCatalog[template]
+      : template;
+  return pattern.replace(/\{(\d+)\}/g, (_, index: string) =>
+    formatTemplateValue(values[Number(index)]),
+  );
 }

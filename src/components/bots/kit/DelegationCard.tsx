@@ -2,6 +2,7 @@ import { useId, useState } from 'react';
 import type { ProviderKind } from '@droidex/protocol';
 import { PROVIDER_LABELS } from '../../../features/providers/providerIdentity';
 import { AUTONOMY_LABELS, AUTONOMY_LEVELS } from '../../../lib/autonomy';
+import { translate, translateTemplate } from '../../../i18n/language';
 import { BypassConfirmDialog } from '../../AutonomySelector';
 import { Button } from '../../ui/Button';
 import { RowCaret } from '../../ui/Row';
@@ -91,7 +92,7 @@ export function DelegationCard({
         <Select
           label="When the bot starts agents"
           value={policy}
-          options={START_POLICIES}
+          options={START_POLICIES.map((option) => ({ ...option, label: translate(option.label) }))}
           onChange={onPolicy}
           className="ml-auto"
         />
@@ -101,7 +102,7 @@ export function DelegationCard({
 }
 
 function agentCount(count: number): string {
-  return count === 1 ? '1 agent' : `${String(count)} agents`;
+  return count === 1 ? translate('1 agent') : translateTemplate('{0} agents', [String(count)]);
 }
 
 function DelegationRow({
@@ -146,11 +147,11 @@ function DelegationRow({
           </Tile>
           <RowText
             title={job.title}
-            detail={`${model?.name ?? PROVIDER_LABELS[job.provider]} · ${effortName(job.effort)} · ${AUTONOMY_LABELS[job.autonomy]}`}
+            detail={`${model?.name ?? PROVIDER_LABELS[job.provider]} · ${effortName(job.effort)} · ${translate(AUTONOMY_LABELS[job.autonomy])}`}
           />
         </span>
         <span className="bot-card-aside shrink-0 text-body text-muted">
-          {job.included ? ROLE_LABEL[job.role] : 'Skipped'}
+          {job.included ? translate(ROLE_LABEL[job.role]) : 'Skipped'}
         </span>
         <RowCaret open={open} />
       </button>
@@ -201,7 +202,7 @@ function DelegationRow({
               value={job.autonomy}
               options={AUTONOMY_LEVELS.map((level) => ({
                 value: level,
-                label: AUTONOMY_LABELS[level],
+                label: translate(AUTONOMY_LABELS[level]),
               }))}
               onChange={(autonomy) => {
                 if (autonomy === 'bypass' && job.autonomy !== 'bypass') {

@@ -8,6 +8,7 @@ import {
 import { MessageBody } from '../../components/MessageBody';
 import { ToolGroupItem } from '../../components/transcript/groups';
 import { Caret } from '../../components/transcript/primitives';
+import { translate, translateTemplate } from '../../i18n/language';
 import { firstLine } from '../../lib/firstLine';
 import {
   RowBody,
@@ -82,10 +83,12 @@ function StartStep({ project, args, outcome, running }: StepProps) {
   const { worker, name } = recipient(project, args, outcome.worker);
   const harness = PROVIDER_KINDS.find((kind) => kind === (outcome.harness ?? args.harness));
   const queued = outcome.state === 'queued';
-  let verb = queued ? 'Queued' : 'Started';
-  if (running) verb = 'Starting';
+  let verb = queued ? translate('Queued') : translate('Started');
+  if (running) verb = translate('Starting');
   const title = worker?.title ?? (typeof args.title === 'string' ? args.title : name);
-  const where = harness ? ` ${queued ? 'for' : 'on'} ${PROVIDER_LABELS[harness]}` : '';
+  const target = harness
+    ? translateTemplate(queued ? '{0} for {1}' : '{0} on {1}', [title, PROVIDER_LABELS[harness]])
+    : title;
   // A worker not on the snapshot yet is drawn by its harness, or by the lead starting it.
   let face = <ProjectAgentAvatar agent={leadAgent(project)} />;
   if (worker) face = <ProjectAgentAvatar agent={workerAgent(worker)} />;
@@ -95,7 +98,7 @@ function StartStep({ project, args, outcome, running }: StepProps) {
     <>
       {face}
       <RowVerb live={running}>{verb}</RowVerb>
-      <RowObject className="group-hover:text-secondary">{`${title}${where}`}</RowObject>
+      <RowObject className="group-hover:text-secondary">{target}</RowObject>
     </>
   );
   if (!worker || !thread) return <RowLine>{line}</RowLine>;
@@ -113,8 +116,11 @@ function StartStep({ project, args, outcome, running }: StepProps) {
 function MessageStep({ project, args, running }: StepProps) {
   const { worker, name } = recipient(project, args, args.worker);
   const text = typeof args.text === 'string' ? args.text : '';
-  let verb = args.sender === 'user' ? `Lead passed your message to ${name}` : `Lead to ${name}`;
-  if (running) verb = `Writing to ${name}`;
+  let verb =
+    args.sender === 'user'
+      ? translateTemplate('Lead passed your message to {0}', [name])
+      : translateTemplate('Lead to {0}', [name]);
+  if (running) verb = translateTemplate('Writing to {0}', [name]);
   return (
     <Step
       faces={<Faces project={project} to={worker} />}
@@ -131,8 +137,14 @@ function InterruptStep({ project, args, running }: StepProps) {
   const { worker, name } = recipient(project, args, args.worker);
   const reason = typeof args.reason === 'string' ? args.reason : '';
   const stopped = args.mode === 'end';
-  let verb = `Lead ${stopped ? 'stopped' : 'interrupted'} ${name}`;
-  if (running) verb = `${stopped ? 'Stopping' : 'Interrupting'} ${name}`;
+  let verb = stopped
+    ? translateTemplate('Lead stopped {0}', [name])
+    : translateTemplate('Lead interrupted {0}', [name]);
+  if (running) {
+    verb = stopped
+      ? translateTemplate('Stopping {0}', [name])
+      : translateTemplate('Interrupting {0}', [name]);
+  }
   return (
     <Step
       faces={<Faces project={project} to={worker} />}
@@ -150,10 +162,10 @@ function InterruptStep({ project, args, running }: StepProps) {
 function AnswerStep({ project, args, running }: StepProps) {
   const { worker, name } = recipient(project, args, args.worker);
   const answer = answerWords(args);
-  let verb = `Lead answered ${name}`;
-  if (args.decision === 'allow') verb = `Lead let ${name} go ahead`;
-  if (args.decision === 'deny') verb = `Lead turned down ${name}`;
-  if (running) verb = `Answering ${name}`;
+  let verb = translateTemplate('Lead answered {0}', [name]);
+  if (args.decision === 'allow') verb = translateTemplate('Lead let {0} go ahead', [name]);
+  if (args.decision === 'deny') verb = translateTemplate('Lead turned down {0}', [name]);
+  if (running) verb = translateTemplate('Answering {0}', [name]);
   return (
     <Step
       faces={<Faces project={project} to={worker} />}
@@ -173,7 +185,11 @@ function ResolveStep({ project, args, running }: StepProps) {
   return (
     <Step
       faces={<Faces project={project} />}
-      verb={running ? `Marking ${name} done` : `Lead marked ${name} done`}
+      verb={
+        running
+          ? translateTemplate('Marking {0} done', [name])
+          : translateTemplate('Lead marked {0} done', [name])
+      }
       running={running}
     >
       {summary && <Note text={summary} />}

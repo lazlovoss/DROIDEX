@@ -19,6 +19,7 @@ import {
   type IconComponent,
 } from '@droidex/icons';
 import type { DraftFormatAction } from '../../lib/composerFormatting';
+import { isChinese, translate } from '../../i18n/language';
 import { countWords, type MarkdownEditorHandle } from '../markdown/MarkdownEditor';
 import { Button } from '../ui/Button';
 import { cn } from '../ui/cn';
@@ -61,13 +62,14 @@ const BLOCKS: FormatItem[] = [
 type EditorRef = RefObject<MarkdownEditorHandle | null>;
 
 function FormatButton({ item, editorRef }: { item: FormatItem; editorRef: EditorRef }) {
+  const label = translate(item.label);
   return (
-    <Tooltip label={item.label} placement="top">
+    <Tooltip label={label} placement="top">
       <Button
         variant="ghost"
         size="sm"
         icon={item.icon}
-        aria-label={item.label}
+        aria-label={label}
         onClick={() => {
           editorRef.current?.applyFormat(item.action);
         }}
@@ -124,7 +126,7 @@ function FormatMenu({
                 editorRef.current?.applyFormat(item.action);
               }}
             >
-              {item.label}
+              {translate(item.label)}
             </Menu.Item>
           )),
         ])}
@@ -134,6 +136,7 @@ function FormatMenu({
 }
 
 function count(amount: number, one: string): string {
+  if (isChinese()) return `${amount.toLocaleString()} ${one === 'word' ? '字' : '个字符'}`;
   return `${amount.toLocaleString()} ${amount === 1 ? one : `${one}s`}`;
 }
 
@@ -196,7 +199,7 @@ function ViewMenu({ text }: { text: string }) {
                 DOC_FONT_CLASS[style],
               )}
             >
-              <span>{DOC_FONT_LABEL[style]}</span>
+              <span>{translate(DOC_FONT_LABEL[style])}</span>
               {prefs.fontStyle === style && <PickedMark />}
             </button>
           ))}

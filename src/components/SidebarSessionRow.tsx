@@ -24,6 +24,7 @@ import { useLongPress } from '../hooks/useLongPress';
 import { useViewportLayout } from '../hooks/useViewportLayout';
 import type { SessionSummary, ReasoningEffort } from '@droidex/protocol';
 import { ACTIVITY_LABELS, type ActivityStatus } from '../lib/sidebarActivity';
+import { translate } from '../i18n/language';
 import type { SessionAttentionKind } from '../lib/sessionAttention';
 import {
   ActivityStatusGlyph,
@@ -309,7 +310,7 @@ export const SessionRow = memo(function SessionRow({
     // of the time.
     <StateDot
       asking={blocked}
-      label={blocked ? ACTIVITY_LABELS[activityStatus] : undefined}
+      label={blocked ? translate(ACTIVITY_LABELS[activityStatus]) : undefined}
       className={`w-icon-md ${touch ? 'mr-6' : 'transition-opacity group-hover:opacity-0 group-focus-within:opacity-0'}`}
     />
   ) : (

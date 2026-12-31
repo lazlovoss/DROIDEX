@@ -10,6 +10,7 @@ import {
   sessionActivityStatus,
   type ActivityStatus,
 } from '../../lib/sidebarActivity';
+import { translate } from '../../i18n/language';
 import { splitToolName } from '../../lib/toolNames';
 import { spawnedChat, toolArgString, type SpawnedChat } from '../../lib/tools';
 import { ActivityStatusGlyph, type GlyphStatus } from '../ActivityStatusGlyph';
@@ -131,17 +132,17 @@ function SpawnLine({ call, result, sessionLive }: Spawn & { sessionLive: boolean
   const queued = spawned?.waiting === true && !session;
   const requested = DROID_PROFILES.find((known) => known === stringArg(call, 'profile'));
   const prompt = stringArg(call, 'prompt');
-  let detail = [latest, firstLine(prompt ?? '')].find(Boolean) ?? words.started;
-  if (status && NAMED.has(status)) detail = ACTIVITY_LABELS[status];
+  let detail = [latest, firstLine(prompt ?? '')].find(Boolean) ?? translate(words.started);
+  if (status && NAMED.has(status)) detail = translate(ACTIVITY_LABELS[status]);
   const unstarted = result === undefined && !sessionLive;
-  if (unstarted) detail = "Didn't start";
-  if (queued) detail = words.waiting;
+  if (unstarted) detail = translate("Didn't start");
+  if (queued) detail = translate(words.waiting);
   let glyph: GlyphStatus = status ?? 'ready';
   if (queued) glyph = 'queued';
   if (unstarted) glyph = 'interrupted';
   if (starting) {
     glyph = 'working';
-    detail = words.starting;
+    detail = translate(words.starting);
   }
 
   return (
@@ -152,7 +153,7 @@ function SpawnLine({ call, result, sessionLive }: Spawn & { sessionLive: boolean
       onClick={() => {
         if (id) dispatch({ type: 'SET_ACTIVE_SESSION', id });
       }}
-      title={words.openTitle}
+      title={translate(words.openTitle)}
       className="group flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left transition-colors enabled:hover:bg-elevated/50"
     >
       <span className="flex w-3.5 shrink-0 items-center justify-center">

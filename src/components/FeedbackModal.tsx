@@ -17,6 +17,7 @@ import type {
   FeedbackReportRequest,
 } from '../lib/desktopContract';
 import { submitFeedbackReport } from '../lib/feedbackReport';
+import { translate } from '../i18n/language';
 import { Button } from './ui/Button';
 import { Dialog, DialogActions, DialogBody, DialogTitle } from './ui/Dialog';
 import { Input } from './ui/Field';
@@ -87,7 +88,9 @@ export function FeedbackModal({ initialReport, onClose }: FeedbackModalProps) {
       setReportId(receipt.reportId);
     } catch (submitError) {
       setError(
-        submitError instanceof Error ? submitError.message : 'The report could not be delivered.',
+        submitError instanceof Error
+          ? submitError.message
+          : translate('The report could not be delivered.'),
       );
     } finally {
       submittingRef.current = false;
@@ -101,7 +104,7 @@ export function FeedbackModal({ initialReport, onClose }: FeedbackModalProps) {
       setError('');
       setCopied(true);
     } catch {
-      setError('Copy failed. Select the report ID and copy it manually.');
+      setError(translate('Copy failed. Select the report ID and copy it manually.'));
       reportIdRef.current?.focus();
       reportIdRef.current?.select();
     }
@@ -188,7 +191,7 @@ export function FeedbackModal({ initialReport, onClose }: FeedbackModalProps) {
                     setCategory(option.value);
                   }}
                 >
-                  {option.label}
+                  {translate(option.label)}
                 </Button>
               ))}
             </div>
@@ -242,7 +245,7 @@ export function FeedbackModal({ initialReport, onClose }: FeedbackModalProps) {
                       }}
                       className="accent-accent"
                     />
-                    {label}
+                    {translate(label)}
                   </label>
                 ))}
               </div>

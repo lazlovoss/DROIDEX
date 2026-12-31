@@ -3,6 +3,7 @@
 
 import { useRef } from 'react';
 import { AppWindow, Copy, Download, Trash } from '@droidex/icons';
+import { translate, translateTemplate } from '../../../i18n/language';
 import { useStoreDispatch } from '../../../hooks/useStore';
 import { createDesignSystemApp, exportDesignSystem } from '../../../lib/desktop';
 import { dismissToast, pushToast } from '../../../lib/toast';
@@ -90,7 +91,7 @@ export function useDuplicate(view: DesignSystemDocumentView, appSessionId: strin
       .then(
         ({ ref }) => {
           mutationId.current = crypto.randomUUID();
-          pushToast(`Saved ${name}`, 'success');
+          pushToast(translateTemplate('Saved {0}', [name]), 'success');
           // Opening the copy after the user left this document would override where they went.
           if (!isMounted()) return;
           dispatch({
@@ -116,8 +117,12 @@ export function useDuplicate(view: DesignSystemDocumentView, appSessionId: strin
 function exportKit(view: DesignSystemDocumentView) {
   exportDesignSystem({ id: view.id, version: view.version }).then(
     (exported) => {
-      if (exported.ok) pushToast(`Exported ${String(exported.filesWritten)} files`, 'success');
-      else if (!('cancelled' in exported)) pushToast(exported.message, 'error');
+      if (exported.ok) {
+        pushToast(
+          translateTemplate('Exported {0} files', [String(exported.filesWritten)]),
+          'success',
+        );
+      } else if (!('cancelled' in exported)) pushToast(exported.message, 'error');
     },
     (error: unknown) => {
       pushToast(canvasMessage(error), 'error');
@@ -131,11 +136,11 @@ function createApp(ref: DesignSystemRef, startChat: (directory: string) => void)
     (created) => {
       if (created.ok) {
         pushToast(
-          `Created the app in ${workspaceName(created.directory)}`,
+          translateTemplate('Created the app in {0}', [workspaceName(created.directory)]),
           'success',
           CHAT_OFFER_MS,
           {
-            label: 'Start a chat',
+            label: translate('Start a chat'),
             run: () => {
               startChat(created.directory);
             },
@@ -156,8 +161,8 @@ function deleteKit(view: DesignSystemDocumentView, onBack: () => void) {
   const setDeleted = (deleted: boolean) =>
     canvasClient.designSystems.setDeleted(crypto.randomUUID(), view.id, deleted);
   onBack();
-  const toastId = pushToast(`Deleted ${view.name}`, 'info', UNDO_WINDOW_MS, {
-    label: 'Undo',
+  const toastId = pushToast(translateTemplate('Deleted {0}', [view.name]), 'info', UNDO_WINDOW_MS, {
+    label: translate('Undo'),
     run: () => {
       // The choices come back only with the kit, so none names a deleted one.
       setDeleted(false).then(

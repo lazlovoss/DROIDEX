@@ -9,6 +9,7 @@ import {
   type ProviderReadiness,
   type ProviderStatus,
 } from '@droidex/protocol';
+import { translate } from '../../i18n/language';
 
 export const PROVIDER_LABELS = mapHarnesses<string>((provider) => HARNESSES[provider].name);
 
@@ -34,7 +35,7 @@ export function readyProviderSignIn(
   status: ProviderStatus,
 ): { state: 'ready'; account?: string } | { state: 'signin' } {
   const { readyAccount, reportsAccount } = HARNESSES[status.provider].signIn;
-  const account = status.accountLabel ?? readyAccount;
+  const account = status.accountLabel ?? (readyAccount ? translate(readyAccount) : null);
   if (account) return { state: 'ready', account };
   return reportsAccount ? { state: 'signin' } : { state: 'ready' };
 }
@@ -49,12 +50,12 @@ const READINESS_REASONS: Record<Exclude<ProviderReadiness, 'ready'>, string> = {
 // Why a provider cannot be picked. A ready provider needs no explanation and a
 // missing status means the sidecar has not reported yet.
 export function providerUnavailableReason(status: ProviderStatus | undefined): string | null {
-  if (!status) return 'Checking availability…';
+  if (!status) return translate('Checking availability…');
   if (status.readiness === 'ready') return null;
   // A provider that reports a blank message still needs a reason shown.
   const message = status.message?.trim();
-  if (message) return message;
-  return READINESS_REASONS[status.readiness];
+  if (message) return translate(message);
+  return translate(READINESS_REASONS[status.readiness]);
 }
 
 // How one harness reads in the harness picker: its name, and why it cannot be
@@ -113,7 +114,7 @@ export function modelsUnlistedReason(
 ): string | undefined {
   if (catalog.length > 0) return undefined;
   const status = statuses.find((entry) => entry.provider === provider);
-  return providerUnavailableReason(status) ?? 'Loading models…';
+  return providerUnavailableReason(status) ?? translate('Loading models…');
 }
 
 // The model a chat on this provider starts on when it pins none: the default its

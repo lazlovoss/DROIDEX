@@ -9,6 +9,7 @@ import {
 
 import type { PrChecksRollup } from '../../types/vcs';
 import type { CheckStatus, PrKind } from '../../lib/github';
+import { translate } from '../../i18n/language';
 import { cn } from '../ui/cn';
 
 // The pull request state in the DROIDEX git family, coloured by status: open
@@ -44,17 +45,18 @@ export function PrStateIcon({
   plain?: boolean;
 }) {
   const state = PR_STATES[kind];
-  const { label } = state;
+  const label = translate(state.label);
   const { icon: Icon, tone } = plain ? { icon: GitPullRequest, tone: '' } : state;
   // A merged or closed PR's checks no longer matter; only a live one wears
   // the dot.
   const live = kind === 'open' || kind === 'draft';
   const dot = live && checks ? CHECK_DOTS[checks] : null;
-  const detail = live && watching ? ' · Auto-fix is on' : '';
-  const name = (dot ? `${label}, ${dot.label}` : label) + detail;
+  const dotLabel = dot ? translate(dot.label) : null;
+  const detail = live && watching ? ` · ${translate('Auto-fix is on')}` : '';
+  const name = (dotLabel ? `${label}, ${dotLabel}` : label) + detail;
   return (
     <span
-      title={plain ? undefined : (dot ? `${label} · ${dot.label}` : label) + detail}
+      title={plain ? undefined : (dotLabel ? `${label} · ${dotLabel}` : label) + detail}
       className={cn('relative inline-flex', tone)}
     >
       <Icon
@@ -92,7 +94,8 @@ const CHECK_STATES: Record<CheckStatus, { label: string; tone: string; mark: Rea
 
 export function CheckStatusIcon({ status, size = 16 }: { status: CheckStatus; size?: number }) {
   const maskId = useId();
-  const { label, tone, mark } = CHECK_STATES[status];
+  const { label: rawLabel, tone, mark } = CHECK_STATES[status];
+  const label = translate(rawLabel);
   return (
     <svg
       viewBox="0 0 24 24"

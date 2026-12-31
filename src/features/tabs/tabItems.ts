@@ -1,4 +1,5 @@
 import { useStoreSelector, type AppState } from '../../hooks/useStore';
+import { translate, useLanguage } from '../../i18n/language';
 import { chatDisplayTitle, isDesignChat } from '../../lib/chatMetadata';
 import { sessionIsLive } from '../../lib/sessions';
 import type { ProviderKind, SessionSummary } from '@droidex/protocol';
@@ -41,7 +42,7 @@ function pageItem(state: AppState, id: string, page: FocusedPage): TabItem {
   };
   if (page.kind === 'new-chat') {
     const canvas = page.draft?.canvas;
-    const label = canvas ? 'New design' : 'New chat';
+    const label = translate(canvas ? 'New design' : 'New chat');
     return {
       ...item,
       kind: 'new-chat',
@@ -52,22 +53,26 @@ function pageItem(state: AppState, id: string, page: FocusedPage): TabItem {
     };
   }
   if (page.kind === 'project') {
+    const label = translate('Project');
     return {
       ...item,
       kind: 'project',
-      label: 'Project',
-      title: 'Project',
+      label,
+      title: label,
       projectId: page.projectId,
     };
   }
   if (page.kind !== 'chat') {
-    const label = VIEW_LABELS[page.kind];
+    const label = translate(VIEW_LABELS[page.kind]);
     return { ...item, kind: page.kind, label, title: label };
   }
   // A restored tab can name a chat the first session list has not reported yet.
   const sessions: Partial<Record<string, SessionSummary>> = state.sessions;
   const session = sessions[page.appSessionId];
-  if (!session) return { ...item, kind: 'chat', label: 'Chat', title: 'Chat' };
+  if (!session) {
+    const label = translate('Chat');
+    return { ...item, kind: 'chat', label, title: label };
+  }
   const meta = state.chatMetadata[page.appSessionId];
   const label = chatDisplayTitle(session, meta);
   const design = isDesignChat(meta);
@@ -97,6 +102,7 @@ function tabItem(state: AppState, id: string, page: TabPage): TabItem {
 
 /** Every tab as the strip names it; the phone's overflow menu lists the same. */
 export function useTabItems(): TabItem[] {
+  useLanguage();
   return useStoreSelector(selectTabItems, equalTabItems);
 }
 

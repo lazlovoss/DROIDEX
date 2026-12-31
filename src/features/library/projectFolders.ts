@@ -1,3 +1,4 @@
+import { isChinese, translate } from '../../i18n/language';
 import type { ArtifactKind, ArtifactProjectSummary, ProjectView } from '@droidex/protocol';
 
 /** The search filter for files that belong to no project, and the id of their folder. */
@@ -36,8 +37,8 @@ export function projectFolders(
     .map(({ projectId, projectTitle, count, kinds, updatedAt, cover }) => ({
       id: projectId ?? NO_PROJECT,
       name: projectId
-        ? (names.get(projectId) ?? projectTitle ?? 'Untitled project')
-        : 'Not in a project',
+        ? (names.get(projectId) ?? projectTitle ?? translate('Untitled project'))
+        : translate('Not in a project'),
       count,
       kinds,
       updatedAt,
@@ -53,5 +54,6 @@ export function projectFolders(
 }
 
 export function fileCount(count: number): string {
+  if (isChinese()) return `${count.toLocaleString('zh-CN')} 个文件`;
   return `${count.toLocaleString()} ${count === 1 ? 'file' : 'files'}`;
 }

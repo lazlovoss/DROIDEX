@@ -3,7 +3,8 @@ import { CircleAlert, Ellipsis, KeyRound } from '@droidex/icons';
 import type { SecretSummary } from '@droidex/protocol';
 import { listed, secretVault } from '../../lib/secrets';
 import { SECRET_SERVICE_NAME, SECRET_STATUS } from './secretDetails';
-import { formatRelativeTime } from '../../lib/time';
+import { formatRelativeTime, isJustNowRelative } from '../../lib/time';
+import { isChinese, translate, translateTemplate } from '../../i18n/language';
 import { StatusText } from '../ui/StatusText';
 import { Button } from '../ui/Button';
 import { Card } from '../ui/Card';
@@ -226,10 +227,18 @@ function SecretRow({
   const details = [
     secret.name,
     secret.service === 'other' ? undefined : SECRET_SERVICE_NAME[secret.service],
-    secret.usedWith.length > 0 && `works with ${listed(secret.usedWith.map(hostOf))}`,
-    secret.lastUsedAt ? usedAgo(formatRelativeTime(secret.lastUsedAt, now)) : 'never used',
+    secret.usedWith.length > 0 &&
+      translateTemplate('works with {0}', [listed(secret.usedWith.map(hostOf))]),
+    secret.lastUsedAt
+      ? usedAgo(formatRelativeTime(secret.lastUsedAt, now))
+      : translate('never used'),
     secret.expiresAt && secret.status !== 'expired'
-      ? `expires ${new Date(secret.expiresAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}`
+      ? translateTemplate('expires {0}', [
+          new Date(secret.expiresAt).toLocaleDateString(isChinese() ? 'zh-CN' : undefined, {
+            day: 'numeric',
+            month: 'short',
+          }),
+        ])
       : undefined,
   ].filter(Boolean);
 
@@ -250,7 +259,7 @@ function SecretRow({
       {/* Of a key DROIDEX cannot check, "Not checked" would read as a problem. */}
       {onCheck && (
         <StatusText tone={checking ? 'neutral' : status.tone}>
-          {checking ? 'Checking…' : status.label}
+          {checking ? 'Checking…' : translate(status.label)}
         </StatusText>
       )}
       <Button
@@ -320,5 +329,7 @@ function hostOf(origin: string): string {
 }
 
 function usedAgo(relative: string): string {
-  return relative === 'now' ? 'used just now' : `used ${relative} ago`;
+  return isJustNowRelative(relative)
+    ? translate('used just now')
+    : translateTemplate('used {0} ago', [relative]);
 }
