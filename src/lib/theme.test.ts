@@ -46,6 +46,10 @@ describe('deriveThemeTokens', () => {
       '--success',
       '--warning',
       '--danger',
+      '--prose-heading',
+      '--prose-strong',
+      '--prose-code',
+      '--prose-table-head',
     ] as const;
     for (const { name, tokens } of EVERY_VARIANT) {
       for (const text of texts) {

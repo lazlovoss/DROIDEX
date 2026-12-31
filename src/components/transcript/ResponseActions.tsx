@@ -191,7 +191,7 @@ export function ResponseActions({
   const showActions = !touch || revealed;
   return (
     // Pulled left so the first icon lines up with the response text.
-    <div className="-ml-1.5 mt-1.5 flex h-control-sm items-center gap-1">
+    <div className="-ml-1.5 mt-3 flex h-control-sm items-center gap-1">
       {showActions ? <CopyButton text={text} label="Copy response" /> : null}
       {showActions && onFork ? (
         <Tooltip label={forking ? 'Forking…' : 'Fork into a new chat'}>

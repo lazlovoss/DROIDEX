@@ -30,16 +30,13 @@ export function markdownTableComponents(specMode: boolean): Components {
     th: ({ children, style }) => (
       <th
         style={style}
-        className={`text-left align-top text-body-strong whitespace-nowrap text-primary ${cell}`}
+        className={`text-left align-top text-body-strong whitespace-nowrap text-prose-table-head ${cell}`}
       >
         {children}
       </th>
     ),
     td: ({ children, style }) => (
-      <td
-        style={style}
-        className={`min-w-28 align-top text-secondary first:font-medium first:text-primary ${cell}`}
-      >
+      <td style={style} className={`min-w-28 align-top text-primary first:font-medium ${cell}`}>
         {children}
       </td>
     ),

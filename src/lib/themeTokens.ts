@@ -180,6 +180,25 @@ const SYNTAX_COLORS = {
   dark: { keyword: '#b9a3dc', string: '#9dbf8e', number: '#d6ac78', function: '#8eb3dc' },
   light: { keyword: '#7b4799', string: '#356842', number: '#895117', function: '#305f95' },
 } as const;
+
+// Low-saturation ink tones for Markdown prose in the transcript (headings,
+// strong takeaways, inline code and table headers). Each is pulled toward the
+// theme's foreground only as far as AA (4.5:1) needs on every surface.
+const PROSE_COLORS = {
+  dark: {
+    heading: '#e59a63',
+    strong: '#e68274',
+    code: '#92c287',
+    tableHead: '#dbb06b',
+  },
+  light: {
+    heading: '#a54a1d',
+    strong: '#b0372e',
+    code: '#336b3c',
+    tableHead: '#865810',
+  },
+} as const;
+const PROSE_CODE_BG_ALPHA = { dark: 0.11, light: 0.085 } as const;
 const SOFT_FILL_ALPHA = { dark: 0.12, light: 0.08 } as const;
 const DIVIDER_ALPHA = {
   dark: { divider: 0.07, strong: 0.12 },
@@ -315,6 +334,7 @@ export function deriveThemeTokens(theme: ThemeTokenSource): ThemeTokens {
     ...presenceTokens(scheme),
     ...botTokens(),
     ...codeTokens(theme),
+    ...proseTokens(scheme, theme.fg, ground),
     ...annotationTokens(theme),
   };
 }
@@ -338,6 +358,21 @@ function codeTokens(theme: { bg: string; surface: string; fg: string }): ThemeTo
   return Object.fromEntries(
     Object.entries(codeColors(theme)).map(([name, color]) => [`--code-${name}`, color]),
   );
+}
+
+function proseTokens(scheme: Scheme, fg: string, ground: string): ThemeTokens {
+  const palette = PROSE_COLORS[scheme];
+  const heading = pullToContrast(palette.heading, fg, ground, AA_TEXT);
+  const strong = pullToContrast(palette.strong, fg, ground, AA_TEXT);
+  const code = pullToContrast(palette.code, fg, ground, AA_TEXT);
+  const tableHead = pullToContrast(palette.tableHead, fg, ground, AA_TEXT);
+  return {
+    '--prose-heading': heading,
+    '--prose-strong': strong,
+    '--prose-code': code,
+    '--prose-code-bg': withAlpha(code, PROSE_CODE_BG_ALPHA[scheme]),
+    '--prose-table-head': tableHead,
+  };
 }
 
 function annotationTokens(theme: { bg: string; surface: string; fg: string }): ThemeTokens {

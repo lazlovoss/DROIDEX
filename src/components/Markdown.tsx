@@ -50,6 +50,7 @@ import {
   markdownImageReference,
   schemelessSiteUrl,
 } from '../lib/markdownFileLinks';
+import { repoPathInProse } from '../lib/prosePaths';
 import {
   InlineCode,
   ProseWorkspaceOnly,
@@ -89,22 +90,25 @@ function fileLinkLines(href: string): string | null {
   return match[2] ? `lines ${match[1]}-${match[2]}` : `line ${match[1]}`;
 }
 
-interface HastChild {
-  type: string;
-  tagName?: string;
-  value?: string;
-  properties?: { href?: unknown };
-}
+type HastElement = NonNullable<ExtraProps['node']>;
 
-// A tight list item whose first thing is a path in code, or a file citation,
-// with an explanation after it.
-function leadsWithFile(node: { children?: HastChild[] } | undefined): boolean {
+const LEADING_PATH_SEPARATOR = /^\s*(?::|[–—-](?=\s))\s*/;
+
+// A tight list item whose first thing is a workspace file path in code (with
+// a separator before its explanation), or a file citation link. Ordinary
+// inline code like a branch name (`origin/main`) stays inline with its sentence.
+function leadsWithFile(node: HastElement | undefined): boolean {
   const children = node?.children ?? [];
   const first = children.at(0);
+  const second = children.at(1);
   if (first?.type !== 'element' || children.length < 2) return false;
-  if (first.tagName === 'code') return true;
+  if (first.tagName === 'code') {
+    const followedBySeparator =
+      second?.type === 'text' && LEADING_PATH_SEPARATOR.test(second.value);
+    return Boolean(followedBySeparator && repoPathInProse(hastText(first)));
+  }
   // A web link is prose; only a link to a file is a citation.
-  const href = typeof first.properties?.href === 'string' ? first.properties.href : '';
+  const href = typeof first.properties.href === 'string' ? first.properties.href : '';
   return first.tagName === 'a' && Boolean(href) && !/^[a-z][a-z\d+.-]*:/i.test(href);
 }
 
@@ -113,7 +117,7 @@ function leadsWithFile(node: { children?: HastChild[] } | undefined): boolean {
 function withoutLeadingSeparator(children: ReactNode): ReactNode {
   if (!Array.isArray(children) || typeof children[1] !== 'string') return children;
   const [first, second, ...rest] = children as ReactNode[];
-  return [first, (second as string).replace(/^\s*(?::|[–—-](?=\s))\s*/, ''), ...rest];
+  return [first, (second as string).replace(LEADING_PATH_SEPARATOR, ''), ...rest];
 }
 
 // The GitHub Markdown parser marks task-list nodes with these classes; reading them off the
@@ -159,8 +163,6 @@ function appFenceIsFinished(
 ): boolean {
   return fences.find((fence) => fence.startLine === startLine)?.complete ?? !streaming;
 }
-
-type HastElement = NonNullable<ExtraProps['node']>;
 
 // The pictures of a paragraph that holds two or more and nothing else, which
 // read as one strip rather than a column of full-size images.
@@ -367,12 +369,12 @@ function PullRequestRef({ number, children }: { number?: string; children?: Reac
 function createMarkdownComponents(specMode: boolean): Components {
   return {
     'pr-ref': PullRequestRef,
-    // Headings read as structure, not as bold text: the type ladder from
-    // docs/design-system/rules.md with air above each level.
+    // Headings read as structure, not as bold text: semantic ink hue with air
+    // above each level.
     h1: ({ children }) => (
       <h1
         id={headingSlug(reactText(children))}
-        className={`text-heading text-primary first:mt-0 scroll-mt-8 ${specMode ? 'mt-10 mb-4' : 'mt-6 mb-2'}`}
+        className={`text-heading text-prose-heading first:mt-0 scroll-mt-8 ${specMode ? 'mt-10 mb-4' : 'mt-7 mb-2.5'}`}
       >
         {children}
       </h1>
@@ -380,7 +382,7 @@ function createMarkdownComponents(specMode: boolean): Components {
     h2: ({ children }) => (
       <h2
         id={headingSlug(reactText(children))}
-        className={`text-prose font-semibold text-primary first:mt-0 scroll-mt-8 ${specMode ? 'mt-7 mb-2.5' : 'mt-5 mb-1.5'}`}
+        className={`text-prose font-semibold text-prose-heading first:mt-0 scroll-mt-8 ${specMode ? 'mt-8 mb-3' : 'mt-6 mb-2'}`}
       >
         {children}
       </h2>
@@ -388,39 +390,35 @@ function createMarkdownComponents(specMode: boolean): Components {
     h3: ({ children }) => (
       <h3
         id={headingSlug(reactText(children))}
-        className={`text-prose font-semibold text-secondary first:mt-0 scroll-mt-8 ${specMode ? 'mt-5 mb-2' : 'mt-4 mb-1'}`}
+        className={`text-prose font-semibold text-prose-heading first:mt-0 scroll-mt-8 ${specMode ? 'mt-6 mb-2' : 'mt-5 mb-2'}`}
       >
         {children}
       </h3>
     ),
     h4: ({ children }) => (
       <h4
-        className={`text-prose font-medium text-secondary first:mt-0 ${specMode ? 'mt-4 mb-1.5' : 'mt-3.5 mb-1'}`}
+        className={`text-prose font-medium text-prose-heading first:mt-0 ${specMode ? 'mt-4 mb-1.5' : 'mt-4 mb-1.5'}`}
       >
         {children}
       </h4>
     ),
     h5: ({ children }) => (
-      <h5 className="text-prose font-medium text-secondary mt-3 first:mt-0 mb-1">{children}</h5>
+      <h5 className="text-prose font-medium text-prose-heading mt-3 first:mt-0 mb-1">{children}</h5>
     ),
     h6: ({ children }) => (
-      <h6 className="text-prose font-medium text-secondary mt-3 first:mt-0 mb-1">{children}</h6>
+      <h6 className="text-prose font-medium text-prose-heading mt-3 first:mt-0 mb-1">{children}</h6>
     ),
     p: ({ children, node }) => {
       const images = paragraphImages(node);
       return images ? <ImageStrip images={images} /> : <p>{children}</p>;
     },
     ul: ({ children }) => (
-      <ul
-        className={`marker:text-muted ${specMode ? 'list-disc pl-6 space-y-2' : 'list-disc pl-5 space-y-1'}`}
-      >
+      <ul className={`marker:text-muted list-disc space-y-2 ${specMode ? 'pl-6' : 'pl-5'}`}>
         {children}
       </ul>
     ),
     ol: ({ children }) => (
-      <ol
-        className={`marker:text-muted ${specMode ? 'list-decimal pl-6 space-y-2' : 'list-decimal pl-5 space-y-1'}`}
-      >
+      <ol className={`marker:text-muted list-decimal space-y-2 ${specMode ? 'pl-6' : 'pl-5'}`}>
         {children}
       </ol>
     ),
@@ -433,7 +431,7 @@ function createMarkdownComponents(specMode: boolean): Components {
         <li className="list-none pl-0">{children}</li>
       ) : (
         <li
-          className={`${specMode ? 'pl-1' : 'pl-0.5 [&>ol]:mt-1 [&>ul]:mt-1'} ${fileFirst ? 'md-path-first' : ''}`}
+          className={`${specMode ? 'pl-1' : 'pl-0.5 [&>ol]:mt-2 [&>ul]:mt-2'} ${fileFirst ? 'md-path-first' : ''}`}
         >
           {fileFirst ? withoutLeadingSeparator(children) : children}
         </li>
@@ -447,7 +445,9 @@ function createMarkdownComponents(specMode: boolean): Components {
         className="mr-1.5 size-3 align-middle accent-accent"
       />
     ),
-    strong: ({ children }) => <strong className="font-semibold text-primary">{children}</strong>,
+    strong: ({ children }) => (
+      <strong className="font-semibold text-prose-strong">{children}</strong>
+    ),
     em: ({ children }) => <em className="italic">{children}</em>,
     del: ({ children }) => (
       <del className="line-through decoration-muted/80 text-secondary">{children}</del>
