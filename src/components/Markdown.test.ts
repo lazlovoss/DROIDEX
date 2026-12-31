@@ -152,3 +152,23 @@ test('fences in a language the highlighter knows render as tokens', async () => 
   const codeText = /<code[^>]*>([\s\S]*?)<\/code>/.exec(html)?.[1].replace(/<[^>]+>/g, '');
   assert.equal(codeText, 'const answer = &quot;droid&quot;;\n\nexport { answer };');
 });
+
+test('list items only break a leading code span onto its own line when it names a file with a separator', () => {
+  const html = renderToStaticMarkup(
+    createElement(
+      Markdown,
+      null,
+      [
+        '- `origin/main` 已合并进 `local/integration`。',
+        '- `src/App.tsx` 已更新。',
+        '- `src/App.tsx` — Root component',
+      ].join('\n'),
+    ),
+  );
+  const items = [...html.matchAll(/<li[^>]*>([\s\S]*?)<\/li>/g)].map((m) => m[0]);
+  assert.equal(items.length, 3);
+  assert.doesNotMatch(items[0], /md-path-first/);
+  assert.doesNotMatch(items[1], /md-path-first/);
+  assert.match(items[2], /md-path-first/);
+  assert.doesNotMatch(items[2], /—/);
+});

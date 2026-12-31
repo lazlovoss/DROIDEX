@@ -113,6 +113,11 @@
     --text-secondary: #cfcfcf;
     --text-muted: #a7a7a7;
     --text-quiet: #9d9d9d;
+    --prose-heading: #e59a63;
+    --prose-strong: #e68274;
+    --prose-code: #92c287;
+    --prose-code-bg: rgba(146, 194, 135, 0.11);
+    --prose-table-head: #dbb06b;
     --accent: #f2f2f2;
     --focus-ring: rgba(242, 242, 242, 0.4);
     --link: #7cb2ff;
@@ -178,8 +183,8 @@
     --line-height-heading: 22px;
     --font-size-subheading: 16px;
     --line-height-subheading: 20px;
-    --font-size-prose: 14px;
-    --line-height-prose: 22px;
+    --font-size-prose: 15px;
+    --line-height-prose: 26px;
     --font-size-body-lg: 14px;
     --line-height-body-lg: 20px;
     --font-size-body: 13px;
@@ -1315,9 +1320,8 @@
      after a heading tucks under it at the heading's bottom margin; a `space-y`
      utility would override both. */
   .md-shell {
-    --md-block-gap: theme('spacing.3');
-    /* Long reading sits a step under full contrast; headings and bold keep it. */
-    color: color-mix(in srgb, var(--text) 90%, transparent);
+    --md-block-gap: theme('spacing.4');
+    color: var(--text);
   }
 
   .md-shell-spec {
@@ -1330,6 +1334,10 @@
 
   :where(.md-shell) > :is(h1, h2, h3, h4, h5, h6) + * {
     margin-top: 0;
+  }
+
+  :where(.md-shell) h2 {
+    font-size: calc(var(--font-size-prose) + 1px);
   }
 
   :where(.md-shell) li {
@@ -1351,19 +1359,19 @@
     padding-inline-start: 3ch;
   }
 
-  /* Inline code in running text is a faint chip in the code face, a touch
-     smaller than the words around it and never bold, even inside a heading or
-     a bold run. The chip repeats on each line it wraps across. */
+  /* Inline code in running text wears a muted semantic tint in the code face,
+     with a soft background chip that repeats cleanly across wrapped lines. */
   .inline-code {
     font-family: theme('fontFamily.mono');
-    font-size: 0.9em;
+    font-size: 0.92em;
     font-weight: theme('fontWeight.normal');
-    padding: 0 theme('spacing.1');
+    padding: 0.08em 0.42em;
+    margin-inline: 0.12em;
     border-radius: theme('borderRadius.xs');
-    background-color: color-mix(in srgb, var(--text) 8%, transparent);
+    background-color: var(--prose-code-bg);
     box-decoration-break: clone;
     -webkit-box-decoration-break: clone;
-    color: var(--text);
+    color: var(--prose-code);
     overflow-wrap: break-word;
   }
 
@@ -1398,13 +1406,16 @@
     display: flex;
   }
 
-  .md-path-first > .inline-code:first-child {
+  .md-path-first > .inline-code:not([role='button']):first-child {
     color: var(--text-muted);
   }
 
-  /* Without a box, a link's colour is what marks code inside it as a link. */
+  /* Inside a link, the link's own colour marks code without adding a second chip. */
   a .inline-code {
     color: inherit;
+    background-color: transparent;
+    padding: 0;
+    margin-inline: 0;
   }
 
   /* A skill named mid-sentence, in the blue of the chips above the draft. */
@@ -1426,16 +1437,20 @@
     mask: url('../packages/icons/svg/visualize.svg') center / contain no-repeat;
   }
 
-  /* A mention that opens in Review: a hairline underline in a faint mix of the
-     text colour, below the descenders, that firms up on hover and keyboard
-     focus. Focus adds a soft fill of the ring colour instead of a ring, which
-     would crowd the words beside it; shadows carry the fill past the text
-     without moving the line. */
+  /* A mention that opens in Review reads like a file link: lake-blue text with
+     a subtle hairline underline, distinct from non-clickable inline code. Focus
+     adds a soft fill of the ring colour instead of a ring, which would crowd
+     the words beside it; shadows carry the fill past the text without moving
+     the line. */
   .inline-code[role='button'] {
+    padding: 0;
+    margin-inline: 0;
+    background-color: transparent;
+    color: var(--link);
     text-decoration-line: underline;
     text-decoration-thickness: theme('textDecorationThickness.1');
-    text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
-    text-underline-offset: theme('textUnderlineOffset.4');
+    text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+    text-underline-offset: 3px;
     transition: text-decoration-color var(--duration-quick) ease-out;
   }
 

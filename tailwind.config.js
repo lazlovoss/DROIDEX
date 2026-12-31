@@ -75,6 +75,10 @@ export default {
         secondary: v('--text-secondary'),
         muted: v('--text-muted'),
         quiet: v('--text-quiet'),
+        'prose-heading': v('--prose-heading'),
+        'prose-strong': v('--prose-strong'),
+        'prose-code': v('--prose-code'),
+        'prose-table-head': v('--prose-table-head'),
         accent: v('--accent'),
         link: v('--link'),
         skill: v('--skill'),
@@ -234,8 +238,8 @@ export default {
       // "Frame"). A chat card (usage meters) keeps a measure of its own, so it
       // reads as a card in the column and fills a narrow panel.
       maxWidth: {
-        transcript: '46rem',
-        composer: 'calc(46rem + 44px)',
+        transcript: '44rem',
+        composer: 'calc(44rem + 44px)',
         bubble: '70%',
         'chat-card': '35rem',
         'page-reading': '672px',
