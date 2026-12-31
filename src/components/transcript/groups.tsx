@@ -1,4 +1,3 @@
-import { isChinese, translate, translateTemplate } from '../../i18n/language';
 import { useEffect, useMemo, useState } from 'react';
 import { ChevronRight } from '@droidex/icons';
 import type { TranscriptEvent } from '@droidex/protocol';
@@ -46,10 +45,9 @@ export function ToolGroupItem({
   // The header shimmers and speaks progressively while a call is in flight,
   // even once later prose has taken the tail from this group.
   const inFlight = useMemo(() => hasPendingCall(events, sessionLive), [events, sessionLive]);
-  const lang = isChinese() ? 'zh-CN' : 'en';
   const summary = useMemo(
     () => (density === 'compact' ? summarizeTools(events, inFlight) : null),
-    [density, events, inFlight, lang],
+    [density, events, inFlight],
   );
   const images = useMemo(() => (summary ? toolEventImages(events) : []), [summary, events]);
   // While the group is live each new row enters with motion (see index.css);
@@ -130,10 +128,11 @@ export function WorkedGroup({
         ) : item.label ? (
           <span className="shrink-0">{item.label}</span>
         ) : (
-          <span className="shrink-0 tabular-nums">
-            {item.durationMs >= 1000
-              ? translateTemplate('Worked for {0}', [formatDuration(item.durationMs)])
-              : translate('Worked')}
+          <span className="shrink-0">
+            Worked
+            {item.durationMs >= 1000 && (
+              <span className="tabular-nums"> for {formatDuration(item.durationMs)}</span>
+            )}
           </span>
         )}
         {/* Unlike row carets, always shown: it is the only cue that the turn's steps are folded here. */}
@@ -179,15 +178,9 @@ function WorkingLabel({ startTs, step = 'Working' }: { startTs: number; step?: s
 function diffGroupLabel(changes: FeedChange[], fileCount: number, writing: boolean): string {
   const created = changes.every((c) => c.change.verb === 'create');
   const [done, live] = created ? ['Created', 'Creating'] : ['Edited', 'Editing'];
-  const verb = translate(writing ? live : done);
-  const edits = isChinese()
-    ? `${String(changes.length)} 处修改`
-    : `${String(changes.length)} ${changes.length === 1 ? 'edit' : 'edits'}`;
-  if (fileCount > 1) {
-    return isChinese()
-      ? `${verb} ${String(fileCount)} 个文件 · ${edits}`
-      : `${verb} ${String(fileCount)} files · ${edits}`;
-  }
+  const verb = writing ? live : done;
+  const edits = `${String(changes.length)} ${changes.length === 1 ? 'edit' : 'edits'}`;
+  if (fileCount > 1) return `${verb} ${String(fileCount)} files · ${edits}`;
   const path = compactPath(changes[0].change.path);
   return changes.length > 1 ? `${verb} ${path} · ${edits}` : `${verb} ${path}`;
 }
@@ -295,9 +288,8 @@ export function DiffGroup({
               className="touch-target"
               labelClassName="tabular-nums"
             >
-              {isChinese()
-                ? `显示接下来的 ${String(revealCount)} 处修改（剩余 ${String(hiddenCount)} 处）`
-                : `Show next ${String(revealCount)} ${revealCount === 1 ? 'edit' : 'edits'} (${String(hiddenCount)} remaining)`}
+              Show next {revealCount} {revealCount === 1 ? 'edit' : 'edits'} ({hiddenCount}{' '}
+              remaining)
             </Button>
           )}
         </div>

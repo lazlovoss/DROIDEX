@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { hasReportedTokens } from '../../../packages/remote/src';
 import { SectionHeader } from '../../components/ui/SectionHeader';
-import { isChinese, translate, translateTemplate } from '../../i18n/language';
 import { cn } from '../../components/ui/cn';
 import { dateFromDayKey, heatFill } from './activityCalendar';
 import type { ProfileUsageSnapshot } from './profileShare';
@@ -36,11 +35,10 @@ function insights(usage: ProfileUsageSnapshot): { label: string; value: string }
     (best, day) => (day.tokens > (best?.tokens ?? 0) ? day : best),
     null,
   );
-  const locale = isChinese() ? 'zh-CN' : 'en';
   return [
     busiest && {
-      label: translate('Busiest day'),
-      value: dateFromDayKey(busiest.date).toLocaleDateString(locale, {
+      label: 'Busiest day',
+      value: dateFromDayKey(busiest.date).toLocaleDateString(undefined, {
         month: 'short',
         day: 'numeric',
         year: 'numeric',
@@ -48,22 +46,22 @@ function insights(usage: ProfileUsageSnapshot): { label: string; value: string }
     },
     activeDays > 0 &&
       usage.lifetimeTokens > 0 && {
-        label: translate('Average active day'),
+        label: 'Average active day',
         value: formatTokens(usage.lifetimeTokens / activeDays),
       },
     totals.cacheReadTokens !== null && {
-      label: translate('Read from cache'),
+      label: 'Read from cache',
       value: formatTokens(totals.cacheReadTokens),
     },
     totals.reasoningTokens !== null && {
-      label: translate('Spent reasoning'),
+      label: 'Spent reasoning',
       value: formatTokens(totals.reasoningTokens),
     },
     costMicrousd !== null && {
-      label: translate('Worth at API prices'),
+      label: 'Worth at API prices',
       value: formatUsd(costMicrousd),
     },
-    { label: translate('Chats in DROIDEX'), value: sessions.toLocaleString() },
+    { label: 'Chats in DROIDEX', value: sessions.toLocaleString() },
   ].filter((row) => row !== null && row !== false);
 }
 
@@ -90,8 +88,7 @@ function WeekRhythm({ usage, color }: { usage: ProfileUsageSnapshot; color: stri
   const peak = Math.max(...weekdays.map(({ tokens }) => tokens));
   const shown = pointed ?? weekdays.findIndex(({ tokens }) => tokens === peak);
   const { name, tokens } = weekdays[shown];
-  const locale = isChinese() ? 'zh-CN' : 'en';
-  const weekday = name.toLocaleDateString(locale, { weekday: 'long' });
+  const weekday = name.toLocaleDateString(undefined, { weekday: 'long' });
   const share = total > 0 ? `${String(Math.round((tokens / total) * 100))}%` : '0%';
   return (
     <figure
@@ -103,7 +100,7 @@ function WeekRhythm({ usage, color }: { usage: ProfileUsageSnapshot; color: stri
       <figcaption className="flex h-control-md items-center justify-between gap-4 text-body">
         <span className="min-w-0 truncate text-muted">
           <span className="text-primary">{weekday}</span>
-          {pointed === null && `${isChinese() ? '' : ' '}${translate('is your busiest day')}`}
+          {pointed === null && ' is your busiest day'}
         </span>
         <span className="shrink-0 tabular-nums text-primary">{share}</span>
       </figcaption>
@@ -131,7 +128,7 @@ function WeekRhythm({ usage, color }: { usage: ProfileUsageSnapshot; color: stri
                 index === shown ? 'text-primary' : 'text-muted',
               )}
             >
-              {day.name.toLocaleDateString(locale, { weekday: 'short' })}
+              {day.name.toLocaleDateString(undefined, { weekday: 'short' })}
             </span>
           </div>
         ))}
@@ -163,14 +160,9 @@ export function ProfileInsights({ usage, color }: { usage: ProfileUsageSnapshot;
         Counted on this computer from your agents’ own history. Prompts and replies are never
         stored.
         {hasMaterialTokenGap(usage) &&
-          `${isChinese() ? '' : ' '}${translate(
-            'Some agents did not report every token, so real totals are higher.',
-          )}`}
+          ' Some agents did not report every token, so real totals are higher.'}
         {unpriced &&
-          `${isChinese() ? '' : ' '}${translateTemplate(
-            '“Worth at API prices” leaves out models with no known price, at least {0} of your tokens.',
-            [unpriced],
-          )}`}
+          ` “Worth at API prices” leaves out models with no known price, at least ${unpriced} of your tokens.`}
       </p>
     </section>
   );

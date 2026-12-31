@@ -6,7 +6,6 @@ import {
   SquareTerminal,
   type IconComponent,
 } from '@droidex/icons';
-import { isChinese, translate, translateTemplate } from '../../i18n/language';
 import { isImagePath } from '../../lib/localImage';
 import { lazy, useContext, useState, type ReactElement, type ReactNode } from 'react';
 import type { TranscriptEvent } from '@droidex/protocol';
@@ -74,11 +73,11 @@ export function ThinkingItem({
   if (project && !active && !timed && !text.trim()) return null;
   const label = active
     ? elapsed >= 1000
-      ? translateTemplate('Thinking {0}', [formatDuration(elapsed)])
-      : translate('Thinking')
+      ? `Thinking ${formatDuration(elapsed)}`
+      : 'Thinking'
     : timed
-      ? translateTemplate('Thought for {0}', [formatDuration(durationMs)])
-      : translate('Thought');
+      ? `Thought for ${formatDuration(durationMs)}`
+      : 'Thought';
   return (
     <div>
       <RowToggle
@@ -178,21 +177,6 @@ function countToolCall(counts: ActivityCounts, e: TranscriptEvent): void {
 
 function formatCounts(counts: ActivityCounts): string {
   const parts: string[] = [];
-  if (isChinese()) {
-    const addZh = (n: number, unit: string) => {
-      if (n > 0) parts.push(`${String(n)} ${unit}`);
-    };
-    if (counts.file === 1 && counts.readFile) parts.push(compactPath(counts.readFile));
-    else addZh(counts.file, '个文件');
-    addZh(counts.search, '次搜索');
-    addZh(counts.command, '条命令');
-    addZh(counts.script, '个脚本');
-    addZh(counts.page, '个页面');
-    addZh(counts.task, '个任务');
-    addZh(counts.step, '个步骤');
-    addZh(counts.plan, '次计划更新');
-    return parts.join('、');
-  }
   const add = (n: number, s: string, p: string) => {
     if (n > 0) parts.push(`${String(n)} ${n === 1 ? s : p}`);
   };
@@ -234,7 +218,7 @@ export function summarizeTools(
   for (const e of events) {
     if (e.kind === 'tool_call') countToolCall(counts, e);
   }
-  if (!counts.calls) return { label: translate('Tool result'), icon: Activity };
+  if (!counts.calls) return { label: 'Tool result', icon: Activity };
   // A stopped read loses its result, so a settled read counts as seen only once answered.
   const results = events.filter((e) => e.kind === 'tool_result');
   const answered = new Set(results.map((e) => e.toolUseId));
@@ -247,28 +231,16 @@ export function summarizeTools(
     !events.some((e) => e.isError === true || e.interrupted === true)
   ) {
     const { icon, target } = imageRead(counts.imagePaths.size);
-    return {
-      label: translateTemplate(live ? 'Viewing {0}' : 'Viewed {0}', [target]),
-      icon,
-    };
+    return { label: `${live ? 'Viewing' : 'Viewed'} ${target}`, icon };
   }
   if (counts.plan === counts.calls)
-    return { label: translate(live ? 'Updating plan' : 'Updated plan'), icon: Plan };
+    return { label: live ? 'Updating plan' : 'Updated plan', icon: Plan };
   const target = formatCounts(counts);
   if (counts.command === counts.calls || counts.script === counts.calls)
-    return {
-      label: translateTemplate(live ? 'Running {0}' : 'Ran {0}', [target]),
-      icon: SquareTerminal,
-    };
+    return { label: `${live ? 'Running' : 'Ran'} ${target}`, icon: SquareTerminal };
   if (counts.page === counts.calls)
-    return {
-      label: translateTemplate(live ? 'Fetching {0}' : 'Fetched {0}', [target]),
-      icon: Globe,
-    };
-  return {
-    label: translateTemplate(live ? 'Exploring {0}' : 'Explored {0}', [target]),
-    icon: FileSearch,
-  };
+    return { label: `${live ? 'Fetching' : 'Fetched'} ${target}`, icon: Globe };
+  return { label: `${live ? 'Exploring' : 'Explored'} ${target}`, icon: FileSearch };
 }
 
 // The steps card at the transcript's tail shows the plan itself, so a plan
@@ -282,7 +254,7 @@ function TodoChecklist({ event }: { event: TranscriptEvent }) {
       {todos.length > 0 ? (
         <span className="text-muted">
           {' '}
-          · {translateTemplate('{0} of {1} done', [String(done), String(todos.length)])}
+          · {done} of {todos.length} done
         </span>
       ) : null}
     </div>
@@ -449,17 +421,13 @@ function summarizeRun(steps: RunStep[], labelProjectTool: ProjectToolLabel | und
   if (labels.some((label) => label.verb !== verb)) {
     const apps = new Set(
       steps.map(({ call }) =>
-        isSimulatorTool(call.toolName) ? translate('the simulator') : computerUseApp(call),
+        isSimulatorTool(call.toolName) ? 'the simulator' : computerUseApp(call),
       ),
     );
     const [app] = apps;
-    return app && apps.size === 1
-      ? translateTemplate('Took {0} steps in {1}', [count, app])
-      : translateTemplate('Took {0} steps', [count]);
+    return app && apps.size === 1 ? `Took ${count} steps in ${app}` : `Took ${count} steps`;
   }
-  if (labels[0].objectKind === 'command') {
-    return translateTemplate('{0} {1} commands', [verb, count]);
-  }
+  if (labels[0].objectKind === 'command') return `${verb} ${count} commands`;
   const objects = [
     ...new Set(
       labels.flatMap((label) =>
@@ -471,9 +439,7 @@ function summarizeRun(steps: RunStep[], labelProjectTool: ProjectToolLabel | und
   ];
   return objects.length > 1
     ? `${verb} ${objects.join(', ')}`
-    : isChinese()
-      ? `${[verb, ...objects].join(' ')} ${count} 次`
-      : [verb, ...objects, `${count} times`].join(' ');
+    : [verb, ...objects, `${count} times`].join(' ');
 }
 
 // Every run of call rows renders through here, folded or not, and each row
@@ -736,7 +702,7 @@ export function renderToolEvents(
     // its diff run) renders as a compact, expandable error rather than a dump.
     const failed = e.kind === 'tool_result' && e.isError;
     const plain = failed ? (
-      <FailedRow key={e.id} verb={translate("Couldn't run a tool")} message={body} />
+      <FailedRow key={e.id} verb="Couldn't run a tool" message={body} />
     ) : (
       <ToolScroll key={e.id}>
         <ToolPanel tone="recessed">

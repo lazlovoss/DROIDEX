@@ -40,7 +40,6 @@ import { Button } from '../../components/ui/Button';
 import { Menu } from '../../components/ui/Menu';
 import { Tooltip } from '../../components/ui/Tooltip';
 import { useEscapeLayer } from '../../components/ui/useEscapeLayer';
-import { translate, translateTemplate } from '../../i18n/language';
 import { formatFileSize } from '../../lib/fileSize';
 import { WindowBar } from '../../components/ui/WindowBar';
 import { useStoreSelector } from '../../hooks/useStore';
@@ -122,9 +121,7 @@ export function ArtifactWorkspaceView({
         if (active) setDetail(res);
       })
       .catch((cause: unknown) => {
-        if (active) {
-          setError(cause instanceof Error ? cause.message : translate('Could not read artifact.'));
-        }
+        if (active) setError(cause instanceof Error ? cause.message : 'Could not read artifact.');
       });
     return () => {
       active = false;
@@ -297,7 +294,7 @@ function MediaArtifactView({
             ·
           </span>
           <span className="shrink-0 text-caption tabular-nums text-muted">
-            {translate(kindMeta.label)} · {formatRelativeTime(artifact.updatedAt)}
+            {kindMeta.label} · {formatRelativeTime(artifact.updatedAt)}
             {artifact.sizeBytes > 0 ? ` · ${formatFileSize(artifact.sizeBytes)}` : ''}
           </span>
         </div>
@@ -462,9 +459,8 @@ function MediaArtifactView({
               </div>
             )}
             <pre className="overflow-x-auto rounded-xl bg-surface p-5 font-mono text-code-sm leading-relaxed text-primary shadow-sm">
-              {detail?.truncated &&
-                `${translate('Preview truncated. Download the full file to edit it.')}\n\n`}
-              {content || translate('No preview available for this file.')}
+              {detail?.truncated && 'Preview truncated. Download the full file to edit it.\n\n'}
+              {content || 'No preview available for this file.'}
             </pre>
           </div>
         )}
@@ -622,9 +618,7 @@ function DesignFullStage({
           <h2 className="truncate text-heading text-primary">{displayTitle}</h2>
           <p className="mt-0.5 text-caption text-muted">
             {boardName && boardName !== displayTitle ? `${boardName} · ` : ''}
-            {translateTemplate('Canvas design · Updated {0}', [
-              formatRelativeTime(artifact.updatedAt),
-            ])}
+            Canvas design · Updated {formatRelativeTime(artifact.updatedAt)}
           </p>
         </div>
         {canvasId && (

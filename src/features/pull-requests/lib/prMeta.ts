@@ -1,5 +1,4 @@
 import type { PrBadge } from '../../../lib/github';
-import { translate } from '../../../i18n/language';
 import type { PullRequest } from '../../../types/vcs';
 
 export type ReviewerState =
@@ -56,16 +55,16 @@ export const REVIEWER_STATE_LABEL: Record<ReviewerState, string> = {
 export function mergeStateBadge(pr: PullRequest | null): PrBadge | null {
   if (!pr) return null;
   const state = (pr.state || '').toLowerCase();
-  if (state === 'merged') return { label: translate('Merged'), tone: 'violet' };
-  if (state === 'closed') return { label: translate('Closed'), tone: 'danger' };
-  if (pr.isDraft) return { label: translate('Draft'), tone: 'neutral' };
+  if (state === 'merged') return { label: 'Merged', tone: 'violet' };
+  if (state === 'closed') return { label: 'Closed', tone: 'danger' };
+  if (pr.isDraft) return { label: 'Draft', tone: 'neutral' };
   switch (pr.mergeable) {
     case 'conflicting':
-      return { label: translate('Merge conflicts'), tone: 'danger' };
+      return { label: 'Merge conflicts', tone: 'danger' };
     case 'mergeable':
-      return { label: translate('No conflicts'), tone: 'success' };
+      return { label: 'No conflicts', tone: 'success' };
     default:
-      return { label: translate('Ready for review'), tone: 'neutral' };
+      return { label: 'Ready for review', tone: 'neutral' };
   }
 }
 
@@ -73,9 +72,8 @@ export function mergeStateBadge(pr: PullRequest | null): PrBadge | null {
 // rules are not visible to `gh pr view`, so only the two facts we do know gate
 // the button; anything else is left to gh, which reports GitHub's own refusal.
 export function mergeBlockReason(pr: PullRequest): string | null {
-  if (pr.isDraft) return translate('Mark this pull request ready for review before merging.');
-  if (pr.mergeable === 'conflicting')
-    return translate('Resolve the merge conflicts before merging.');
+  if (pr.isDraft) return 'Mark this pull request ready for review before merging.';
+  if (pr.mergeable === 'conflicting') return 'Resolve the merge conflicts before merging.';
   return null;
 }
 

@@ -1,4 +1,3 @@
-import { isChinese, translate, translateTemplate } from '../../i18n/language';
 import { lazy, Suspense, useState } from 'react';
 import { attachmentDisplayName } from '../../lib/fileKind';
 import {
@@ -88,11 +87,7 @@ function ToolFileChip({
   return (
     <button
       type="button"
-      title={
-        inViewer
-          ? translateTemplate('View {0}', [name])
-          : translateTemplate('Open {0} in Review', [path])
-      }
+      title={inViewer ? `View ${name}` : `Open ${path} in Review`}
       onClick={(e) => {
         e.stopPropagation();
         if (image !== null)
@@ -175,7 +170,7 @@ function ToolFileChipRail({
               setShowAll(true);
             }}
           >
-            {translateTemplate('+{0} more', [String(rest.length)])}
+            +{rest.length} more
           </FoldChip>
         )}
       </div>
@@ -205,7 +200,7 @@ export interface ExplorationCall {
 export function imageRead(count: number) {
   return {
     icon: Picture,
-    target: count === 1 ? translate('1 image') : translateTemplate('{0} images', [String(count)]),
+    target: count === 1 ? '1 image' : `${String(count)} images`,
   };
 }
 
@@ -234,18 +229,16 @@ type FilesCallMeta = ReturnType<typeof describeFilesCall>;
 // names unique files (the chips), never calls, so the row can never claim more
 // files than it shows.
 function burstLabel(metas: FilesCallMeta[], fileCount: number): ToolCallLabel {
-  const files = isChinese()
-    ? `${String(fileCount)} 个文件`
-    : `${String(fileCount)} ${fileCount === 1 ? 'file' : 'files'}`;
-  let verb = translate('Explored');
-  let liveVerb = translate('Exploring');
+  const files = `${String(fileCount)} ${fileCount === 1 ? 'file' : 'files'}`;
+  let verb = 'Explored';
+  let liveVerb = 'Exploring';
   let target = fileCount > 0 ? files : '';
   if (metas.every((m) => m.cat === 'read')) {
-    verb = translate('Read');
-    liveVerb = translate('Reading');
+    verb = 'Read';
+    liveVerb = 'Reading';
   } else if (metas.every((m) => m.cat === 'search')) {
-    verb = translate('Searched');
-    liveVerb = translate('Searching');
+    verb = 'Searched';
+    liveVerb = 'Searching';
     target = [...new Set(metas.map((m) => m.call.object).filter(Boolean))].join(', ');
   }
   return { verb, liveVerb, object: target, objectKind: target ? 'text' : 'none' };
@@ -315,8 +308,8 @@ export function ToolFilesCard({
   let label = single ? undefined : burstLabel(metas, files.length);
   if (imagesRead) {
     label = {
-      verb: translate('Viewed'),
-      liveVerb: translate('Viewing'),
+      verb: 'Viewed',
+      liveVerb: 'Viewing',
       object: imagesRead.target,
       objectKind: 'text',
       source: single?.call.source,

@@ -4,7 +4,6 @@ import { PR_STATE_BADGE } from '../../../features/pull-requests/lib/prStateBadge
 import { shortSha } from '../../../features/pull-requests/lib/prTimeline';
 import { MEANING } from '../../../lib/computerUseLevels';
 import { openExternal } from '../../../lib/onboarding';
-import { translate } from '../../../i18n/language';
 import { Badge } from '../../ui/Badge';
 import { Button } from '../../ui/Button';
 import { accountName } from '../accounts';
@@ -57,7 +56,7 @@ export function DecisionItem({
   const from = <Asker chat={subject.chat} jobId={decision.commitmentId} snapshot={snapshot} />;
   // Your yes came too late to be used.
   const state = decision.result === 'refused' ? 'stale' : decision.state;
-  const title = decision.gate ? translate(GATE_TITLE[decision.gate]) : translate('Run a command');
+  const title = decision.gate ? GATE_TITLE[decision.gate] : 'Run a command';
   switch (subject.kind) {
     case 'native-permission':
       return (

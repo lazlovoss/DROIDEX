@@ -1,4 +1,4 @@
-import { translate, translateTemplate } from '../../i18n/language';
+import { translate } from '../../i18n/language';
 import { useEffect, useRef, useState } from 'react';
 import { SMALL_MODEL_PROVIDERS, type LastGuess } from '@droidex/protocol';
 import { ChevronDown } from '@droidex/icons';
@@ -296,9 +296,9 @@ function SkippedRepositories() {
   const [isOpen, setIsOpen] = useState(false);
   const fieldRef = useRef<HTMLButtonElement>(null);
   const chosen = skipped ?? [];
-  let summary = translate('None');
+  let summary = 'None';
   if (chosen.length === 1) summary = workspaceName(chosen[0]);
-  else if (chosen.length > 1) summary = translateTemplate('{0} skipped', [String(chosen.length)]);
+  else if (chosen.length > 1) summary = `${String(chosen.length)} skipped`;
   return (
     <SettingRow
       label="Skipped repositories"
@@ -308,7 +308,7 @@ function SkippedRepositories() {
         ref={fieldRef}
         aria-haspopup="menu"
         aria-expanded={isOpen}
-        aria-label={translateTemplate('Skipped repositories: {0}', [summary])}
+        aria-label={`Skipped repositories: ${summary}`}
         disabled={!skipped}
         onClick={() => {
           setIsOpen(!isOpen);

@@ -13,7 +13,6 @@ import {
   SquarePen,
   Trash,
 } from '@droidex/icons';
-import { translate, translateTemplate } from '../../i18n/language';
 import { Button } from '../../components/ui/Button';
 import { Menu } from '../../components/ui/Menu';
 import { Tooltip } from '../../components/ui/Tooltip';
@@ -80,9 +79,7 @@ function CanvasNameMenu({ appSessionId, canvasId }: { appSessionId: string; canv
         type="button"
         aria-haspopup="menu"
         aria-expanded={open}
-        aria-label={translateTemplate('{0}. Open the canvas menu', [
-          canvas?.name ?? translate('Canvas'),
-        ])}
+        aria-label={`${canvas?.name ?? 'Canvas'}. Open the canvas menu`}
         onClick={() => {
           setOpen((value) => !value);
         }}
@@ -90,7 +87,7 @@ function CanvasNameMenu({ appSessionId, canvasId }: { appSessionId: string; canv
       >
         <DesignCanvas aria-hidden className="size-icon-sm shrink-0 text-muted" />
         <span className="min-w-0 truncate text-body-strong text-primary">
-          {canvas?.name ?? translate('Canvas')}
+          {canvas?.name ?? 'Canvas'}
         </span>
         <ChevronDown aria-hidden className="size-icon-sm shrink-0 text-muted" />
       </button>
@@ -101,7 +98,7 @@ function CanvasNameMenu({ appSessionId, canvasId }: { appSessionId: string; canv
         anchorRef={triggerRef}
         placement="bottom-start"
         width={MENU_WIDTH_PX}
-        label={canvas?.name ?? translate('Canvas')}
+        label={canvas?.name ?? 'Canvas'}
         className="max-h-96"
       >
         <ChatsOnCanvas
@@ -219,9 +216,7 @@ function TagFramesItem({ canvasId }: { canvasId: string }) {
       <Menu.Divider />
       {attached.selected.length === 0 ? (
         <Menu.Note className="tabular-nums">
-          {tagged === 1
-            ? translate('1 frame tagged in chat')
-            : translateTemplate('{0} frames tagged in chat', [String(tagged)])}
+          {tagged === 1 ? '1 frame tagged in chat' : `${String(tagged)} frames tagged in chat`}
         </Menu.Note>
       ) : (
         <Menu.Item
@@ -267,7 +262,7 @@ function DesignSystemRuleItems({
           >
             {/* The icon column the chat rows above hold, so every label starts on one edge. */}
             <span aria-hidden className="size-icon-md shrink-0" />
-            <span className="min-w-0 flex-1 truncate">{translate(label)}</span>
+            <span className="min-w-0 flex-1 truncate">{label}</span>
             {checked && <PickedMark />}
           </Menu.Item>
         );

@@ -7,7 +7,6 @@ import type { BotDecisionState, BotLook } from '@droidex/protocol';
 import { Memory, ShieldCheck, type IconComponent } from '@droidex/icons';
 import { PR_STATE_BADGE } from '../../../features/pull-requests/lib/prStateBadge';
 import { Badge } from '../../ui/Badge';
-import { translate } from '../../../i18n/language';
 import { Button } from '../../ui/Button';
 import { cn } from '../../ui/cn';
 import { BotAvatar } from '../BotAvatar';
@@ -173,7 +172,7 @@ export function ApprovalCard({
           />
         }
         title={title}
-        meta={<Badge tone={tone}>{translate(label)}</Badge>}
+        meta={<Badge tone={tone}>{label}</Badge>}
         fold={
           open
             ? undefined

@@ -8,7 +8,6 @@ import {
 import { ChevronDown } from '@droidex/icons';
 import { bot } from '../../../features/bot/bot';
 import { AUTONOMY_LABELS, AUTONOMY_LEVELS } from '../../../lib/autonomy';
-import { translate } from '../../../i18n/language';
 import { BypassConfirmDialog } from '../../AutonomySelector';
 import { shortModelName } from '../../ModelIcon';
 import { Button } from '../../ui/Button';
@@ -105,13 +104,13 @@ export function AgentSettings({ child, snapshot }: { child: Child; snapshot: Bot
           <Choice
             label="Permissions"
             value={autonomy}
-            shown={translate(AUTONOMY_LABELS[autonomy])}
+            shown={AUTONOMY_LABELS[autonomy]}
             options={AUTONOMY_LEVELS.filter(
               (level) => level !== 'off' || HARNESSES[login.provider].autonomy.asksBeforeEdits,
             ).map((level) => ({
               value: level,
-              label: translate(AUTONOMY_LABELS[level]),
-              detail: translate(ALLOWS[level]),
+              label: AUTONOMY_LABELS[level],
+              detail: ALLOWS[level],
               danger: level === 'bypass',
             }))}
             busy={saving}

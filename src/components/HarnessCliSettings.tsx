@@ -6,7 +6,6 @@ import {
 import { useHarnessClis } from '../hooks/useHarnessClis';
 import { useStoreSelector } from '../hooks/useStore';
 import { updateHarnessCli } from '../lib/commands';
-import { translate } from '../i18n/language';
 import {
   HARNESSES,
   HARNESS_CLI_PROVIDERS,
@@ -101,7 +100,7 @@ function HarnessCliRow({ cli, status }: { cli: HarnessCliState; status?: Provide
       description={
         <>
           <span className="block truncate" title={cli.path}>
-            {translate(SOURCE_LABELS[cli.source])} · {cli.path}
+            {SOURCE_LABELS[cli.source]} · {cli.path}
           </span>
           {cli.updateError && (
             <span className="block truncate text-danger" title={cli.updateError}>

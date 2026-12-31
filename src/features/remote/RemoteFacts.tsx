@@ -1,4 +1,3 @@
-import { translate } from '../../i18n/language';
 import { Bell, Phone, ShieldCheck } from '@droidex/icons';
 
 const FACTS = [
@@ -27,8 +26,8 @@ export function RemoteFacts() {
         <li key={title} className="flex gap-3">
           <Icon className="mt-0.5 size-icon-md shrink-0 text-muted" aria-hidden="true" />
           <div className="min-w-0">
-            <p className="text-body-strong text-primary">{translate(title)}</p>
-            <p className="text-body text-secondary">{translate(detail)}</p>
+            <p className="text-body-strong text-primary">{title}</p>
+            <p className="text-body text-secondary">{detail}</p>
           </div>
         </li>
       ))}

@@ -1,8 +1,7 @@
 import { PROVIDER_KINDS } from '@droidex/protocol';
 import { PROVIDER_LABELS } from '../../features/providers/providerIdentity';
 import { compactPath, pathFileName } from '../../lib/pathDisplay';
-import { formatRelativeTime, isJustNowRelative } from '../../lib/time';
-import { isChinese, translate, translateTemplate } from '../../i18n/language';
+import { formatRelativeTime } from '../../lib/time';
 import { humanizeToolName } from '../../lib/tools';
 
 /* How a tool's answer reads as words: a list of records becomes one line per
@@ -63,15 +62,13 @@ export function readableScalar(
   value: unknown,
   now = Date.now(),
 ): Readable | undefined {
-  if (typeof value === 'boolean') return { text: translate(value ? 'Yes' : 'No') };
+  if (typeof value === 'boolean') return { text: value ? 'Yes' : 'No' };
   const at = timeOf(key, value);
   if (at !== undefined) {
     const relative = formatRelativeTime(at, now);
     return {
-      text: isJustNowRelative(relative)
-        ? translate('Just now')
-        : translateTemplate('{0} ago', [relative]),
-      full: new Date(at).toLocaleString(isChinese() ? 'zh-CN' : undefined),
+      text: relative === 'now' ? 'Just now' : `${relative} ago`,
+      full: new Date(at).toLocaleString(),
     };
   }
   if (typeof value === 'number') return { text: String(value) };

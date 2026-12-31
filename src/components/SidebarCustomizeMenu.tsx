@@ -22,7 +22,6 @@ import {
   DEFAULT_SIDEBAR_PREFERENCES,
   type SidebarActivityPreferences,
 } from '../lib/sidebarActivity';
-import { translate } from '../i18n/language';
 
 interface Props {
   preferences: SidebarActivityPreferences;
@@ -132,9 +131,7 @@ function FlyoutRow<T extends string | number>({
         }}
       >
         <span className="flex-1">{label}</span>
-        {showValue && (
-          <span className="text-muted">{current ? translate(current.label) : undefined}</span>
-        )}
+        {showValue && <span className="text-muted">{current?.label}</span>}
         {marked && <span className="h-1.5 w-1.5 rounded-full bg-secondary" />}
         <ChevronRight className="size-icon-md text-muted" />
       </button>
@@ -160,7 +157,7 @@ function FlyoutRow<T extends string | number>({
                       {option.icon}
                     </span>
                   )}
-                  <span className="flex-1">{translate(option.label)}</span>
+                  <span className="flex-1">{option.label}</span>
                   <PickedMark className={selected ? undefined : 'invisible'} />
                 </button>
               );

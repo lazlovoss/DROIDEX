@@ -8,7 +8,6 @@ import { Dialog, DialogActions, DialogBody, DialogTitle } from '../../components
 import { Field, Input } from '../../components/ui/Field';
 import { SegmentedControl } from '../../components/ui/SegmentedControl';
 import { Select } from '../../components/ui/Select';
-import { translate } from '../../i18n/language';
 import type { WorkspaceScope } from '../../lib/workspaces';
 import { MEMORY_SCOPE_META } from './libraryFormat';
 
@@ -72,15 +71,15 @@ export function MemoryEditorDialog({
   const submit = async () => {
     const trimmed = textValue.trim();
     if (!trimmed) {
-      setError(translate('Write a clear rule, preference, or fact to remember.'));
+      setError('Write a clear rule, preference, or fact to remember.');
       return;
     }
     if (scope === 'workspace' && !workspaceKey) {
-      setError(translate('Choose a workspace for this memory.'));
+      setError('Choose a workspace for this memory.');
       return;
     }
     if (scope === 'team' && !projectId) {
-      setError(translate('Choose a team/project for this memory.'));
+      setError('Choose a team/project for this memory.');
       return;
     }
     setError(null);
@@ -104,7 +103,7 @@ export function MemoryEditorDialog({
         projectTitle: scope === 'team' ? selectedProject?.name : undefined,
       });
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : translate('Could not save memory.'));
+      setError(cause instanceof Error ? cause.message : 'Could not save memory.');
     }
   };
 
@@ -127,9 +126,7 @@ export function MemoryEditorDialog({
                 { value: 'profile', label: 'Profile' },
               ]}
             />
-            <span className="text-caption text-muted">
-              {translate(MEMORY_SCOPE_META[scope].description)}
-            </span>
+            <span className="text-caption text-muted">{MEMORY_SCOPE_META[scope].description}</span>
           </div>
 
           <div className="flex flex-col gap-1.5">

@@ -1,4 +1,3 @@
-import { translate } from '../i18n/language';
 import type {
   DesignSystemRef,
   DesignSystemVersionRef,
@@ -88,7 +87,7 @@ export function onDesktopMemoryPressure(handler: (payload: { at: number }) => vo
 
 function requireDesktopApi(message: string): DroidexApi {
   const api = desktopApi();
-  if (!api) throw new Error(translate(message));
+  if (!api) throw new Error(message);
   return api;
 }
 
@@ -533,10 +532,7 @@ export async function captureCanvasPreview(
   if (!api)
     return {
       ok: false,
-      error: {
-        code: 'capture_unavailable',
-        message: translate('Open this design in DROIDEX to capture it.'),
-      },
+      error: { code: 'capture_unavailable', message: 'Open this design in DROIDEX to capture it.' },
     };
   return api.canvasPreviewCapture(request);
 }
@@ -559,11 +555,7 @@ export async function saveCanvasImage(
 ): Promise<CanvasImageSaveResult> {
   const api = desktopApi();
   if (!api)
-    return {
-      ok: false,
-      code: 'capture_unavailable',
-      message: translate('Open DROIDEX to save this image.'),
-    };
+    return { ok: false, code: 'capture_unavailable', message: 'Open DROIDEX to save this image.' };
   return api.canvasImageSave(requestId, suggestedName);
 }
 
@@ -573,11 +565,7 @@ export async function saveCanvasSvg(
 ): Promise<CanvasImageSaveResult> {
   const api = desktopApi();
   if (!api)
-    return {
-      ok: false,
-      code: 'capture_unavailable',
-      message: translate('Open DROIDEX to save this image.'),
-    };
+    return { ok: false, code: 'capture_unavailable', message: 'Open DROIDEX to save this image.' };
   return api.canvasSvgSave(svg, suggestedName);
 }
 
@@ -593,11 +581,7 @@ export async function exportCanvasToProject(
 ): Promise<CanvasExportResult> {
   const api = desktopApi();
   if (!api)
-    return {
-      ok: false,
-      code: 'storage_failed',
-      message: translate('Open DROIDEX to export a design.'),
-    };
+    return { ok: false, code: 'storage_failed', message: 'Open DROIDEX to export a design.' };
   const requestId = crypto.randomUUID();
   const cancel = () => {
     void api.canvasExportSourceCancel(requestId).catch(() => {
@@ -619,7 +603,7 @@ export async function exportDesignSystem(ref: DesignSystemVersionRef): Promise<C
     return {
       ok: false,
       code: 'storage_failed',
-      message: translate('Open DROIDEX to export a design system.'),
+      message: 'Open DROIDEX to export a design system.',
     };
   return api.canvasExportDesignSystem(ref);
 }
@@ -631,7 +615,7 @@ export async function createDesignSystemApp(ref: DesignSystemRef): Promise<Desig
     return {
       ok: false,
       code: 'storage_failed',
-      message: translate('Open DROIDEX to make an app from a design system.'),
+      message: 'Open DROIDEX to make an app from a design system.',
     };
   return api.canvasCreateDesignSystemApp(ref);
 }

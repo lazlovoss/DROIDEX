@@ -1,7 +1,6 @@
 import { useMemo, useRef, useState, type RefObject } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import type { ArtifactRecord } from '@droidex/protocol';
-import { isChinese, translate, translateTemplate } from '../../i18n/language';
 import { Button } from '../../components/ui/Button';
 import { SectionHeader } from '../../components/ui/SectionHeader';
 import { cn } from '../../components/ui/cn';
@@ -46,12 +45,12 @@ const CARD_MIN_WIDTH = 160;
 const GRID_GAP = 16;
 
 function dayTitle(day: number, today: number): string {
-  if (day === PINNED_DAY) return translate('Pinned');
-  if (day === today) return translate('Today');
+  if (day === PINNED_DAY) return 'Pinned';
+  if (day === today) return 'Today';
   const yesterday = new Date(today);
   yesterday.setDate(yesterday.getDate() - 1);
-  if (day === yesterday.getTime()) return translate('Yesterday');
-  return new Date(day).toLocaleDateString(isChinese() ? 'zh-CN' : undefined, {
+  if (day === yesterday.getTime()) return 'Yesterday';
+  return new Date(day).toLocaleDateString(undefined, {
     month: 'long',
     day: 'numeric',
     ...(new Date(day).getFullYear() !== new Date(today).getFullYear() ? { year: 'numeric' } : {}),
@@ -141,11 +140,10 @@ export function ArtifactGallery({
         );
   const preview = capDays ? columns * Math.max(1, Math.round(DAY_PREVIEW / columns)) : null;
   const groups = useMemo(() => (groupByDay ? dayGroups(artifacts) : []), [artifacts, groupByDay]);
-  const locale = isChinese() ? 'zh-CN' : 'en';
   const rows = useMemo(
     () =>
       groupByDay ? galleryRows(groups, columns, preview, expanded) : flatRows(artifacts, columns),
-    [artifacts, groupByDay, groups, columns, preview, expanded, locale],
+    [artifacts, groupByDay, groups, columns, preview, expanded],
   );
   const cardWidth = (layout.width - GRID_GAP * (columns - 1)) / columns;
   const virtualizer = useVirtualizer({
@@ -203,7 +201,7 @@ export function ArtifactGallery({
     <div
       ref={gridRef}
       role="region"
-      aria-label={translateTemplate('{0} gallery', [translate(label)])}
+      aria-label={`${label} gallery`}
       className={cn(
         'relative [container-type:inline-size]',
         // The rows' highlight hangs out, so their pictures line up with the headings.
@@ -238,9 +236,7 @@ export function ArtifactGallery({
                         toggleDay(row.day);
                       }}
                     >
-                      {row.expanded
-                        ? translate('Show less')
-                        : translateTemplate('Show {0} more', [String(row.hidden)])}
+                      {row.expanded ? 'Show less' : `Show ${String(row.hidden)} more`}
                     </Button>
                   ) : undefined
                 }

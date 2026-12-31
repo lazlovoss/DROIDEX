@@ -1,5 +1,4 @@
 import { AGENT_CURSORS, type AgentCursorLook } from '@droidex/protocol';
-import { translate } from '../../i18n/language';
 import { setAgentCursor } from '../../lib/commands';
 import { cursorPicture } from '../AgentCursor';
 import { SettingRow } from '../settingsKit';
@@ -27,13 +26,13 @@ export function CursorLook({ value }: { value: AgentCursorLook }) {
       <SectionHeader title="Agent cursor" />
       <Card>
         <SettingRow
-          label={translate(LABELS[value])}
+          label={LABELS[value]}
           description="How an agent’s cursor looks over your apps and on web pages. Agents that work at the same time get different ones."
         >
           <SegmentedControl
             size="md"
             label="Agent cursor"
-            options={LOOKS.map((look) => ({ ...look, label: translate(look.label) }))}
+            options={LOOKS}
             value={value}
             onChange={setAgentCursor}
           />

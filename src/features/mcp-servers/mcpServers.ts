@@ -8,7 +8,6 @@ import {
 } from '@droidex/protocol';
 
 import { connectorPreset } from '../../lib/appTools';
-import { isChinese, translate, translateTemplate } from '../../i18n/language';
 import { PROVIDER_LABELS } from '../providers/providerIdentity';
 
 /** What DROIDEX's own servers are called on the page, and what they are for. */
@@ -30,12 +29,10 @@ export const isOwn = (server: McpServerInfo) => server.owner === 'droidex';
 
 /** What taking it away is called: a connector is signed out, a server leaves the settings. */
 export const removeVerb = (server: McpServerInfo) =>
-  translate(isConnector(server) ? 'Disconnect' : 'Remove');
+  isConnector(server) ? 'Disconnect' : 'Remove';
 
-export const serverLabel = (server: McpServerInfo) => {
-  const own = isOwn(server) ? OWN_SERVERS[server.name]?.label : undefined;
-  return (own ? translate(own) : undefined) ?? server.label ?? server.name;
-};
+export const serverLabel = (server: McpServerInfo) =>
+  (isOwn(server) ? OWN_SERVERS[server.name]?.label : undefined) ?? server.label ?? server.name;
 
 interface SwitchedLoad extends McpServerLoad {
   server: McpServerInfo;
@@ -111,9 +108,7 @@ function bySize(a: McpServerInfo, b: McpServerInfo): number {
 function sharedWith(shared: readonly McpServerInfo[]): string {
   const harnesses = new Set(shared.flatMap(({ loads = [] }) => loads.map((load) => load.harness)));
   harnesses.delete('droid');
-  return new Intl.ListFormat(isChinese() ? 'zh-CN' : 'en-GB').format(
-    [...harnesses].map((kind) => PROVIDER_LABELS[kind]),
-  );
+  return new Intl.ListFormat('en-GB').format([...harnesses].map((kind) => PROVIDER_LABELS[kind]));
 }
 
 export function serverSections(
@@ -133,11 +128,8 @@ export function serverSections(
   if (shared.length)
     sections.push({
       id: 'shared',
-      title: translate('Added servers'),
-      description: translateTemplate(
-        'From Droid’s settings. DROIDEX also gives them to {0}. Sign in once here to use one that needs it on every harness.',
-        [sharedWith(shared)],
-      ),
+      title: 'Added servers',
+      description: `From Droid’s settings. DROIDEX also gives them to ${sharedWith(shared)}. Sign in once here to use one that needs it on every harness.`,
       servers: shared.sort(bySize),
       isLoading: false,
     });
@@ -152,9 +144,7 @@ export function serverSections(
       ...(group.note ? { description: group.note } : {}),
       servers: own.sort(bySize),
       isLoading: group.state === 'loading',
-      ...(group.state === 'failed'
-        ? { problem: group.message ?? translate('It did not answer.') }
-        : {}),
+      ...(group.state === 'failed' ? { problem: group.message ?? 'It did not answer.' } : {}),
     });
   }
   return sections;
@@ -177,5 +167,5 @@ export function tokenRange(loads: readonly McpServerLoad[]): string | undefined 
   if (sizes.length === 0) return undefined;
   const [least, most] = [Math.min(...sizes), Math.max(...sizes)];
   const from = tokenCount(least, { measured: sized.every(({ measured }) => measured) });
-  return least === most ? from : translateTemplate('{0} to {1}', [from, count.format(most)]);
+  return least === most ? from : `${from} to ${count.format(most)}`;
 }

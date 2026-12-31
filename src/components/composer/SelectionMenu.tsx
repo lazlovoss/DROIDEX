@@ -24,7 +24,6 @@ import {
   TextSelect,
 } from '@droidex/icons';
 import type { DraftFormatAction } from '../../lib/composerFormatting';
-import { translate } from '../../i18n/language';
 import { Menu } from '../ui/Menu';
 
 /* The composer's right-click menu. On a link it leads with opening or copying
@@ -165,28 +164,25 @@ export default function SelectionMenu({
               onEdit(action);
             }}
           >
-            {translate(label)}
+            {label}
             <Menu.Shortcut>{shortcut}</Menu.Shortcut>
           </Menu.Item>
         ))}
         <Menu.Divider />
         {FORMAT_GROUPS.map((group, index) => (
           <div key={index} className="grid grid-cols-5">
-            {group.map(([icon, name, action, shortcut]) => {
-              const label = translate(name);
-              return (
-                <Menu.Item
-                  key={action}
-                  icon={icon}
-                  aria-label={label}
-                  title={shortcut ? `${label}  ${shortcut}` : label}
-                  className="justify-center"
-                  onSelect={() => {
-                    onFormat(action);
-                  }}
-                />
-              );
-            })}
+            {group.map(([icon, name, action, shortcut]) => (
+              <Menu.Item
+                key={action}
+                icon={icon}
+                aria-label={name}
+                title={shortcut ? `${name}  ${shortcut}` : name}
+                className="justify-center"
+                onSelect={() => {
+                  onFormat(action);
+                }}
+              />
+            ))}
           </div>
         ))}
       </Menu>

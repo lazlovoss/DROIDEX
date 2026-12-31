@@ -4,8 +4,7 @@ import { useRelativeTimeNow } from '../../hooks/useRelativeTimeNow';
 import { AGENT_STATUS_LABEL, isPendingChildPlaceholder } from '../../lib/childSessions';
 import { EASE_SMOOTH_OUT } from '../../lib/motion';
 import { pauseAnimationsWhenOffscreen } from '../../lib/offscreenAnimations';
-import { formatRelativeTime, isJustNowRelative } from '../../lib/time';
-import { translate, translateTemplate } from '../../i18n/language';
+import { formatRelativeTime } from '../../lib/time';
 import { AgentAvatar } from '../AgentAvatar';
 import { INLINE_CARD_DURATION_S } from '../inlineCardMotion';
 import { AgentElapsed } from './AgentElapsed';
@@ -164,8 +163,8 @@ const AgentListRow = memo(function AgentListRow({
 // other way says so, since it sits among those that did.
 function stateLine(status: AgentRow['status'], step: string): string {
   if (status === 'completed') return '';
-  if (status === 'failed' && step) return `${translate(AGENT_STATUS_LABEL.failed)} · ${step}`;
-  return step || translate(AGENT_STATUS_LABEL[status]);
+  if (status === 'failed' && step) return `${AGENT_STATUS_LABEL.failed} · ${step}`;
+  return step || AGENT_STATUS_LABEL[status];
 }
 
 // For an agent that settled before the app recorded when, the start stands in: at
@@ -174,7 +173,5 @@ function endedAgo({ child }: AgentRow, now: number): string {
   const endedAt = child.settledAt ?? child.startedAt;
   if (endedAt === undefined) return '';
   const relative = formatRelativeTime(endedAt, now);
-  return isJustNowRelative(relative)
-    ? translate('just now')
-    : translateTemplate('{0} ago', [relative]);
+  return relative === 'now' ? 'just now' : `${relative} ago`;
 }

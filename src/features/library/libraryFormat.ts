@@ -13,7 +13,6 @@ import type {
   MemoryImportCategory,
   MemoryScope,
 } from '@droidex/protocol';
-import { isChinese, translate, translateTemplate } from '../../i18n/language';
 
 interface ArtifactKindMeta {
   label: string;
@@ -61,14 +60,14 @@ export const IMPORT_CATEGORY_LABELS: Record<MemoryImportCategory, string> = {
 
 export function formatRelativeTime(timestampMs: number, nowMs = Date.now()): string {
   const diffSec = Math.max(0, Math.round((nowMs - timestampMs) / 1000));
-  if (diffSec < 45) return translate('Just now');
+  if (diffSec < 45) return 'Just now';
   const diffMin = Math.round(diffSec / 60);
-  if (diffMin < 60) return translateTemplate('{0}m ago', [String(diffMin)]);
+  if (diffMin < 60) return `${String(diffMin)}m ago`;
   const diffHr = Math.round(diffMin / 60);
-  if (diffHr < 24) return translateTemplate('{0}h ago', [String(diffHr)]);
+  if (diffHr < 24) return `${String(diffHr)}h ago`;
   const diffDays = Math.round(diffHr / 24);
-  if (diffDays < 7) return translateTemplate('{0}d ago', [String(diffDays)]);
-  return new Date(timestampMs).toLocaleDateString(isChinese() ? 'zh-CN' : undefined, {
+  if (diffDays < 7) return `${String(diffDays)}d ago`;
+  return new Date(timestampMs).toLocaleDateString(undefined, {
     month: 'short',
     day: 'numeric',
     ...(diffDays > 300 ? { year: 'numeric' } : {}),

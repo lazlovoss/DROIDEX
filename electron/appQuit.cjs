@@ -2,7 +2,6 @@
 // document edits that could not be saved, so it asks first about each, and the
 // app exits only after the sidecar has written its history and released its
 // locks. Leaving that to the orphaned sidecar loses both when the OS ends it.
-const { isZh, pick } = require('./i18n.cjs');
 const IDLE_RECHECK_MS = 30_000;
 
 function installAppQuit({
@@ -136,44 +135,30 @@ function installAppQuit({
   async function confirmUnsaved(close) {
     const titles = await saveDocuments();
     if (titles.length === 0) return true;
-    const closeZh = close === 'Restart' ? '重启' : close === 'Close' ? '关闭' : '退出';
     const [names, changes] =
       titles.length === 1
         ? [`“${titles[0]}” has`, 'it']
         : [`${titles.length} documents have`, 'them'];
     return ask({
-      message: isZh()
-        ? titles.length === 1
-          ? `“${titles[0]}”有未保存的更改`
-          : `${titles.length} 份文档有未保存的更改`
-        : `${names} unsaved changes`,
+      message: `${names} unsaved changes`,
       detail: [
-        isZh()
-          ? `${app.getName()} 无法保存这些更改。如果现在${closeZh}，这些更改将会丢失。`
-          : `${app.getName()} could not save ${changes}. If you ${close.toLowerCase()} now, those changes are lost.`,
+        `${app.getName()} could not save ${changes}. If you ${close.toLowerCase()} now, those changes are lost.`,
         titles.length > 1 && titles.join('\n'),
       ],
-      button: isZh() ? `仍然${closeZh}` : `${close} Anyway`,
+      button: `${close} Anyway`,
     });
   }
 
   async function confirmClosing({ working, reminders }, close) {
-    const closeZh = close === 'Restart' ? '重启' : close === 'Close' ? '关闭' : '退出';
     const agents =
       working !== 0 &&
       (close === 'Restart'
-        ? pick(
-            'Restarting stops them mid-task. Their progress so far is saved, and you can continue them afterwards.',
-            '重启会中断当前任务。已有进度会保留，重启后可以继续。',
-          )
-        : pick(
-            `Quitting stops them mid-task. Their progress so far is saved, and you can continue them when you open ${app.getName()} again.`,
-            `退出会中断当前任务。已有进度会保留，重新打开 ${app.getName()} 后可以继续。`,
-          ));
+        ? 'Restarting stops them mid-task. Their progress so far is saved, and you can continue them afterwards.'
+        : `Quitting stops them mid-task. Their progress so far is saved, and you can continue them when you open ${app.getName()} again.`);
     return ask({
       message: working === 0 ? remindersMessage(reminders) : workingMessage(working),
       detail: [agents, reminders && remindersDetail(reminders, app.getName())],
-      button: isZh() ? closeZh : close,
+      button: close,
     });
   }
 
@@ -182,7 +167,7 @@ function installAppQuit({
       type: 'warning',
       message,
       detail: detail.filter(Boolean).join('\n\n'),
-      buttons: [pick('Cancel', '取消'), button],
+      buttons: ['Cancel', button],
       defaultId: 0,
       cancelId: 0,
     };
@@ -197,28 +182,19 @@ function installAppQuit({
 }
 
 function workingMessage(working) {
-  if (working === null) return pick('Agents may still be working', '可能有智能体仍在运行');
-  if (working === 1) return pick('An agent is still working', '仍有 1 个智能体正在运行');
-  return pick(`${working} agents are still working`, `仍有 ${working} 个智能体正在运行`);
+  if (working === null) return 'Agents may still be working';
+  if (working === 1) return 'An agent is still working';
+  return `${working} agents are still working`;
 }
 
 function remindersMessage({ from, count }) {
-  return isZh()
-    ? `${from} 还有 ${count} 条提醒待触发`
-    : `${from} still has ${count === 1 ? 'a reminder' : `${count} reminders`} for you`;
+  return `${from} still has ${count === 1 ? 'a reminder' : `${count} reminders`} for you`;
 }
 
 function remindersDetail({ from, next }, appName) {
   const at = new Date(next);
-  const locale = isZh() ? 'zh-CN' : undefined;
-  const time = at.toLocaleTimeString(locale, { hour: 'numeric', minute: '2-digit' });
+  const time = at.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
   const isToday = at.toDateString() === new Date().toDateString();
-  if (isZh()) {
-    const day = isToday
-      ? '今天'
-      : at.toLocaleDateString('zh-CN', { weekday: 'long', day: 'numeric', month: 'long' });
-    return `${from} 的下一条提醒将在${day} ${time} 触发。如果届时 ${appName} 已关闭，将在下次打开 ${appName} 时再提醒。`;
-  }
   const day = isToday
     ? 'today'
     : `on ${at.toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long' })}`;

@@ -1,5 +1,4 @@
 import { type CSSProperties } from 'react';
-import { translate } from '../../i18n/language';
 
 import { canvasActivity, type CanvasActivityStage, type CanvasMotion } from './canvasMotion';
 
@@ -28,7 +27,7 @@ export function PendingBloom({
       className={`canvas-sheet-title ${animated ? 'shimmer-text' : ''}`}
       style={animated ? shimmerStyle(motion.busyLoopMs, visible) : undefined}
     >
-      {translate(label)}
+      {label}
     </span>
   );
 }

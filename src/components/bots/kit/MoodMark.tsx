@@ -3,7 +3,6 @@ import { Check } from '@droidex/icons';
 import { cn } from '../../ui/cn';
 import { Hourglass } from '../Hourglass';
 import { MOOD_LABEL } from '../moodLabels';
-import { translate } from '../../../i18n/language';
 
 /**
  * What the bot is up to, as one small moving mark beside its name: dots while
@@ -15,8 +14,8 @@ export function MoodMark({ mood, className }: { mood: BotMood; className?: strin
   return (
     <span
       role="img"
-      aria-label={translate(MOOD_LABEL[mood])}
-      title={translate(MOOD_LABEL[mood])}
+      aria-label={MOOD_LABEL[mood]}
+      title={MOOD_LABEL[mood]}
       data-mark={mood}
       className={cn(
         'bot-mark flex size-icon-sm shrink-0 items-center justify-center text-secondary',

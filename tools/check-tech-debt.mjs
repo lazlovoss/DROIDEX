@@ -7,7 +7,6 @@ const EXCLUDED_PATHS = [
   /^sidecar\/package-lock\.json$/,
   /^dist\//,
   /^sidecar\/dist\//,
-  /^src\/i18n\/zh-CN\/.*\.json$/,
   /^tools\/check-tech-debt\.mjs$/,
 ];
 const MARKER_PATTERN = /\b(TODO|FIXME|HACK)\b(?!\([A-Z]+-\d+\)|\s*https?:\/\/)/;

@@ -1,5 +1,3 @@
-import { translate } from '../i18n/language';
-
 export type SidebarSearchTimeRange = '7d' | '30d' | 'all';
 
 const DAY_MS = 24 * 60 * 60 * 1_000;
@@ -42,8 +40,8 @@ export function sidebarSearchMinTs(range: SidebarSearchTimeRange, now: number): 
 export function nextWiderSearchTimeRange(
   range: SidebarSearchTimeRange,
 ): { range: SidebarSearchTimeRange; label: string } | null {
-  if (range === '7d') return { range: '30d', label: translate('Search 30 days') };
-  if (range === '30d') return { range: 'all', label: translate('Search all time') };
+  if (range === '7d') return { range: '30d', label: 'Search 30 days' };
+  if (range === '30d') return { range: 'all', label: 'Search all time' };
   return null;
 }
 
@@ -51,8 +49,8 @@ export function sidebarSearchEmptyMessage(
   range: SidebarSearchTimeRange,
   hasQuery: boolean,
 ): string {
-  if (!hasQuery) return translate('No sessions found');
-  if (range === '7d') return translate('No matches in the last 7 days');
-  if (range === '30d') return translate('No matches in the last 30 days');
-  return translate('No sessions found');
+  if (!hasQuery) return 'No sessions found';
+  if (range === '7d') return 'No matches in the last 7 days';
+  if (range === '30d') return 'No matches in the last 30 days';
+  return 'No sessions found';
 }

@@ -5,7 +5,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Moon, Sun, X, type IconComponent } from '@droidex/icons';
 import { useStoreSelector } from '../hooks/useStore';
-import { translate } from '../i18n/language';
 import { applyTheme, resolveScheme, type ThemeColors } from '../lib/theme';
 import { ColorField } from './ColorPicker';
 import { MiniAppFrame, ThemeSwatches } from './ThemePreview';
@@ -171,8 +170,8 @@ export function ThemeEditor({
           {COLOR_FIELDS.map(({ key, label, description }) => (
             <ColorField
               key={`${editing}-${key}`}
-              label={`${translate(label)} · ${translate(editing === 'light' ? 'Light' : 'Dark')}`}
-              description={translate(description)}
+              label={`${label} · ${editing}`}
+              description={description}
               value={draft[editing][key]}
               onChange={(v) => {
                 setColor(key, v);

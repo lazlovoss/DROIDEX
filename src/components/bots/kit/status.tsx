@@ -15,7 +15,6 @@ import {
   type IconComponent,
 } from '@droidex/icons';
 import { SPRING, TRANSITION } from '../../../lib/motion';
-import { translate } from '../../../i18n/language';
 import { StateDot } from '../../ActivityStatusGlyph';
 import { cn } from '../../ui/cn';
 import type { CheckState, ChildState } from './contract';
@@ -105,7 +104,7 @@ export function StatusIcon({
     <span
       className={cn('relative flex size-icon-md shrink-0', className)}
       role={labelled ? undefined : 'img'}
-      aria-label={labelled ? undefined : translate(label)}
+      aria-label={labelled ? undefined : label}
       aria-hidden={labelled || undefined}
     >
       <AnimatePresence initial={false} mode="popLayout">

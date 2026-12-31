@@ -15,7 +15,6 @@ import {
   type RefObject,
 } from 'react';
 import { ChevronDown } from '@droidex/icons';
-import { translateTemplate } from '../../i18n/language';
 import { Input } from '../../components/ui/Field';
 import { Popover } from '../../components/ui/Popover';
 import { cn } from '../../components/ui/cn';
@@ -247,7 +246,7 @@ export function OptionList({
         aria-expanded
         aria-controls={listId}
         aria-activedescendant={shown.length === 0 ? undefined : `${listId}-${String(clamped)}`}
-        aria-label={translateTemplate('Search {0}', [label])}
+        aria-label={`Search ${label}`}
         placeholder="Search"
         value={query}
         spellCheck={false}

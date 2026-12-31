@@ -3,7 +3,6 @@
 
 import { useRef, useState } from 'react';
 import { ChevronDown } from '@droidex/icons';
-import { translate, translateTemplate } from '../../i18n/language';
 import { Menu } from '../../components/ui/Menu';
 
 /** The mode a size reads as; null for one none of them names, such as `auto` or `50%`. */
@@ -29,31 +28,27 @@ export function SizeMode({
   onPick: (value: string) => void;
 }) {
   const mode = sizeMode(value);
-  const translatedLabel = translate(label);
   return (
     <ModeMenu
-      label={translateTemplate('{0} sizing', [translatedLabel])}
+      label={`${label} sizing`}
       mode={mode}
-      face={mode === 'Hug' || mode === 'Fill' ? translate(mode) : undefined}
+      face={mode === 'Hug' || mode === 'Fill' ? mode : undefined}
       disabled={disabled}
       choices={[
         {
-          id: 'Fixed',
-          name: translate('Fixed'),
+          name: 'Fixed',
           pick: () => {
             onPick(`${String(Math.round(extent))}px`);
           },
         },
         {
-          id: 'Hug',
-          name: translate('Hug contents'),
+          name: 'Hug contents',
           pick: () => {
             onPick('fit-content');
           },
         },
         {
-          id: 'Fill',
-          name: translate('Fill container'),
+          name: 'Fill container',
           pick: () => {
             onPick('100%');
           },
@@ -77,16 +72,15 @@ export function NoneMode({
 }) {
   return (
     <ModeMenu
-      label={translate(label)}
+      label={label}
       // The field itself reads None, so the button shows only its chevron.
       mode={value === 'none' ? 'None' : 'Fixed'}
       disabled={disabled}
       choices={[
         // Fixed needs a length, so the number field is the way back to it.
-        { id: 'Fixed', name: translate('Fixed') },
+        { name: 'Fixed' },
         {
-          id: 'None',
-          name: translate('None'),
+          name: 'None',
           pick: () => {
             onPick('none');
           },
@@ -108,7 +102,7 @@ function ModeMenu({
   /** Text beside the chevron, for a mode the field's own value does not show. */
   face?: string;
   disabled: boolean;
-  choices: { id: string; name: string; pick?: () => void }[];
+  choices: { name: string; pick?: () => void }[];
 }) {
   const anchor = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
@@ -117,9 +111,7 @@ function ModeMenu({
       <button
         ref={anchor}
         type="button"
-        aria-label={
-          mode === null ? label : translateTemplate('{0}, now {1}', [label, translate(mode)])
-        }
+        aria-label={mode === null ? label : `${label}, now ${mode}`}
         aria-haspopup="menu"
         aria-expanded={open}
         aria-disabled={disabled || undefined}
@@ -142,10 +134,10 @@ function ModeMenu({
       >
         {choices.map((choice) => (
           <Menu.Item
-            key={choice.id}
+            key={choice.name}
             onSelect={() => {
               setOpen(false);
-              if (choice.id !== mode) choice.pick?.();
+              if (choice.name !== mode) choice.pick?.();
             }}
           >
             {choice.name}

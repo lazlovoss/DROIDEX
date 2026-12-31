@@ -12,7 +12,6 @@ import {
   type ProviderKind,
   type ProviderStatus,
 } from '@droidex/protocol';
-import { translate } from '../../i18n/language';
 
 export type FlowStep = 'welcome' | 'agents' | 'defaults' | 'remote';
 
@@ -52,9 +51,8 @@ export function droidStatus(env: EnvironmentReport | null): AgentStatus {
     path: env.cli.path,
     ...(env.cli.version ? { version: env.cli.version } : {}),
   };
-  if (env.auth.loginPresent)
-    return { state: 'ready', install, account: translate('Factory account') };
-  if (env.auth.apiKeyConfigured) return { state: 'ready', install, account: translate('API key') };
+  if (env.auth.loginPresent) return { state: 'ready', install, account: 'Factory account' };
+  if (env.auth.apiKeyConfigured) return { state: 'ready', install, account: 'API key' };
   return { state: 'signin', install, canRun: false };
 }
 
@@ -67,7 +65,7 @@ export function harnessStatus(
   if (!status) return { state: 'checking' };
   const version = cli?.installed ? (cli.version ?? status.version) : status.version;
   const install: AgentInstall = {
-    ...(cli?.installed ? { path: cli.path, source: translate(SOURCE_LABELS[cli.source]) } : {}),
+    ...(cli?.installed ? { path: cli.path, source: SOURCE_LABELS[cli.source] } : {}),
     ...(version ? { version } : {}),
   };
   switch (status.readiness) {
@@ -75,10 +73,7 @@ export function harnessStatus(
       return { state: 'missing' };
     case 'unsupported':
     case 'error':
-      return {
-        state: 'unavailable',
-        reason: providerUnavailableReason(status) ?? translate('Unavailable'),
-      };
+      return { state: 'unavailable', reason: providerUnavailableReason(status) ?? 'Unavailable' };
     case 'unauthenticated':
       return { state: 'signin', install, canRun: false };
     case 'ready': {
@@ -137,7 +132,7 @@ export function installOptions(
     .filter(({ channel }) => available.includes(channel))
     .map((installer) => ({
       channel: installer.channel,
-      label: translate(installer.label),
+      label: installer.label,
       command:
         installer.channel === 'script'
           ? `curl -fsSL ${installer.url} | ${installer.shell}`

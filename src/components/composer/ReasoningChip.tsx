@@ -45,15 +45,11 @@ export function ReasoningChip({
   // A chat with no effort of its own runs at its model's default, which some
   // harnesses keep to themselves.
   const level = canPick ? (effort ?? model?.defaultReasoningEffort ?? 'default') : undefined;
-  const levelLabel = level
-    ? `${translate('Reasoning')}: ${isChinese() ? translate(level.charAt(0).toUpperCase() + level.slice(1)) : level}`
-    : translate('Reasoning');
+  const levelLabel = level ? `Reasoning: ${level}` : 'Reasoning';
   const noChoice = model
-    ? translate('This model has no reasoning levels to choose')
-    : translate('Reasoning levels appear once this model is listed');
-  const label = ultracode
-    ? `${levelLabel}, Ultracode ${isChinese() ? '已开启' : 'on'}`
-    : levelLabel;
+    ? 'This model has no reasoning levels to choose'
+    : 'Reasoning levels appear once this model is listed';
+  const label = ultracode ? `${levelLabel}, Ultracode on` : levelLabel;
   if (compact && !canPick) return null;
 
   return (

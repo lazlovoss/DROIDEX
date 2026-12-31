@@ -7,7 +7,6 @@
 
 import { useCallback, useRef, useState } from 'react';
 import { ChevronDown } from '@droidex/icons';
-import { translate, translateTemplate } from '../../i18n/language';
 import { cn } from '../../components/ui/cn';
 import { Menu } from '../../components/ui/Menu';
 import { TAG_KEY_LABEL } from './boardKeys';
@@ -85,7 +84,7 @@ export function CanvasMenu({
           <CanvasActions
             appSessionId={appSessionId}
             canvasId={canvasId}
-            name={canvas?.name ?? translate('This canvas')}
+            name={canvas?.name ?? 'This canvas'}
             board={board}
             onRun={setDialog}
             onDeleteFrames={(shown) => {
@@ -194,9 +193,7 @@ function CanvasActions({
         }}
       >
         <span className={cn('min-w-0 flex-1 truncate', selectedCount > 1 && 'tabular-nums')}>
-          {selectedCount > 1
-            ? translateTemplate('Delete {0} frames', [String(selectedCount)])
-            : translate('Delete frame')}
+          {selectedCount > 1 ? `Delete ${String(selectedCount)} frames` : 'Delete frame'}
         </span>
         <Menu.Shortcut>⌫</Menu.Shortcut>
       </Menu.Item>
@@ -275,8 +272,8 @@ function DesignSystemRuleRows({
           }}
         >
           <span className="min-w-0 flex-1">
-            <span className="block truncate">{translate(label)}</span>
-            <Menu.Description>{translate(note)}</Menu.Description>
+            <span className="block truncate">{label}</span>
+            <Menu.Description>{note}</Menu.Description>
           </span>
         </Menu.Item>
       ))}

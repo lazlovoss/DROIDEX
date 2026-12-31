@@ -2,7 +2,6 @@ import { useCallback, useEffect, useState } from 'react';
 import type { ArtifactContentResponse, ArtifactRecord } from '@droidex/protocol';
 import { MessageBody } from '../../components/MessageBody';
 import { Button } from '../../components/ui/Button';
-import { translate, translateTemplate } from '../../i18n/language';
 import { formatRelativeTime } from '../../lib/time';
 import type { DiffFile } from '../../types/vcs';
 import {
@@ -62,23 +61,20 @@ export function HandoffView({
   const checkout = useWorkerCheckout(own);
   if (file.error && !file.value)
     return (
-      <ReadFailure
-        message={translateTemplate("Couldn't read the handoff: {0}", [file.error])}
-        onRetry={file.retry}
-      />
+      <ReadFailure message={`Couldn't read the handoff: ${file.error}`} onRetry={file.retry} />
     );
   if (!file.value) return <p className={`${BODY} text-muted`}>Opening the handoff…</p>;
   const handoff = parseHandoff(file.value.content);
   const when = handoff && handoffWhen(handoff);
   return (
     <div data-testid="project-handoff" className="min-h-0 flex-1 overflow-y-auto pb-4 pl-2 pr-0.5">
-      {when && <PanelText muted>{translateTemplate('Updated {0}', [when])}</PanelText>}
+      {when && <PanelText muted>Updated {when}</PanelText>}
       {handoff ? (
         HANDOFF_SECTIONS.map(({ key, title }) => {
           const value = handoffText(handoff, key);
           if (!value) return null;
           return (
-            <PanelSection key={key} title={translate(title)}>
+            <PanelSection key={key} title={title}>
               <HandoffField
                 value={value}
                 files={key === 'changed' ? checkout.files : undefined}
@@ -174,13 +170,13 @@ export function ArtifactView({ artifact, source }: { artifact: ArtifactRecord; s
   if (read.error)
     return (
       <ReadFailure
-        message={translateTemplate("Couldn't open {0}: {1}", [artifact.title, read.error])}
+        message={`Couldn't open ${artifact.title}: ${read.error}`}
         onRetry={() => {
           setAttempt((count) => count + 1);
         }}
       />
     );
-  let body = <p className="text-muted">{translateTemplate('Opening {0}…', [artifact.title])}</p>;
+  let body = <p className="text-muted">Opening {artifact.title}…</p>;
   if (read.image)
     body = <img src={read.image} alt={artifact.title} className="max-w-full rounded-md" />;
   else if (read.image === null)

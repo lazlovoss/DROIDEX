@@ -118,7 +118,6 @@ function createDesktopApi({ invoke, on }) {
     relaunchApp: () => invoke('app-relaunch'),
     setAppIcon: (mode) => invoke('app-set-icon', { mode }),
     setWindowAppearance: (appearance) => invoke('window-appearance-set', appearance),
-    setUiLanguage: (language) => invoke('ui-language-set', { language }),
     openExternal: (url) => invoke('open-external', { url }),
     linkPreview: (url) => invoke('link-preview', { url }),
 

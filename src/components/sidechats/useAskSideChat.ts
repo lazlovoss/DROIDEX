@@ -1,4 +1,3 @@
-import { translate, translateTemplate } from '../../i18n/language';
 import { useCallback } from 'react';
 import { useStoreApi, useStoreDispatch, type AppState } from '../../hooks/useStore';
 import { forkSession, newClientRef, sendToSession } from '../../lib/commands';
@@ -54,19 +53,17 @@ export function useAskSideChat(): (sourceAppSessionId: string, prompt: string) =
       // Asking again before the first side chat arrives would fork a second one.
       if (isSideChatStarting(state, sourceAppSessionId)) {
         dispatch({ type: 'SHOW_SIDE_CHAT', sourceAppSessionId, view: panel.view });
-        toast.info(translate('The side chat is still starting. Ask again when it opens.'));
+        toast.info('The side chat is still starting. Ask again when it opens.');
         return false;
       }
       if (current && sessionIsLive(current)) {
         showCurrent();
-        toast.info(translate('The side chat is still answering. Ask again when it finishes.'));
+        toast.info('The side chat is still answering. Ask again when it finishes.');
         return false;
       }
       if (runningSideChatCount(state, sourceAppSessionId) >= MAX_RUNNING_SIDE_CHATS) {
         toast.error(
-          translateTemplate('{0} side chats are already running. Wait for one to finish.', [
-            String(MAX_RUNNING_SIDE_CHATS),
-          ]),
+          `${String(MAX_RUNNING_SIDE_CHATS)} side chats are already running. Wait for one to finish.`,
         );
         return false;
       }
@@ -87,9 +84,7 @@ export function useAskSideChat(): (sourceAppSessionId: string, prompt: string) =
           ...settings,
         });
       } catch (error) {
-        toast.error(
-          error instanceof Error ? error.message : translate('Could not start a side chat.'),
-        );
+        toast.error(error instanceof Error ? error.message : 'Could not start a side chat.');
         return false;
       }
       dispatch({
@@ -118,9 +113,7 @@ export function sendToSideChat(
   try {
     sendToSession(appSessionId, message);
   } catch (error) {
-    toast.error(
-      error instanceof Error ? error.message : translate('Could not send to this side chat.'),
-    );
+    toast.error(error instanceof Error ? error.message : 'Could not send to this side chat.');
     return false;
   }
   dispatch({

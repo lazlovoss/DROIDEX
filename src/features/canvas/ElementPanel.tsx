@@ -10,7 +10,6 @@
 
 import { memo, useCallback, useMemo, type ReactNode, type Ref } from 'react';
 import { ChevronRight } from '@droidex/icons';
-import { isChinese, translate, translateTemplate } from '../../i18n/language';
 import { pathFileName } from '../../lib/pathDisplay';
 import type { HistoryStep } from './boardHistory';
 import { historyStep, isBoardEditor } from './boardKeys';
@@ -29,12 +28,12 @@ import {
   LAYOUT,
   layoutOf,
   type Layout,
-  localizedWeights,
   MORE_DISPLAYS,
   OVERFLOW,
   TEXT_ALIGN,
   TEXT_TRANSFORM,
   vectorPaint,
+  WEIGHTS,
   WRAP,
 } from './elementPanelChoices';
 import { Fields, Labelled, Pair, Section } from './ElementPanelRows';
@@ -146,24 +145,13 @@ export const ElementPanel = memo(function ElementPanel({
     },
     [tokenOptionMaps],
   );
-  const lang = isChinese() ? 'zh-CN' : 'en';
-  const translateSegments = <T extends string>(options: readonly Segment<T>[]): Segment<T>[] =>
-    options.map((option) => ({
-      ...option,
-      label: translate(option.label),
-      ...(option.text !== undefined ? { text: translate(option.text) } : {}),
-    }));
-  const translateOptions = (options: readonly ValueOption[]): ValueOption[] =>
-    options.map((option) => ({ ...option, label: translate(option.label) }));
   const weightOptions = useMemo(
-    () => [...(tokenOptions('fontWeight') ?? []), ...localizedWeights()],
-    [tokenOptions, lang],
+    () => [...(tokenOptions('fontWeight') ?? []), ...WEIGHTS],
+    [tokenOptions],
   );
   /** Why a token-only picker is off once the kit's tokens have loaded without any. */
   const noTokens = (options: ValueOption[], kind: string) =>
-    tokens !== null &&
-    options.length === 0 &&
-    translateTemplate('This kit defines no {0}.', [translate(kind)]);
+    tokens !== null && options.length === 0 && `This kit defines no ${kind}.`;
   const segmentValue = (property: string, options: readonly Segment<string>[]): string =>
     options.some((option) => option.value === value(property)) ? value(property) : '';
 
@@ -181,8 +169,8 @@ export const ElementPanel = memo(function ElementPanel({
     } = {},
   ) => (
     <NumberField
-      label={translate(label)}
-      short={translate(short)}
+      label={label}
+      short={short}
       value={value(property)}
       previewed={previewed(property)}
       disabled={readOnly}
@@ -201,24 +189,21 @@ export const ElementPanel = memo(function ElementPanel({
       onActive={hover(property)}
     />
   );
-  const segmented = (property: string, label: string, options: readonly Segment<string>[]) => {
-    const translatedLabel = translate(label);
-    return (
-      <Labelled label={translatedLabel}>
-        <SegmentedControl
-          fill
-          label={translatedLabel}
-          options={translateSegments(options)}
-          value={segmentValue(property, options)}
-          disabled={readOnly}
-          onChange={pick(property)}
-        />
-      </Labelled>
-    );
-  };
+  const segmented = (property: string, label: string, options: readonly Segment<string>[]) => (
+    <Labelled label={label}>
+      <SegmentedControl
+        fill
+        label={label}
+        options={options}
+        value={segmentValue(property, options)}
+        disabled={readOnly}
+        onChange={pick(property)}
+      />
+    </Labelled>
+  );
   const colour = (property: string, label: string) => (
     <ColourField
-      label={translate(label)}
+      label={label}
       value={value(property)}
       previewed={previewed(property)}
       disabled={readOnly}
@@ -355,15 +340,15 @@ export const ElementPanel = memo(function ElementPanel({
             <SegmentedControl
               fill
               label="Display"
-              options={translateSegments(LAYOUT)}
+              options={LAYOUT}
               value={layout ?? ''}
               disabled={readOnly}
               onChange={(next) => {
                 pick('display')(displayFor(display, next));
               }}
               more={{
-                label: translate('More displays'),
-                options: translateSegments(MORE_DISPLAYS),
+                label: 'More displays',
+                options: MORE_DISPLAYS,
                 value: display,
                 onChange: pick('display'),
               }}
@@ -395,7 +380,7 @@ export const ElementPanel = memo(function ElementPanel({
           <Labelled label="Overflow">
             <ValuePickerField
               label="Overflow"
-              options={translateOptions(OVERFLOW)}
+              options={OVERFLOW}
               value={value('overflow')}
               disabled={readOnly}
               onPick={pick('overflow')}
@@ -465,7 +450,7 @@ export const ElementPanel = memo(function ElementPanel({
           <Labelled label="Case">
             <ValuePickerField
               label="Text transform"
-              options={translateOptions(TEXT_TRANSFORM)}
+              options={TEXT_TRANSFORM}
               value={value('textTransform')}
               disabled={readOnly}
               onPick={pick('textTransform')}
@@ -536,13 +521,11 @@ function placesItems(layout: Layout | null): boolean {
 /** Shared and computed sites are the agent's: one edit here could change what is not selected. */
 function agentRoute(editability: SourceElement['editability']): string {
   return editability === 'shared'
-    ? translate(
-        'This element is written once and used in several places. Ask the agent to change it.',
-      )
-    : translate('This element’s styles are worked out in code. Ask the agent to change it.');
+    ? 'This element is written once and used in several places. Ask the agent to change it.'
+    : 'This element’s styles are worked out in code. Ask the agent to change it.';
 }
 
 function sizeText(rect: FrameRect): string {
-  if (!isDrawn(rect)) return translate('Hidden');
+  if (!isDrawn(rect)) return 'Hidden';
   return `${String(Math.round(rect.width))} × ${String(Math.round(rect.height))}`;
 }

@@ -1,5 +1,4 @@
 import type { VoiceStatus } from './voiceSessions';
-import { translate } from '../../i18n/language';
 
 /** What the conversation is doing right now, as the surfaces report it. */
 export interface VoiceActivity {
@@ -22,14 +21,14 @@ export interface VoiceActivity {
  */
 export function voiceStatusLabel(activity: VoiceActivity): string {
   const { status, muted, micDenied, error } = activity;
-  if (error) return translate(error);
-  if (micDenied) return translate('Microphone unavailable');
-  if (status === 'connecting') return translate('Connecting…');
-  if (status !== 'live') return translate('Starting voice…');
-  if (muted) return translate('Muted');
-  if (activity.speaking) return translate('Speaking…');
-  if (activity.working) return translate('Working…');
-  return translate('Listening…');
+  if (error) return error;
+  if (micDenied) return 'Microphone unavailable';
+  if (status === 'connecting') return 'Connecting…';
+  if (status !== 'live') return 'Starting voice…';
+  if (muted) return 'Muted';
+  if (activity.speaking) return 'Speaking…';
+  if (activity.working) return 'Working…';
+  return 'Listening…';
 }
 
 /** True while the line stands for something in progress, which shimmers. */

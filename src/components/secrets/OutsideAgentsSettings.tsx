@@ -10,8 +10,7 @@ import { PROVIDER_LABELS, PROVIDER_MARKS } from '../../features/providers/provid
 import { useHarnessClis } from '../../hooks/useHarnessClis';
 import type { OutsideAgentsListing } from '../../lib/desktopContract';
 import { secretVault } from '../../lib/secrets';
-import { formatRelativeTime, isJustNowRelative } from '../../lib/time';
-import { translate, translateTemplate } from '../../i18n/language';
+import { formatRelativeTime } from '../../lib/time';
 import { ModelIcon } from '../ModelIcon';
 import { SettingRow } from '../settingsKit';
 import { Button } from '../ui/Button';
@@ -183,10 +182,7 @@ function HarnessRow({
           <Select
             label={`${PROVIDER_LABELS[harness]} chats`}
             value={agent.chatAccess}
-            options={CHAT_ACCESS_OPTIONS.map((option) => ({
-              ...option,
-              label: translate(option.label),
-            }))}
+            options={CHAT_ACCESS_OPTIONS}
             disabled={accessLocked}
             onChange={onChatAccess}
           />
@@ -215,8 +211,6 @@ const CHAT_ACCESS_OPTIONS: readonly SelectOption<OutsideChatAccess>[] = [
 
 function connectedLine(agent: OutsideAgentSummary): string {
   const relative = agent.lastUsedAt && formatRelativeTime(agent.lastUsedAt, Date.now());
-  if (!relative) return translate('Connected · not used yet');
-  return isJustNowRelative(relative)
-    ? translate('Connected · used just now')
-    : translateTemplate('Connected · used {0} ago', [relative]);
+  if (!relative) return 'Connected · not used yet';
+  return relative === 'now' ? 'Connected · used just now' : `Connected · used ${relative} ago`;
 }

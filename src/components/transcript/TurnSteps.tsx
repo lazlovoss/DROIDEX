@@ -1,4 +1,3 @@
-import { translate } from '../../i18n/language';
 import { CircleCheckFilled, CircleDashed } from '@droidex/icons';
 import { Spinner } from '../ui/Spinner';
 import { memo, useMemo } from 'react';
@@ -128,7 +127,7 @@ function PlanList({ steps }: { steps: readonly TodoItem[] }) {
             <StepMark done={step.status === 'completed'} active={index === activeIndex} />
           </span>
           <span className={`min-w-0 flex-1 text-body ${stepTone(step, index === activeIndex)}`}>
-            <span className="sr-only">{translate(STEP_STATUS[step.status])}</span>
+            <span className="sr-only">{STEP_STATUS[step.status]}</span>
             {step.text}
           </span>
         </li>

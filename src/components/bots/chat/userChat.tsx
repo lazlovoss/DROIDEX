@@ -15,7 +15,6 @@ import {
   type ActivityStatus,
 } from '../../../lib/sidebarActivity';
 import { formatRelativeTime } from '../../../lib/time';
-import { translate } from '../../../i18n/language';
 import { closeBotChat } from '../botChatOpen';
 import { HarnessMark } from '../kit/BotCard';
 import type { BotStatus } from '../kit/status';
@@ -64,7 +63,7 @@ export function useUserChat(id: string): UserChat | undefined {
   });
   const status = activity && STATUS_OF[activity];
   const standing = (updatedAt: number) =>
-    status ? translate(ACTIVITY_LABELS[activity]) : formatRelativeTime(updatedAt);
+    status ? ACTIVITY_LABELS[activity] : formatRelativeTime(updatedAt);
   if (session) {
     const { provider, updatedAt } = session;
     return {
@@ -86,7 +85,7 @@ export function useUserChat(id: string): UserChat | undefined {
       kind: 'project',
       title: project.name,
       mark: <Project className="size-icon-md" />,
-      about: translate('Project'),
+      about: 'Project',
       status,
       standing: standing(project.updatedAt),
       open: () => {

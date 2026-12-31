@@ -1,4 +1,3 @@
-import { isChinese } from '../../i18n/language';
 import type { UsageBreakdown } from '../../../packages/remote/src/usage';
 
 const COMPACT = new Intl.NumberFormat(undefined, {
@@ -40,6 +39,5 @@ export function isUnpriced(model: UsageBreakdown<number | null>): boolean {
 }
 
 export function formatDays(days: number): string {
-  if (isChinese()) return `${days.toLocaleString('zh-CN')} 天`;
   return `${days.toLocaleString()} ${days === 1 ? 'day' : 'days'}`;
 }

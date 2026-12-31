@@ -1,4 +1,3 @@
-import { translate, translateTemplate } from '../../i18n/language';
 import { PROVIDER_LABELS } from '../providers/providerIdentity';
 import { Clock } from '@droidex/icons';
 import { canonicalPrUrl, type ProjectView } from '@droidex/protocol';
@@ -91,17 +90,14 @@ export function projectTranscriptFor(project: ProjectView) {
     if (!said)
       return {
         lead: body.startsWith(NEW_LEAD)
-          ? translate("Carries on from the Project's notes and plan")
-          : translate('A worker reported'),
+          ? "Carries on from the Project's notes and plan"
+          : 'A worker reported',
         body: '',
       };
     const worker = said.workerId ? findWorker(project, said.workerId)?.worker : undefined;
-    const name = worker?.title ?? findTask(project, said.taskId)?.title ?? translate('A worker');
+    const name = worker?.title ?? findTask(project, said.taskId)?.title ?? 'A worker';
     if (said.kind === 'report') {
-      const lead = translateTemplate('{0} {1}', [
-        name,
-        translate(REPORTED.get(said.status) ?? 'reported'),
-      ]);
+      const lead = `${name} ${REPORTED.get(said.status) ?? 'reported'}`;
       if (!worker) return { lead, body: '' };
       return {
         lead,
@@ -109,9 +105,7 @@ export function projectTranscriptFor(project: ProjectView) {
         row: <ReportCard worker={worker} name={name} report={said} wake={wake} />,
       };
     }
-    const lead = said.permission
-      ? translateTemplate('{0} asked for permission', [name])
-      : translateTemplate('{0} asked the lead', [name]);
+    const lead = `${name} ${said.permission ? 'asked for permission' : 'asked the lead'}`;
     if (!worker) return { lead, body: '' };
     return {
       lead,
@@ -135,13 +129,8 @@ export function projectTranscriptFor(project: ProjectView) {
       const named = [sidecarName(project, task), sidecarName(project, worker)];
       if (named[0] && named[1])
         return {
-          lead: translate(RESET),
-          body: translateTemplate('{0}: {1}DROIDEX continues {2} on {3} then.', [
-            named[0],
-            summary,
-            named[1],
-            harness,
-          ]),
+          lead: RESET,
+          body: `${named[0]}: ${summary}DROIDEX continues ${named[1]} on ${harness} then.`,
         };
     }
     const retries = RETRIES.exec(text);
@@ -149,36 +138,28 @@ export function projectTranscriptFor(project: ProjectView) {
       const named = [sidecarName(project, retries[1]), sidecarName(project, retries[2])];
       if (named[0] && named[1])
         return {
-          lead: translate(RESET),
-          body: translateTemplate('{0}: DROIDEX tries again to continue {1} after its reset.', [
-            named[0],
-            named[1],
-          ]),
+          lead: RESET,
+          body: `${named[0]}: DROIDEX tries again to continue ${named[1]} after its reset.`,
         };
     }
     const stopped = LEAD_STOPPED.exec(text);
-    if (stopped) {
-      return {
-        lead: translate(RESET),
-        body: translateTemplate('The lead stopped: {0}', [stopped[1]]),
-      };
-    }
-    if (text.startsWith(WAITED)) return { lead: translate(RESET), body: translate(WAITED) };
+    if (stopped) return { lead: RESET, body: `The lead stopped: ${stopped[1]}` };
+    if (text.startsWith(WAITED)) return { lead: RESET, body: WAITED };
     const reset = LIMIT_RESET.exec(text);
-    if (reset) return { lead: translate(RESET), body: namesIn(project, reset[1]) };
-    return { lead: translate(WOKE), body: namesIn(project, text) };
+    if (reset) return { lead: RESET, body: namesIn(project, reset[1]) };
+    return { lead: WOKE, body: namesIn(project, text) };
   };
 
   const describePullRequest = (body: string): ChatNotice => {
     const change = pullRequestChange(body);
-    if (!change) return { lead: translate('A watched pull request changed'), body: '' };
+    if (!change) return { lead: 'A watched pull request changed', body: '' };
     const url = canonicalPrUrl(change.url);
     const worker = project.tasks
       .flatMap((task) => task.workers)
       .find((known) => known.pullRequestUrl && canonicalPrUrl(known.pullRequestUrl) === url);
     const note = change.note && namesIn(project, change.note);
     return {
-      lead: `PR #${change.number} ${change.changes.map(({ said }) => translate(said)).join(' · ')}`,
+      lead: `PR #${change.number} ${change.changes.map(({ said }) => said).join(' · ')}`,
       body: '',
       row: <PullRequestWake project={project} worker={worker} change={{ ...change, note }} />,
     };
@@ -196,25 +177,20 @@ export function projectTranscriptFor(project: ProjectView) {
     if (forwarded)
       return shown([
         {
-          lead: translate('Forwarded from project chat'),
+          lead: 'Forwarded from project chat',
           body: text.slice(forwarded[0].length),
           from: 'user',
         },
       ]);
     if (text.startsWith(FROM_LEAD))
       return shown([
-        {
-          lead: translate('From the lead'),
-          mark: lead,
-          body: text.slice(FROM_LEAD.length),
-          from: 'agent',
-        },
+        { lead: 'From the lead', mark: lead, body: text.slice(FROM_LEAD.length), from: 'agent' },
       ]);
     const brief = text.trim().replace(CONTINUING, '');
     if (BRIEF.test(brief))
       return [
         {
-          lead: translate('Brief from the lead'),
+          lead: 'Brief from the lead',
           mark: lead,
           // Only the heading is the sidecar's: its task id goes, the title stays.
           body: brief.replace(BRIEF_HEADING, '# '),

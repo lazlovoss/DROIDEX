@@ -5,7 +5,6 @@ import { hasReportedTokens, HANDLE_PATTERN } from '../../../packages/remote/src'
 import type { RemoteProfile, RemoteState } from '../../../packages/remote/src/desktop';
 import { Button } from '../../components/ui/Button';
 import { Page } from '../../components/ui/Page';
-import { isChinese, translate, translateTemplate } from '../../i18n/language';
 import { useStoreDispatch } from '../../hooks/useStore';
 import { isRemoteClient } from '../../lib/desktop';
 import { ipcErrorMessage } from '../../lib/ipcError';
@@ -54,33 +53,30 @@ function profileUrl(clientUrl: string, username: string): string {
 
 function profileStats(usage: ProfileUsageSnapshot | null) {
   const tokens = (count: number) =>
-    usage && hasReportedTokens(usage) ? formatTokens(count) : translate('Not reported');
+    usage && hasReportedTokens(usage) ? formatTokens(count) : 'Not reported';
   return [
-    { label: translate('Lifetime tokens'), value: usage && tokens(usage.lifetimeTokens) },
-    { label: translate('Peak day'), value: usage && tokens(usage.peakDayTokens) },
-    { label: translate('Active days'), value: usage && formatDays(usage.ranges.all.activeDays) },
-    { label: translate('Longest streak'), value: usage && formatDays(usage.longestStreak) },
-    { label: translate('Current streak'), value: usage && formatDays(usage.currentStreak) },
+    { label: 'Lifetime tokens', value: usage && tokens(usage.lifetimeTokens) },
+    { label: 'Peak day', value: usage && tokens(usage.peakDayTokens) },
+    { label: 'Active days', value: usage && formatDays(usage.ranges.all.activeDays) },
+    { label: 'Longest streak', value: usage && formatDays(usage.longestStreak) },
+    { label: 'Current streak', value: usage && formatDays(usage.currentStreak) },
   ];
 }
 
 /** What the page says while it has no numbers: still reading, failed, or nothing yet. */
 function usageStatus(usage: ProfileUsageSnapshot | null): string {
-  if (!usage) return translate('Reading your history');
+  if (!usage) return 'Reading your history';
   const { status, sources } = usage.sync;
-  if (status === 'error') {
-    return translate('Your history could not be read. Restart DROIDEX to try again.');
-  }
+  if (status === 'error') return 'Your history could not be read. Restart DROIDEX to try again.';
   if (status === 'indexing') {
     const waiting = (Object.keys(SOURCE_HARNESSES) as (keyof typeof SOURCE_HARNESSES)[])
       .filter((source) => sources[source] !== 'ready')
       .flatMap((source) => SOURCE_HARNESSES[source].map((harness) => HARNESSES[harness].name));
-    const list = new Intl.ListFormat(isChinese() ? 'zh-CN' : 'en').format(waiting);
-    return translateTemplate('Reading your {0} history', [list]);
+    return `Reading your ${new Intl.ListFormat('en').format(waiting)} history`;
   }
   return usage.totals.events === 0
-    ? translate('Nothing here yet. Your activity shows once an agent has worked for you.')
-    : translate('Your agents did not report how many tokens they used.');
+    ? 'Nothing here yet. Your activity shows once an agent has worked for you.'
+    : 'Your agents did not report how many tokens they used.';
 }
 
 function usernameLock(
@@ -90,16 +86,12 @@ function usernameLock(
   unverified: boolean,
 ): string | null {
   // A browser cannot move the laptop's Remote address, which is the username.
-  if (browser) return translate('Change your username in DROIDEX on your laptop.');
-  if (published) {
-    return translate('Your username is part of your public link. Unpublish to change it.');
-  }
+  if (browser) return 'Change your username in DROIDEX on your laptop.';
+  if (published) return 'Your username is part of your public link. Unpublish to change it.';
   if (state.authenticatorReady) {
-    return translate('Your username is your Remote address. Reset pairing in Remote to change it.');
+    return 'Your username is your Remote address. Reset pairing in Remote to change it.';
   }
-  return unverified
-    ? translate('Your username can change once your public page has been checked.')
-    : null;
+  return unverified ? 'Your username can change once your public page has been checked.' : null;
 }
 
 function publishBlocker(
@@ -109,19 +101,16 @@ function publishBlocker(
 ): { text: string; remote: boolean } | null {
   if (!remoteReady) {
     return {
-      text: translate('Your page is published at your Remote address, so set up Remote first.'),
+      text: 'Your page is published at your Remote address, so set up Remote first.',
       remote: true,
     };
   }
   if (usage?.sync.status !== 'ready') {
-    return { text: translate('You can publish once your history has been read.'), remote: false };
+    return { text: 'You can publish once your history has been read.', remote: false };
   }
-  if (publication.checking) return { text: translate('Checking your public page…'), remote: false };
+  if (publication.checking) return { text: 'Checking your public page…', remote: false };
   if (!publication.known) {
-    return {
-      text: translate('Your public page could not be checked. Open Remote to see why.'),
-      remote: true,
-    };
+    return { text: 'Your public page could not be checked. Open Remote to see why.', remote: true };
   }
   return null;
 }
@@ -266,9 +255,7 @@ export function ProfilePage() {
             remoteReady && HANDLE_PATTERN.test(profile.username) && !publication.known,
           )}
           onSave={(next) => {
-            if (!window.droidex) {
-              throw new Error(translate('Open the desktop app to edit your profile.'));
-            }
+            if (!window.droidex) throw new Error('Open the desktop app to edit your profile.');
             return window.droidex.configureRemote({ profile: next });
           }}
           onSaved={() => {

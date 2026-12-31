@@ -1,4 +1,3 @@
-import { isChinese, translate, translateTemplate } from '../../i18n/language';
 import { PROVIDER_KINDS, type ProjectView } from '@droidex/protocol';
 import { PROVIDER_LABELS } from '../providers/providerIdentity';
 import { findTask } from './projectNames';
@@ -46,8 +45,7 @@ const TOLD_VERBS: Verbs = ['Told', 'Telling', 'tell'];
 export function projectToolLabel(project: ProjectView | undefined): ProjectToolLabel {
   // A task the Project no longer has, or one named in an older chat, reads as "a task".
   const named = (id: unknown): string =>
-    (typeof id === 'string' && project ? findTask(project, id)?.title : undefined) ??
-    translate('a task');
+    (typeof id === 'string' && project ? findTask(project, id)?.title : undefined) ?? 'a task';
   return (tool, args, outcome) => labelTool(tool, args, outcome, named);
 }
 
@@ -58,7 +56,7 @@ function labelTool(
   named: (id: unknown) => string,
 ): ToolCallLabel {
   const task = named(args.task);
-  const owned = (thing: string) => translateTemplate('the {0} for {1}', [translate(thing), task]);
+  const owned = (thing: string) => `the ${thing} for ${task}`;
   const result = toolResult(output);
   switch (tool) {
     case 'library_search':
@@ -73,15 +71,11 @@ function labelTool(
         failed,
         ['Saved', 'Saving', 'save'],
         '',
-        translateTemplate('{0} to the Library', [
-          `"${typeof args.title === 'string' ? args.title.trim() : ''}"`,
-        ]),
+        `"${typeof args.title === 'string' ? args.title.trim() : ''}" to the Library`,
       );
     case 'start_agent': {
       const started = phrase(failed, STARTED, '', task);
-      return result.state === 'queued' && !failed
-        ? { ...started, verb: translate('Queued') }
-        : started;
+      return result.state === 'queued' && !failed ? { ...started, verb: 'Queued' } : started;
     }
     case 'route':
       return phrase(failed, ['Ranked', 'Ranking', 'rank'], 'harnesses for', task);
@@ -105,7 +99,7 @@ function labelTool(
       return phrase(failed, READ, '', owned('handoff'));
     case 'resolve_task': {
       const resolved = phrase(failed, ['Marked', 'Marking', 'mark'], '', task);
-      return { ...resolved, object: translateTemplate('{0} done', [task]) };
+      return { ...resolved, object: `${task} done` };
     }
     case 'update_plan':
       return phrase(failed, UPDATED, 'the plan');
@@ -121,7 +115,7 @@ function labelTool(
           failed,
           ['Watching', 'Watching', 'watch'],
           '',
-          translateTemplate('{0} for checks and reviews', [watchedPullRequest(args, result, task)]),
+          `${watchedPullRequest(args, result, task)} for checks and reviews`,
         );
       return phrase(failed, ['Set', 'Setting', 'set'], 'a wake', wakeObject(args, result));
     case 'ask_user':
@@ -140,9 +134,7 @@ function labelTool(
       return phrase(failed, ['Offered', 'Offering', 'offer'], 'to move', task);
     case 'read_transcript': {
       const of =
-        result.task === undefined
-          ? translate('the transcript')
-          : translateTemplate('the transcript of {0}', [named(result.task)]);
+        result.task === undefined ? 'the transcript' : `the transcript of ${named(result.task)}`;
       return phrase(failed, READ, '', of);
     }
     case 'report':
@@ -156,19 +148,14 @@ function labelTool(
         failed,
         READ,
         '',
-        translate(
-          (typeof args.file === 'string' ? TEAM_FILES.get(args.file) : undefined) ??
-            'the team files',
-        ),
+        (typeof args.file === 'string' ? TEAM_FILES.get(args.file) : undefined) ?? 'the team files',
       );
     case 'request_gate':
       return phrase(
         failed,
         ASKED,
         'you to approve',
-        translate(
-          (typeof args.kind === 'string' ? GATE_KINDS.get(args.kind) : undefined) ?? 'a step',
-        ),
+        (typeof args.kind === 'string' ? GATE_KINDS.get(args.kind) : undefined) ?? 'a step',
       );
     case 'pr_watch_set':
     case 'pr_watch_status':
@@ -184,30 +171,21 @@ function watchedPullRequest(
 ): string {
   const pr = pullNumber(result.url);
   if (pr) return `PR #${pr}`;
-  return args.task ? translateTemplate('the PR for {0}', [task]) : translate('a PR');
+  return args.task ? `the PR for ${task}` : 'a PR';
 }
 
 function wakeObject(args: Record<string, unknown>, result: Record<string, unknown>): string {
   if (args.kind === 'limit-reset') {
     const harness = PROVIDER_KINDS.find((kind) => kind === args.harness);
-    return harness
-      ? translateTemplate("at {0}'s reset", [PROVIDER_LABELS[harness]])
-      : translate('at a reset');
+    return harness ? `at ${PROVIDER_LABELS[harness]}'s reset` : 'at a reset';
   }
   if (typeof result.at === 'string') {
     const at = new Date(result.at);
     if (!Number.isNaN(at.getTime()))
-      return translateTemplate('for {0}', [
-        at.toLocaleTimeString(isChinese() ? 'zh-CN' : undefined, {
-          hour: 'numeric',
-          minute: '2-digit',
-        }),
-      ]);
+      return `for ${at.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}`;
   }
-  if (typeof args.in_minutes === 'number') {
-    return translateTemplate('in {0} minutes', [String(args.in_minutes)]);
-  }
-  return typeof args.at === 'string' ? translateTemplate('for {0}', [args.at]) : '';
+  if (typeof args.in_minutes === 'number') return `in ${String(args.in_minutes)} minutes`;
+  return typeof args.at === 'string' ? `for ${args.at}` : '';
 }
 
 // What a worker's report tells the lead, by its status (formats.ts HANDOFF_STATUSES).

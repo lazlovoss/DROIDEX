@@ -19,7 +19,6 @@ import { SheetThumbnail } from '../../components/files/SheetThumbnail';
 import { artifactFilename } from './artifactFilename';
 import { LibraryFileThumb } from './LibraryFileThumb';
 import { useCanvasCover } from '../canvas/canvasCovers';
-import { translate } from '../../i18n/language';
 import { Button } from '../../components/ui/Button';
 import { Tooltip } from '../../components/ui/Tooltip';
 import { cn } from '../../components/ui/cn';
@@ -173,17 +172,14 @@ export function ArtifactCard({
         >
           <span className="flex min-w-0 items-center gap-2">
             {artifact.kind === 'design' || artifact.kind === 'change' ? (
-              <KindIcon
-                className="size-icon-md shrink-0 text-muted"
-                aria-label={translate(kindMeta.label)}
-              />
+              <KindIcon className="size-icon-md shrink-0 text-muted" aria-label={kindMeta.label} />
             ) : (
               <FileMark
                 name={artifactFilename(artifact)}
                 className="size-icon-md"
                 role="img"
                 aria-hidden={undefined}
-                aria-label={translate(kindMeta.label)}
+                aria-label={kindMeta.label}
               />
             )}
             <span className="truncate text-body-strong text-primary group-hover:text-accent">

@@ -29,7 +29,6 @@ import { CustomizeTab } from './CustomizeTab';
 import { FilesTab } from './FilesTab';
 import { JobPage } from './JobPage';
 import { SuggestionPage } from './SuggestionPage';
-import { translate } from '../../../i18n/language';
 import { useBotEscape } from './useBotEscape';
 
 const TABS = [
@@ -72,8 +71,7 @@ export function BotPanel({
   const still = prefersReducedMotion();
   const { name } = useBotStatus();
   const { page } = useBotUi().panel;
-  const rawTitle = PAGE_TITLE[page.kind];
-  const title = rawTitle ? translate(rawTitle) : undefined;
+  const title = PAGE_TITLE[page.kind];
   useBotEscape(closePanel);
 
   return (
@@ -178,7 +176,7 @@ function About({ snapshot }: { snapshot: BotSnapshot }) {
         </h2>
         <Tabs
           label={`About ${name}`}
-          options={TABS.map((tab) => ({ ...tab, label: translate(tab.label) }))}
+          options={TABS}
           value={tab}
           onChange={(next) => {
             setPanel({ tab: next });
