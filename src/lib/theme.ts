@@ -478,11 +478,11 @@ export function normalizeUiFontSize(value: unknown): number {
   );
 }
 
-/** A chat size nobody has set starts at 15px (two above the default 13px UI size). */
+/** A chat size nobody has set is one more than the UI size. */
 export function normalizeChatFontSize(value: unknown, uiFontSize: number): number {
   return normalizeFontSize(
     value,
-    normalizeUiFontSize(uiFontSize) + 2,
+    normalizeUiFontSize(uiFontSize) + 1,
     CHAT_FONT_SIZE_MIN_PX,
     CHAT_FONT_SIZE_MAX_PX,
   );
@@ -513,7 +513,7 @@ const UI_TYPE_SCALE = {
   title: { size: 22, line: 28, minSize: 15 },
   heading: { size: 18, line: 22, minSize: 14 },
   subheading: { size: 16, line: 20, minSize: 13 },
-  prose: { size: 15, line: 26, minSize: 12 },
+  prose: { size: 15, line: 24, minSize: 12 },
   'body-lg': { size: 14, line: 20, minSize: 11 },
   body: { size: 13, line: 18, minSize: 10 },
   label: { size: 12, line: 16, minSize: 11 },

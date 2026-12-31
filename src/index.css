@@ -116,7 +116,7 @@
     --prose-heading: #e59a63;
     --prose-strong: #e68274;
     --prose-code: #92c287;
-    --prose-code-bg: rgba(146, 194, 135, 0.11);
+    --prose-code-bg: rgba(146, 194, 135, 0.09);
     --prose-table-head: #dbb06b;
     --accent: #f2f2f2;
     --focus-ring: rgba(242, 242, 242, 0.4);
@@ -183,8 +183,8 @@
     --line-height-heading: 22px;
     --font-size-subheading: 16px;
     --line-height-subheading: 20px;
-    --font-size-prose: 15px;
-    --line-height-prose: 26px;
+    --font-size-prose: 14px;
+    --line-height-prose: 22px;
     --font-size-body-lg: 14px;
     --line-height-body-lg: 20px;
     --font-size-body: 13px;
@@ -1320,7 +1320,7 @@
      after a heading tucks under it at the heading's bottom margin; a `space-y`
      utility would override both. */
   .md-shell {
-    --md-block-gap: theme('spacing.4');
+    --md-block-gap: theme('spacing.3');
     color: var(--text);
   }
 
@@ -1363,10 +1363,9 @@
      with a soft background chip that repeats cleanly across wrapped lines. */
   .inline-code {
     font-family: theme('fontFamily.mono');
-    font-size: 0.92em;
+    font-size: 0.88em;
     font-weight: theme('fontWeight.normal');
-    padding: 0.08em 0.42em;
-    margin-inline: 0.12em;
+    padding: 1px theme('spacing.1');
     border-radius: theme('borderRadius.xs');
     background-color: var(--prose-code-bg);
     box-decoration-break: clone;
@@ -1379,8 +1378,8 @@
   .exec-command {
     font-family: theme('fontFamily.mono');
     font-size: var(--code-font-size);
-    line-height: 1.5;
-    padding: 1px 6px;
+    line-height: 1.4;
+    padding: 1px 5px;
     border-radius: theme('borderRadius.xs');
     background-color: var(--prose-code-bg);
     color: var(--prose-code);
@@ -1426,7 +1425,6 @@
     color: inherit;
     background-color: transparent;
     padding: 0;
-    margin-inline: 0;
   }
 
   /* A skill named mid-sentence, in the blue of the chips above the draft. */
@@ -1455,7 +1453,6 @@
      the line. */
   .inline-code[role='button'] {
     padding: 0;
-    margin-inline: 0;
     background-color: transparent;
     color: var(--link);
     text-decoration-line: underline;
