@@ -238,8 +238,8 @@ export default {
       // "Frame"). A chat card (usage meters) keeps a measure of its own, so it
       // reads as a card in the column and fills a narrow panel.
       maxWidth: {
-        transcript: '44rem',
-        composer: 'calc(44rem + 44px)',
+        transcript: '46rem',
+        composer: 'calc(46rem + 44px)',
         bubble: '70%',
         'chat-card': '35rem',
         'page-reading': '672px',

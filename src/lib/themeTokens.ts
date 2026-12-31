@@ -198,7 +198,7 @@ const PROSE_COLORS = {
     tableHead: '#865810',
   },
 } as const;
-const PROSE_CODE_BG_ALPHA = { dark: 0.11, light: 0.085 } as const;
+const PROSE_CODE_BG_ALPHA = { dark: 0.09, light: 0.06 } as const;
 const SOFT_FILL_ALPHA = { dark: 0.12, light: 0.08 } as const;
 const DIVIDER_ALPHA = {
   dark: { divider: 0.07, strong: 0.12 },

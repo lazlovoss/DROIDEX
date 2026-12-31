@@ -374,7 +374,7 @@ function createMarkdownComponents(specMode: boolean): Components {
     h1: ({ children }) => (
       <h1
         id={headingSlug(reactText(children))}
-        className={`text-heading text-prose-heading first:mt-0 scroll-mt-8 ${specMode ? 'mt-10 mb-4' : 'mt-7 mb-2.5'}`}
+        className={`text-heading text-prose-heading first:mt-0 scroll-mt-8 ${specMode ? 'mt-10 mb-4' : 'mt-6 mb-2'}`}
       >
         {children}
       </h1>
@@ -382,7 +382,7 @@ function createMarkdownComponents(specMode: boolean): Components {
     h2: ({ children }) => (
       <h2
         id={headingSlug(reactText(children))}
-        className={`text-prose font-semibold text-prose-heading first:mt-0 scroll-mt-8 ${specMode ? 'mt-8 mb-3' : 'mt-6 mb-2'}`}
+        className={`text-prose font-semibold text-prose-heading first:mt-0 scroll-mt-8 ${specMode ? 'mt-8 mb-3' : 'mt-5 mb-1.5'}`}
       >
         {children}
       </h2>
@@ -390,14 +390,14 @@ function createMarkdownComponents(specMode: boolean): Components {
     h3: ({ children }) => (
       <h3
         id={headingSlug(reactText(children))}
-        className={`text-prose font-semibold text-prose-heading first:mt-0 scroll-mt-8 ${specMode ? 'mt-6 mb-2' : 'mt-5 mb-2'}`}
+        className={`text-prose font-semibold text-prose-heading first:mt-0 scroll-mt-8 ${specMode ? 'mt-6 mb-2' : 'mt-4 mb-1'}`}
       >
         {children}
       </h3>
     ),
     h4: ({ children }) => (
       <h4
-        className={`text-prose font-medium text-prose-heading first:mt-0 ${specMode ? 'mt-4 mb-1.5' : 'mt-4 mb-1.5'}`}
+        className={`text-prose font-medium text-prose-heading first:mt-0 ${specMode ? 'mt-4 mb-1.5' : 'mt-3.5 mb-1'}`}
       >
         {children}
       </h4>
@@ -413,12 +413,16 @@ function createMarkdownComponents(specMode: boolean): Components {
       return images ? <ImageStrip images={images} /> : <p>{children}</p>;
     },
     ul: ({ children }) => (
-      <ul className={`marker:text-muted list-disc space-y-2 ${specMode ? 'pl-6' : 'pl-5'}`}>
+      <ul
+        className={`marker:text-muted ${specMode ? 'list-disc pl-6 space-y-2' : 'list-disc pl-5 space-y-1'}`}
+      >
         {children}
       </ul>
     ),
     ol: ({ children }) => (
-      <ol className={`marker:text-muted list-decimal space-y-2 ${specMode ? 'pl-6' : 'pl-5'}`}>
+      <ol
+        className={`marker:text-muted ${specMode ? 'list-decimal pl-6 space-y-2' : 'list-decimal pl-5 space-y-1'}`}
+      >
         {children}
       </ol>
     ),
@@ -431,7 +435,7 @@ function createMarkdownComponents(specMode: boolean): Components {
         <li className="list-none pl-0">{children}</li>
       ) : (
         <li
-          className={`${specMode ? 'pl-1' : 'pl-0.5 [&>ol]:mt-2 [&>ul]:mt-2'} ${fileFirst ? 'md-path-first' : ''}`}
+          className={`${specMode ? 'pl-1' : 'pl-0.5 [&>ol]:mt-1 [&>ul]:mt-1'} ${fileFirst ? 'md-path-first' : ''}`}
         >
           {fileFirst ? withoutLeadingSeparator(children) : children}
         </li>
