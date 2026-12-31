@@ -1,3 +1,4 @@
+import { isChinese, translate, translateTemplate } from '../../i18n/language';
 import { useContext, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { githubPrUrl, type TranscriptEvent } from '@droidex/protocol';
 import {
@@ -150,7 +151,7 @@ function isBlank(value: unknown): boolean {
 function scalarText(value: unknown): string | undefined {
   if (typeof value === 'string') return value.trim();
   if (typeof value === 'number') return String(value);
-  if (typeof value === 'boolean') return value ? 'Yes' : 'No';
+  if (typeof value === 'boolean') return value ? translate('Yes') : translate('No');
   return undefined;
 }
 
@@ -226,7 +227,7 @@ function NestedFields({ value, depth }: { value: Fields; depth: number }) {
           setOpen((o) => !o);
         }}
       >
-        {count === 1 ? '1 field' : `${String(count)} fields`}
+        {count === 1 ? translate('1 field') : translateTemplate('{0} fields', [String(count)])}
         <Caret open={open} />
       </Button>
       {open && <FieldList value={value} depth={depth + 1} />}
@@ -437,7 +438,7 @@ function ProseSections({ fields, labels }: { fields: Fields; labels: [string, st
   return labels.map(([key, label]) => {
     const text = textOf(fields[key]);
     return text ? (
-      <Section key={key} label={label}>
+      <Section key={key} label={translate(label)}>
         <Prose text={text} />
       </Section>
     ) : null;
@@ -486,7 +487,7 @@ function HandoffPreview({ appSessionId, result }: { appSessionId: string; result
     <div className="space-y-2">
       <div className="flex min-w-0 items-center gap-2">
         <p className="min-w-0 truncate text-caption text-muted">
-          {updated ? `Updated ${updated}` : 'Handoff'}
+          {updated ? translateTemplate('Updated {0}', [updated]) : translate('Handoff')}
         </p>
         {result.stale === true && (
           <Badge tone="warning" title={textOf(result.stale_reason)}>
@@ -575,8 +576,8 @@ function AnswerPreview({ args }: { args: Fields }) {
   const option = textOf(args.option);
   return (
     <div className="space-y-2">
-      {decision && <p className="text-secondary">{decision}</p>}
-      {option && <p className="text-secondary">Chose {option}</p>}
+      {decision && <p className="text-secondary">{translate(decision)}</p>}
+      {option && <p className="text-secondary">{translateTemplate('Chose {0}', [option])}</p>}
       {textOf(args.text) && <Prose text={textOf(args.text) ?? ''} />}
     </div>
   );
@@ -665,7 +666,9 @@ function RoutePreview({ result }: { result: Fields }) {
         <Empty>No harness can take this task now.</Empty>
       )}
       {skipped.length > 0 && (
-        <p className="text-caption text-muted">Skipped {skipped.join(', ')}</p>
+        <p className="text-caption text-muted">
+          {translateTemplate('Skipped {0}', [skipped.join(', ')])}
+        </p>
       )}
     </div>
   );
@@ -690,7 +693,7 @@ function AgentsPreview({ result }: { result: Fields }) {
                   .filter(Boolean)
                   .join(' · ')}
                 {listOf(worker.pending).length > 0 &&
-                  ` · ${String(listOf(worker.pending).length)} waiting`}
+                  ` · ${translateTemplate('{0} waiting', [String(listOf(worker.pending).length)])}`}
               </p>
               {textOf(worker.last_report) && (
                 <p className="truncate">{textOf(worker.last_report)}</p>
@@ -706,9 +709,15 @@ function AgentsPreview({ result }: { result: Fields }) {
 function checkCounts(value: unknown): string | undefined {
   const counts = fieldsOf(value);
   const parts = ['passed', 'failed', 'pending'].flatMap((key) =>
-    typeof counts[key] === 'number' && counts[key] > 0 ? [`${String(counts[key])} ${key}`] : [],
+    typeof counts[key] === 'number' && counts[key] > 0
+      ? [
+          isChinese()
+            ? `${String(counts[key])} 项${translate(key)}`
+            : `${String(counts[key])} ${key}`,
+        ]
+      : [],
   );
-  return parts.length > 0 ? parts.join(', ') : undefined;
+  return parts.length > 0 ? parts.join(isChinese() ? '，' : ', ') : undefined;
 }
 
 // What pr_status answers (leadTools.ts), as the user would say it.
@@ -743,11 +752,31 @@ function PullRequestPreview({ result }: { result: Fields }) {
             <ExternalLink url={url}>{number ? `PR #${number}` : 'Open'}</ExternalLink>
           ) : undefined,
         ],
-        ['State', state === 'open' && result.draft === true ? 'Draft' : PR_STATES.get(state)],
+        [
+          'State',
+          state === 'open' && result.draft === true
+            ? translate('Draft')
+            : (() => {
+                const label = PR_STATES.get(state);
+                return label ? translate(label) : undefined;
+              })(),
+        ],
         ['Checks', checkCounts(result.checks)],
         ['Failing', failing.join(', ') || undefined],
-        ['Review', REVIEWS.get(textOf(result.review) ?? '')],
-        ['Can merge', MERGEABLE.get(textOf(result.mergeable) ?? '')],
+        [
+          'Review',
+          (() => {
+            const label = REVIEWS.get(textOf(result.review) ?? '');
+            return label ? translate(label) : undefined;
+          })(),
+        ],
+        [
+          'Can merge',
+          (() => {
+            const label = MERGEABLE.get(textOf(result.mergeable) ?? '');
+            return label ? translate(label) : undefined;
+          })(),
+        ],
       ]}
     />
   );
@@ -776,8 +805,14 @@ function WatchPreview({ args, answer }: { args: Fields; answer: Answer }) {
     return (
       <FieldRows
         rows={[
-          ['Status', answer.kind === 'interrupted' ? 'Interrupted' : 'Checking'],
-          ['Asked for', WATCH_MODES.get(textOf(args.mode) ?? '')],
+          ['Status', translate(answer.kind === 'interrupted' ? 'Interrupted' : 'Checking')],
+          [
+            'Asked for',
+            (() => {
+              const label = WATCH_MODES.get(textOf(args.mode) ?? '');
+              return label ? translate(label) : undefined;
+            })(),
+          ],
           ['Pull request', number === undefined ? undefined : `PR #${String(number)}`],
         ]}
       />
@@ -804,8 +839,12 @@ function WatchRows({ watch }: { watch: Fields }) {
       rows={[
         [
           'Status',
-          AUTO_FIX_STATES.get(textOf(watch.status) ?? '') ??
-            WATCH_MODES.get(textOf(watch.mode) ?? ''),
+          (() => {
+            const label =
+              AUTO_FIX_STATES.get(textOf(watch.status) ?? '') ??
+              WATCH_MODES.get(textOf(watch.mode) ?? '');
+            return label ? translate(label) : undefined;
+          })(),
         ],
         [
           'Pull request',
@@ -828,7 +867,7 @@ function FieldRows({ rows }: { rows: [string, ReactNode][] }) {
     <dl className="space-y-1">
       {shown.map(([label, value]) => (
         <div key={label} className="flex min-w-0 items-baseline gap-3">
-          <dt className="w-28 shrink-0 truncate text-caption text-muted">{label}</dt>
+          <dt className="w-28 shrink-0 truncate text-caption text-muted">{translate(label)}</dt>
           <dd className="min-w-0 flex-1 break-words text-secondary">
             {typeof value === 'string' ? <DetailValue>{linkify(value)}</DetailValue> : value}
           </dd>
@@ -862,7 +901,7 @@ function LibraryResults({ result }: { result: Fields }) {
       {memory.map((entry, index) => (
         <li key={`m${String(index)}`} className="min-w-0">
           <p className="text-secondary">{textOf(entry.text)}</p>
-          <MetaLine parts={['Memory', textOf(entry.kind), textOf(entry.scope)]} />
+          <MetaLine parts={[translate('Memory'), textOf(entry.kind), textOf(entry.scope)]} />
         </li>
       ))}
     </ul>
@@ -879,7 +918,8 @@ const TEAM_FILE_NAMES = new Map([
 // A Project file by what it holds; a note by its title.
 function teamFileName(path: string): string {
   const name = path.slice(path.lastIndexOf('/') + 1);
-  return TEAM_FILE_NAMES.get(name) ?? humanizeToolName(name.replace(/\.md$/i, ''));
+  const mapped = TEAM_FILE_NAMES.get(name);
+  return mapped ? translate(mapped) : humanizeToolName(name.replace(/\.md$/i, ''));
 }
 
 function TeamFiles({ result }: { result: Fields }) {
@@ -914,7 +954,14 @@ function projectPreview(
     case 'message_agent':
       return (
         <div className="space-y-2">
-          <MetaLine parts={[DELIVERY.get(textOf(result.delivered) ?? '')]} />
+          <MetaLine
+            parts={[
+              (() => {
+                const label = DELIVERY.get(textOf(result.delivered) ?? '');
+                return label ? translate(label) : undefined;
+              })(),
+            ]}
+          />
           {textOf(args.text) && <Prose text={textOf(args.text) ?? ''} />}
         </div>
       );
@@ -1014,7 +1061,7 @@ function SessionReadPreview({ result }: { result: Fields }) {
           textOf(result.status),
           harness && (harnessName(harness) ?? harness),
           textOf(result.modelId),
-          effort && `${humanizeToolName(effort)} effort`,
+          effort && translateTemplate('{0} effort', [translate(humanizeToolName(effort))]),
           folder && pathFileName(folder),
           readableScalar('updated', result.updated)?.text,
         ]}
@@ -1022,11 +1069,13 @@ function SessionReadPreview({ result }: { result: Fields }) {
       {'approval' in waiting && <p className="text-secondary">Waiting for your approval</p>}
       {questions.map((question) => (
         <p key={question} className="text-secondary">
-          Asks: {question}
+          {translateTemplate('Asks: {0}', [question])}
         </p>
       ))}
       {textOf(result.interrupted) && (
-        <p className="text-secondary">Interrupted: {textOf(result.interrupted)}</p>
+        <p className="text-secondary">
+          {translateTemplate('Interrupted: {0}', [textOf(result.interrupted) ?? ''])}
+        </p>
       )}
       {reply && (
         <Section
@@ -1053,7 +1102,11 @@ function chatPreview(
       const images = textsOf(args.images);
       return (
         <div className="space-y-2">
-          {answers.length > 0 && <p className="text-secondary">Answered {answers.join(', ')}</p>}
+          {answers.length > 0 && (
+            <p className="text-secondary">
+              {translateTemplate('Answered {0}', [answers.join(', ')])}
+            </p>
+          )}
           {textOf(args.text) && <Prose text={textOf(args.text) ?? ''} />}
           <ImageStrip images={images.map(fileImageReference)} />
         </div>
@@ -1100,7 +1153,9 @@ function libraryPreview(tool: string, args: Fields, result: Fields): ReactNode {
           <MetaLine
             parts={[
               textOf(result.kind),
-              typeof result.version === 'number' ? `Version ${String(result.version)}` : undefined,
+              typeof result.version === 'number'
+                ? translateTemplate('Version {0}', [String(result.version)])
+                : undefined,
             ]}
           />
           {content ? (

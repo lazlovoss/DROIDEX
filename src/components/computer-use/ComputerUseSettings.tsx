@@ -1,3 +1,4 @@
+import { translate, translateTemplate } from '../../i18n/language';
 import { useEffect, useState } from 'react';
 import type { MacPermission } from '../../lib/desktopContract';
 import { relaunchApp } from '../../lib/onboarding';
@@ -61,7 +62,7 @@ function MacPermissions() {
           setError('');
         },
         () => {
-          if (active) setError('Could not check the macOS permissions.');
+          if (active) setError(translate('Could not check the macOS permissions.'));
         },
       );
     };
@@ -76,7 +77,7 @@ function MacPermissions() {
   const allow = (name: MacPermission) => {
     setError('');
     permissions?.request(name).catch(() => {
-      setError('Could not ask macOS for this permission. Try again.');
+      setError(translate('Could not ask macOS for this permission. Try again.'));
     });
   };
 
@@ -90,14 +91,17 @@ function MacPermissions() {
       <Card>
         <SettingFold
           label={allWork ? 'DROIDEX has every permission it needs' : 'What macOS lets DROIDEX do'}
-          summary={status && `${String(working)} of ${String(PERMISSIONS.length)} working`}
+          summary={
+            status &&
+            translateTemplate('{0} of {1} working', [String(working), String(PERMISSIONS.length)])
+          }
           open={open}
           onToggle={() => {
             setChoice(!open);
           }}
         >
           {PERMISSIONS.map(({ name, label, description }) => (
-            <SettingRow key={name} label={label} description={description}>
+            <SettingRow key={name} label={translate(label)} description={translate(description)}>
               {status?.[name] === false && (
                 <div className="flex gap-2">
                   {name === 'screenRecording' && (

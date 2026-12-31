@@ -33,6 +33,7 @@ import { shallowEqual, useStoreDispatch, useStoreSelector } from '../../hooks/us
 import { toast } from '../../lib/toast';
 import { detectPullRequest } from '../../lib/github';
 import { REVIEW_SCOPE_OPTIONS, reviewScopeLabel } from '../../lib/reviewScopes';
+import { translate } from '../../i18n/language';
 import { openReviewAt, planReviewFocus, type DetachedFocus } from '../../lib/reviewFocus';
 import { createReviewPreviewRequest } from '../../lib/reviewPreview';
 import { TRANSITION } from '../../lib/motion';
@@ -84,8 +85,8 @@ function ScopeSelector() {
             }}
           >
             <span className="flex min-w-0 flex-1 flex-col py-0.5">
-              <span className="truncate text-body text-primary">{option.label}</span>
-              <span className="truncate text-caption text-muted">{option.hint}</span>
+              <span className="truncate text-body text-primary">{translate(option.label)}</span>
+              <span className="truncate text-caption text-muted">{translate(option.hint)}</span>
             </span>
             {option.scope === reviewScope && <PickedMark />}
           </Menu.Item>
@@ -106,7 +107,7 @@ function ViewToggle() {
   return (
     <SegmentedControl
       label="Diff view"
-      options={VIEW_SEGMENTS}
+      options={VIEW_SEGMENTS.map((segment) => ({ ...segment, label: translate(segment.label) }))}
       value={diffView}
       onChange={(mode) => {
         dispatch({ type: 'SET_DIFF_VIEW', mode });

@@ -65,6 +65,7 @@ const { loadLoginPath } = require('./loginPath.cjs');
 const { getApiKey } = require('./apiKeyStore.cjs');
 const { installAppQuit } = require('./appQuit.cjs');
 const { installApplicationMenu } = require('./applicationMenu.cjs');
+const { onUiLanguageChange } = require('./i18n.cjs');
 const { createAppUpdater } = require('./appUpdater.cjs');
 const { createDiagnostics } = require('./diagnostics.cjs');
 const { createUsageAnalytics } = require('./usageAnalytics.cjs');
@@ -468,17 +469,21 @@ app.whenReady().then(async () => {
   void diagnosticsInitialization.catch((error) => {
     console.error('[diagnostics] initialization failed:', error);
   });
-  installApplicationMenu({
-    Menu,
-    app,
-    appName: APP_NAME,
-    appUpdater,
-    reload: (ignoreCache) => {
-      if (!menuBar.panel.reloadIfFocused()) reloadFromMenu(ignoreCache);
-    },
-    shell,
-    logError: (message) => console.error('[menu] %s', message),
-  });
+  const rebuildApplicationMenu = () => {
+    installApplicationMenu({
+      Menu,
+      app,
+      appName: APP_NAME,
+      appUpdater,
+      reload: (ignoreCache) => {
+        if (!menuBar.panel.reloadIfFocused()) reloadFromMenu(ignoreCache);
+      },
+      shell,
+      logError: (message) => console.error('[menu] %s', message),
+    });
+  };
+  rebuildApplicationMenu();
+  onUiLanguageChange(rebuildApplicationMenu);
   remoteAccess.registerIpc(desktopIpc);
   registerAgentSecretsIpc({ ipcMain, assertRenderer: assertMainRenderer, agentSecrets });
   void agentSecrets.startConnections();

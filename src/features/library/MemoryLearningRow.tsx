@@ -2,6 +2,7 @@ import type { LibrarySnapshot, MemoryLearningRun, MemoryLearningState } from '@d
 import { SettingRow } from '../../components/settingsKit';
 import { Switch } from '../../components/Switch';
 import { toast } from '../../lib/toast';
+import { isChinese, translate, translateTemplate } from '../../i18n/language';
 import { configureMemoryLearning } from './libraryClient';
 import { formatRelativeTime } from './libraryFormat';
 
@@ -14,20 +15,32 @@ const NEEDS: Record<NonNullable<MemoryLearningState['needs']>, string> = {
 };
 
 function whatChanged(run: MemoryLearningRun): string {
-  if (run.error) return `could not learn: ${run.error}`;
+  if (run.error) return translateTemplate('could not learn: {0}', [run.error]);
   const changes = [
     [run.added, 'added'],
     [run.corrected, 'corrected'],
     [run.suggested, 'waiting for your yes'],
   ] as const;
   const made = changes.filter(([count]) => count > 0);
-  return made.map(([count, what]) => `${String(count)} ${what}`).join(', ') || 'nothing to learn';
+  const sep = isChinese() ? '、' : ', ';
+  return (
+    made.map(([count, what]) => `${String(count)} ${translate(what)}`).join(sep) ||
+    translate('nothing to learn')
+  );
 }
 
 function progress({ lastRun, today, runsPerDay }: MemoryLearningState): string {
-  const used = `Today: ${String(today.runs)} of ${String(runsPerDay)} runs, ${today.tokens.toLocaleString()} tokens.`;
-  if (!lastRun) return `Not run yet. ${used}`;
-  const last = `Last run ${formatRelativeTime(lastRun.at).toLowerCase()}, ${lastRun.tokens.toLocaleString()} tokens`;
+  const used = translateTemplate('Today: {0} of {1} runs, {2} tokens.', [
+    String(today.runs),
+    String(runsPerDay),
+    today.tokens.toLocaleString(),
+  ]);
+  if (!lastRun) return `${translate('Not run yet.')} ${used}`;
+  const rel = formatRelativeTime(lastRun.at);
+  const last = translateTemplate('Last run {0}, {1} tokens', [
+    isChinese() ? rel : rel.toLowerCase(),
+    lastRun.tokens.toLocaleString(),
+  ]);
   return `${last}: ${whatChanged(lastRun)}. ${used}`;
 }
 
@@ -45,9 +58,11 @@ export function MemoryLearningRow({
       label="Learn from finished chats"
       description={
         <>
-          <p>{WHAT_IT_DOES}</p>
+          <p>{translate(WHAT_IT_DOES)}</p>
           {(needs !== undefined || enabled) && (
-            <p className="mt-1 tabular-nums">{needs ? NEEDS[needs] : progress(learning)}</p>
+            <p className="mt-1 tabular-nums">
+              {needs ? translate(NEEDS[needs]) : progress(learning)}
+            </p>
           )}
         </>
       }

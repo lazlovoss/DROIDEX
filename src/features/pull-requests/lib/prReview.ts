@@ -1,3 +1,4 @@
+import { translate } from '../../../i18n/language';
 import type { PrKind } from '../../../lib/github';
 import type { PrComment, PullRequest } from '../../../types/vcs';
 
@@ -39,11 +40,13 @@ export interface PrReviewOption {
   hint: string;
 }
 
-const DROID_OPTION: PrReviewOption = {
-  action: 'droid',
-  title: 'Review with Droid',
-  hint: 'Opens a new chat with the review skill',
-};
+function droidOption(): PrReviewOption {
+  return {
+    action: 'droid',
+    title: translate('Review with Droid'),
+    hint: translate('Opens a new chat with the review skill'),
+  };
+}
 
 // What the Review menu offers: the cloud provider first when it can act, then
 // the local agent, which is always available. A merged or closed pull request
@@ -53,16 +56,24 @@ export function prReviewOptions(input: {
   kind: PrKind;
 }): PrReviewOption[] {
   const open = input.kind === 'open' || input.kind === 'draft';
-  if (!open) return [DROID_OPTION];
+  if (!open) return [droidOption()];
   if (!input.cubicInstalled) {
     return [
-      { action: 'enable-cubic', title: 'Enable Cubic', hint: 'AI review requires Cubic' },
-      DROID_OPTION,
+      {
+        action: 'enable-cubic',
+        title: translate('Enable Cubic'),
+        hint: translate('AI review requires Cubic'),
+      },
+      droidOption(),
     ];
   }
   return [
-    { action: 'run-cubic', title: 'Run AI review', hint: 'Asks Cubic to review this pull request' },
-    DROID_OPTION,
+    {
+      action: 'run-cubic',
+      title: translate('Run AI review'),
+      hint: translate('Asks Cubic to review this pull request'),
+    },
+    droidOption(),
   ];
 }
 

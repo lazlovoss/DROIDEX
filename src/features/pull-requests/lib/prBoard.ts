@@ -1,6 +1,7 @@
 import { comparablePath } from '../../../lib/pathComparison';
 import { workspaceName } from '../../../lib/workspaces';
 import { prKind } from '../../../lib/github';
+import { translate } from '../../../i18n/language';
 import { hasMergeConflicts } from './prMeta';
 import {
   filterPullRequests,
@@ -215,7 +216,9 @@ export function groupByWorkflowStatus(
 ): PrStatusGroup[] {
   if (prs.length === 0) return [];
   if (isBacklog) {
-    return [{ id: 'backlog', ...GROUP_META.backlog, prs }];
+    return [
+      { id: 'backlog', ...GROUP_META.backlog, label: translate(GROUP_META.backlog.label), prs },
+    ];
   }
   const buckets = new Map<PrStatusGroup['id'], InboxPullRequest[]>();
   for (const pr of prs) {
@@ -228,7 +231,7 @@ export function groupByWorkflowStatus(
   for (const id of GROUP_ORDER) {
     const items = buckets.get(id);
     if (items && items.length > 0) {
-      groups.push({ id, ...GROUP_META[id], prs: items });
+      groups.push({ id, ...GROUP_META[id], label: translate(GROUP_META[id].label), prs: items });
     }
   }
   return groups;

@@ -1,6 +1,7 @@
 import { useRef, useState, type RefObject } from 'react';
 import { Archive, ArchiveRestore, Ellipsis, FolderOpen, Settings, Trash } from '@droidex/icons';
 import type { ProjectView } from '@droidex/protocol';
+import { translate, translateTemplate } from '../../i18n/language';
 import { useBusyAction } from '../../hooks/useBusyAction';
 import { useStoreApi, useStoreDispatch, type AppState } from '../../hooks/useStore';
 import { openProject } from '../../lib/desktop';
@@ -106,7 +107,9 @@ export function ProjectActionsMenu({
         onSelect={() => {
           openProject(project.folder, 'finder', 'codebase').catch((error: unknown) => {
             toast.error(
-              `Couldn't open the project folder: ${error instanceof Error ? error.message : String(error)}`,
+              translateTemplate("Couldn't open the project folder: {0}", [
+                error instanceof Error ? error.message : String(error),
+              ]),
             );
           });
         }}
@@ -151,22 +154,26 @@ export function ProjectDialog({
 function confirmation(project: ProjectView, kind: 'archive' | 'delete') {
   if (kind === 'delete')
     return {
-      title: `Delete ${project.name}?`,
-      body: 'Its lead and workers stop, its chats no longer show in DROIDEX, and its plan, briefs, handoffs and notes are deleted. Its branches, worktrees and pull requests stay.',
-      action: 'Delete project',
+      title: translateTemplate('Delete {0}?', [project.name]),
+      body: translate(
+        'Its lead and workers stop, its chats no longer show in DROIDEX, and its plan, briefs, handoffs and notes are deleted. Its branches, worktrees and pull requests stay.',
+      ),
+      action: translate('Delete project'),
       run: () => deleteProject(project.id),
     };
   if (project.archivedAt === undefined)
     return {
-      title: `Archive ${project.name}?`,
-      body: 'Its lead and workers stop, and messages the lead has not read yet are dropped. Its plan, notes and chats stay.',
-      action: 'Archive project',
+      title: translateTemplate('Archive {0}?', [project.name]),
+      body: translate(
+        'Its lead and workers stop, and messages the lead has not read yet are dropped. Its plan, notes and chats stay.',
+      ),
+      action: translate('Archive project'),
       run: () => archiveProject(project.id, true),
     };
   return {
-    title: `Unarchive ${project.name}?`,
-    body: 'It moves back to Projects, and you can message the lead again.',
-    action: 'Unarchive project',
+    title: translateTemplate('Unarchive {0}?', [project.name]),
+    body: translate('It moves back to Projects, and you can message the lead again.'),
+    action: translate('Unarchive project'),
     run: () => archiveProject(project.id, false),
   };
 }
@@ -210,7 +217,7 @@ function ConfirmProjectDialog({
       }
       // The Project is gone but its folder is not, and the header's dialog
       // went with the Project, so the failure cannot show here.
-      toast.error(`Couldn't finish deleting ${project.name}: ${message}`);
+      toast.error(translateTemplate("Couldn't finish deleting {0}: {1}", [project.name, message]));
     }
     if (kind === 'delete') {
       const tab = projectTab(store.getState(), project.id);

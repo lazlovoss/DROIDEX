@@ -6,6 +6,7 @@
 // On a variant, Use this variant gives its design to the frame it was made from.
 // Each holds, the busy one showing a spinner, while its source's set is busy.
 
+import { translate, translateTemplate } from '../../i18n/language';
 import { useCallback, useRef, useState, useSyncExternalStore } from 'react';
 import { ChevronDown } from '@droidex/icons';
 import { Spinner } from '../../components/ui/Spinner';
@@ -88,16 +89,28 @@ export function VariantsTool({
     else setOpen(picks.length > 0 ? 'picks' : 'frame');
   };
 
-  const ask = `Make ${String(DEFAULT_VARIANT_CHOICE.count)} variants`;
-  const askOfPicks = picks.length > 0 ? `${ask} of ${picksName(picks)}` : null;
+  const ask = translateTemplate('Make {0} variants', [String(DEFAULT_VARIANT_CHOICE.count)]);
+  const askOfPicks =
+    picks.length > 0
+      ? translateTemplate('Make {0} variants of {1}', [
+          String(DEFAULT_VARIANT_CHOICE.count),
+          picksName(picks),
+        ])
+      : null;
   return (
     <>
-      <Tooltip label={busy ? BUSY_TIP[busy] : (askOfPicks ?? ask)}>
+      <Tooltip label={busy ? translate(BUSY_TIP[busy]) : (askOfPicks ?? ask)}>
         <button
           type="button"
           {...tool('variants')}
           className="canvas-tool canvas-tool-text relative"
-          aria-label={askOfPicks ?? `${ask} of ${frame.name}`}
+          aria-label={
+            askOfPicks ??
+            translateTemplate('Make {0} variants of {1}', [
+              String(DEFAULT_VARIANT_CHOICE.count),
+              frame.name,
+            ])
+          }
           aria-disabled={busy !== null || undefined}
           aria-busy={busy === 'making' || undefined}
           onClick={() => {
@@ -107,7 +120,7 @@ export function VariantsTool({
           <BusyLabel busy={busy === 'making'}>Variants</BusyLabel>
         </button>
       </Tooltip>
-      <Tooltip label={busy ? BUSY_TIP[busy] : 'Variant options'}>
+      <Tooltip label={busy ? translate(BUSY_TIP[busy]) : translate('Variant options')}>
         <button
           ref={anchor}
           type="button"
@@ -115,7 +128,7 @@ export function VariantsTool({
           className="canvas-tool canvas-tool-chevron"
           aria-haspopup="dialog"
           aria-expanded={open !== 'closed'}
-          aria-label={`Variant options for ${frame.name}`}
+          aria-label={translateTemplate('Variant options for {0}', [frame.name])}
           aria-disabled={busy !== null || undefined}
           onClick={() => {
             if (!busy) toggleOptions();
@@ -130,7 +143,7 @@ export function VariantsTool({
         anchorRef={anchor}
         placement="bottom-start"
         width={OPTIONS_WIDTH_PX}
-        label={`Variants of ${frame.name}`}
+        label={translateTemplate('Variants of {0}', [frame.name])}
       >
         <VariantOptions frameName={frame.name} picks={picks} onMake={make} />
       </Popover>
@@ -154,12 +167,18 @@ export function UseVariantTool({
 }) {
   const busy = useSyncExternalStore(work.subscribe, () => work.of(source.designId));
   return (
-    <Tooltip label={busy ? BUSY_TIP[busy] : `Replace ${source.name} with this design`}>
+    <Tooltip
+      label={
+        busy
+          ? translate(BUSY_TIP[busy])
+          : translateTemplate('Replace {0} with this design', [source.name])
+      }
+    >
       <button
         type="button"
         {...tool('use-variant')}
         className="canvas-tool canvas-tool-text relative"
-        aria-label={`Use this variant for ${source.name}`}
+        aria-label={translateTemplate('Use this variant for {0}', [source.name])}
         aria-disabled={busy !== null || undefined}
         aria-busy={busy === 'using' || undefined}
         onClick={() => {
@@ -187,7 +206,9 @@ function BusyLabel({ busy, children }: { busy: boolean; children: string }) {
 
 /** What a request names its picks by: the one pick's chip label, else how many. */
 function picksName(picks: readonly ElementPin[]): string {
-  return picks.length === 1 ? elementLabel(picks[0]) : `${String(picks.length)} picked elements`;
+  return picks.length === 1
+    ? elementLabel(picks[0])
+    : translateTemplate('{0} picked elements', [String(picks.length)]);
 }
 
 function VariantOptions({
@@ -217,7 +238,11 @@ function VariantOptions({
             fill
             label="Of"
             options={[
-              { value: 'frame', label: `Whole frame: ${frameName}`, text: 'Whole frame' },
+              {
+                value: 'frame',
+                label: translateTemplate('Whole frame: {0}', [frameName]),
+                text: translate('Whole frame'),
+              },
               {
                 value: 'picked',
                 label: picksName(picks),
@@ -225,7 +250,7 @@ function VariantOptions({
                 text:
                   picks.length === 1
                     ? elementName(picks[0].element)
-                    : `${String(picks.length)} elements`,
+                    : translateTemplate('{0} elements', [String(picks.length)]),
               },
             ]}
             value={of}
@@ -234,7 +259,13 @@ function VariantOptions({
         </Labelled>
       )}
       <Labelled label="Change">
-        <SegmentedControl fill label="Change" options={KINDS} value={kind} onChange={setKind} />
+        <SegmentedControl
+          fill
+          label="Change"
+          options={KINDS.map((option) => ({ ...option, label: translate(option.label) }))}
+          value={kind}
+          onChange={setKind}
+        />
       </Labelled>
       <Labelled label="How many">
         <SegmentedControl
@@ -257,7 +288,7 @@ function VariantOptions({
         />
       </Field>
       <Button type="submit" variant="primary" size="sm" className="self-end tabular-nums">
-        Make {String(count)} variants
+        {translateTemplate('Make {0} variants', [String(count)])}
       </Button>
     </form>
   );

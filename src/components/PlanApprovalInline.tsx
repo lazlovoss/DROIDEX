@@ -3,6 +3,7 @@ import { AnimatePresence } from 'framer-motion';
 import { useStoreDispatch, useStoreSelector } from '../hooks/useStore';
 import { respondPermission, sendToSession } from '../lib/commands';
 import { AUTONOMY_LABELS } from '../lib/autonomy';
+import { translate, translateTemplate } from '../i18n/language';
 import { SHORT_LABELS } from './AutonomySelector';
 import { isAppUpdateInstalling, useAppUpdateInstalling } from '../lib/appUpdate';
 import { isProjectWorker } from '../lib/listedChats';
@@ -126,7 +127,13 @@ export default function PlanApprovalInline({ appSessionId }: { appSessionId: str
               fill={phone}
               size="md"
               label="Implementation autonomy"
-              options={phone ? SHORT_AUTONOMY_SEGMENTS : AUTONOMY_SEGMENTS}
+              options={(phone ? SHORT_AUTONOMY_SEGMENTS : AUTONOMY_SEGMENTS).map((segment) => ({
+                ...segment,
+                label: translateTemplate('Implement with {0}', [
+                  translate(AUTONOMY_LABELS[segment.value]),
+                ]),
+                text: translate(segment.text),
+              }))}
               value={autonomy}
               onChange={setAutonomy}
             />

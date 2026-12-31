@@ -99,7 +99,7 @@ function SavedBackgroundTile({
           try {
             updateNewChatLook({ backdrop: background.id });
           } catch {
-            onError('Could not save that choice.');
+            onError(translate('Could not save that choice.'));
           }
         }}
       >
@@ -145,7 +145,7 @@ export function NewChatLookSettings() {
       updateNewChatLook(patch);
       setError(null);
     } catch {
-      setError('Could not save that choice.');
+      setError(translate('Could not save that choice.'));
     }
   };
 
@@ -156,11 +156,13 @@ export function NewChatLookSettings() {
           addSavedBackground(image);
           setError(null);
         } catch {
-          setError('Not enough room to save that image. Remove a saved one and try again.');
+          setError(
+            translate('Not enough room to save that image. Remove a saved one and try again.'),
+          );
         }
       },
       () => {
-        setError('That file could not be read as an image.');
+        setError(translate('That file could not be read as an image.'));
       },
     );
   };

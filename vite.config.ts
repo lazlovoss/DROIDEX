@@ -48,6 +48,10 @@ export default defineConfig(async () => ({
         find: /^@droidex\/icons$/,
         replacement: fileURLToPath(new URL('./packages/icons/src/index.ts', import.meta.url)),
       },
+      {
+        find: /^@droidex\/i18n$/,
+        replacement: fileURLToPath(new URL('./src/i18n/language.ts', import.meta.url)),
+      },
     ],
   },
   clearScreen: false,

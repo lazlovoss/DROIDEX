@@ -29,27 +29,36 @@ type SettingKey = keyof FinishNotificationSettings;
 
 function notificationFailureMessage(result: Exclude<NotifyResult, { shown: true }>): string {
   if (result.reason === 'permission_denied') {
-    return 'Notifications are disabled for DROIDEX. Enable them in macOS System Settings.';
+    return translate(
+      'Notifications are disabled for DROIDEX. Enable them in macOS System Settings.',
+    );
   }
   if (result.reason === 'unsupported') {
-    return 'Desktop notifications are unavailable in this DROIDEX environment.';
+    return translate('Desktop notifications are unavailable in this DROIDEX environment.');
   }
   if (result.reason === 'timeout') {
-    return 'DROIDEX could not confirm the notification. Check macOS notification settings.';
+    return translate(
+      'DROIDEX could not confirm the notification. Check macOS notification settings.',
+    );
   }
-  return result.message ?? 'macOS could not show the notification. Check notification settings.';
+  return (
+    result.message ??
+    translate('macOS could not show the notification. Check notification settings.')
+  );
 }
 
 function notificationPermissionFailureMessage(
   permission: Exclude<NotificationPermissionResult, 'granted'>,
 ): string {
   if (permission === 'denied') {
-    return 'Notifications are disabled for DROIDEX. Enable them in macOS System Settings.';
+    return translate(
+      'Notifications are disabled for DROIDEX. Enable them in macOS System Settings.',
+    );
   }
   if (permission === 'default') {
-    return 'Notification permission was not granted. Try again when you are ready.';
+    return translate('Notification permission was not granted. Try again when you are ready.');
   }
-  return 'Desktop notifications are unavailable in this DROIDEX environment.';
+  return translate('Desktop notifications are unavailable in this DROIDEX environment.');
 }
 
 export function NotificationsSettings() {

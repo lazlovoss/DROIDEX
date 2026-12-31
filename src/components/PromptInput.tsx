@@ -384,8 +384,8 @@ function resolvePromptPlaceholder(options: {
 }
 
 function resolveSendButtonTitle(appUpdateInstalling: boolean): string {
-  if (appUpdateInstalling) return 'Installing DROIDEX update';
-  return 'Agent runtime is unavailable';
+  if (appUpdateInstalling) return translate('Installing DROIDEX update');
+  return translate('Agent runtime is unavailable');
 }
 
 // An autonomy the user cannot change from this composer, shown in place of the picker.
@@ -1924,7 +1924,7 @@ export default function PromptInput({
     if (activeSession && isProjectWorker(activeSession)) {
       return (
         <ReadOnlyAutonomy
-          label={AUTONOMY_LABELS[activeSession.autonomy]}
+          label={translate(AUTONOMY_LABELS[activeSession.autonomy])}
           tooltip="Routine steps run on their own. Merging to main, deploying, deleting outside its worktree, payments and messages outside the team wait for you."
         />
       );

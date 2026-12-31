@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { ListFilter, X } from '@droidex/icons';
+import { translateTemplate } from '../../i18n/language';
 import { CountBadge } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';
 import { Menu } from '../../components/ui/Menu';
@@ -40,7 +41,7 @@ export function LibraryFilterMenu({ filters }: { filters: readonly LibraryFilter
         <button
           key={filter.label}
           type="button"
-          aria-label={`Clear ${option.label} filter`}
+          aria-label={translateTemplate('Clear {0} filter', [option.label])}
           onClick={() => {
             filter.onChange('');
             triggerRef.current?.focus();
@@ -115,7 +116,9 @@ function FilterList({ filters }: { filters: readonly LibraryFilter[] }) {
         />
       )}
       <Picker.List label="Filters" className="max-h-80">
-        {groups.length === 0 && <Menu.Note>No filter matches “{query.trim()}”.</Menu.Note>}
+        {groups.length === 0 && (
+          <Menu.Note>{translateTemplate('No filter matches “{0}”.', [query.trim()])}</Menu.Note>
+        )}
         {groups.map(({ filter, options }) => (
           <div key={filter.label} role="group" aria-label={filter.label} className="pb-1.5">
             <Menu.Label>{filter.label}</Menu.Label>

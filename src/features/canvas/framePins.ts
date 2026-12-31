@@ -4,6 +4,7 @@
 // sends and clears them. Neither owns the other, so they live here, by chat.
 // The elements Design picks live beside them, in elementPins.ts.
 
+import { translate, translateTemplate } from '../../i18n/language';
 import { createChatPinStore } from './chatPinStore';
 import { toast } from '../../lib/toast';
 import { frameSizeLabel } from './canvasGeometry';
@@ -99,8 +100,14 @@ export function tagFramesLabel(
   const untags = untagsFrames(pins, canvasId, frames);
   const tagged = frames.filter((frame) => isTagged(held, canvasId, frame)).length;
   const changed = untags ? tagged : Math.min(frames.length - tagged, MAX_PINNED - held.length);
-  const count = changed > 1 ? ` ${String(changed)} frames` : '';
-  return untags ? `Untag${count} from chat` : `Tag${count} in chat`;
+  if (untags) {
+    return changed > 1
+      ? translateTemplate('Untag {0} frames from chat', [String(changed)])
+      : translate('Untag from chat');
+  }
+  return changed > 1
+    ? translateTemplate('Tag {0} frames in chat', [String(changed)])
+    : translate('Tag in chat');
 }
 
 /**
@@ -127,7 +134,15 @@ export function toggleFramePins(
   const left = untagged.length - added.length;
   if (left > 0)
     toast.error(
-      `A prompt carries at most ${String(MAX_PINNED)} frames, so ${String(left)} ${left === 1 ? 'wasn’t' : 'weren’t'} tagged.`,
+      left === 1
+        ? translateTemplate('A prompt carries at most {0} frames, so {1} wasn’t tagged.', [
+            String(MAX_PINNED),
+            String(left),
+          ])
+        : translateTemplate('A prompt carries at most {0} frames, so {1} weren’t tagged.', [
+            String(MAX_PINNED),
+            String(left),
+          ]),
     );
   if (added.length > 0)
     publish(appSessionId, [...held, ...added.map((frame) => pinOf(canvasId, frame))]);

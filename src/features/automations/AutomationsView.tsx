@@ -1,4 +1,4 @@
-import { translate, isChinese } from '../../i18n/language';
+import { isChinese, translate, translateTemplate } from '../../i18n/language';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Automation as AutomationMark, Chat, Plus, Search } from '@droidex/icons';
 import { Spinner } from '../../components/ui/Spinner';
@@ -162,7 +162,7 @@ export function AutomationsView({
     }
     if (run.status === 'failed') {
       setFollowManualRunId(null);
-      toast.error(run.error ?? 'The automation could not start.');
+      toast.error(run.error ?? translate('The automation could not start.'));
     }
   }, [followManualRunId, onOpenSession, snapshot.runs]);
 
@@ -243,8 +243,12 @@ export function AutomationsView({
   };
 
   const statusSummary = [
-    snapshot.activeRunCount ? `${String(snapshot.activeRunCount)} running` : '',
-    snapshot.queuedRunCount ? `${String(snapshot.queuedRunCount)} queued` : '',
+    snapshot.activeRunCount
+      ? translateTemplate('{0} running', [String(snapshot.activeRunCount)])
+      : '',
+    snapshot.queuedRunCount
+      ? translateTemplate('{0} queued', [String(snapshot.queuedRunCount)])
+      : '',
   ]
     .filter(Boolean)
     .join(' · ');
@@ -377,7 +381,7 @@ export function AutomationsView({
                       : 'text-muted hover:bg-elevated/50 hover:text-primary'
                   }`}
                 >
-                  {label}
+                  {translate(label)}
                 </button>
               ))}
             </div>
@@ -523,9 +527,9 @@ function SuggestionList({ onPick }: { onPick: (draft: AutomationSuggestion['draf
               <AutomationMark className="size-icon-md" />
             </span>
             <span className="min-w-0 flex-1">
-              <span className="text-body-strong text-primary">{suggestion.title}</span>
+              <span className="text-body-strong text-primary">{translate(suggestion.title)}</span>
               <span className="mt-1 block text-pretty text-body text-muted">
-                {suggestion.detail}
+                {translate(suggestion.detail)}
               </span>
             </span>
             <Plus className="mt-1 size-icon-md text-muted/65 transition-colors group-hover:text-primary" />
@@ -551,5 +555,5 @@ function schedulerStatus(nextWakeAt: number | null, ready: boolean): string {
 }
 
 function showError(error: unknown) {
-  toast.error(error instanceof Error ? error.message : 'Automation request failed.');
+  toast.error(error instanceof Error ? error.message : translate('Automation request failed.'));
 }

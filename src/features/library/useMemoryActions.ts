@@ -8,6 +8,7 @@ import type {
   MemoryScope,
 } from '@droidex/protocol';
 import { toast } from '../../lib/toast';
+import { translate, translateTemplate } from '../../i18n/language';
 import {
   answerMemorySuggestion,
   createLibraryMemory,
@@ -52,10 +53,12 @@ export function useMemoryActions(
   }): Promise<boolean> => {
     try {
       setSnapshot(await updateLibraryProfile(patch));
-      if (options?.toastOnProfileSave) toast.success('Personalisation saved');
+      if (options?.toastOnProfileSave) toast.success(translate('Personalisation saved'));
       return true;
     } catch (cause) {
-      toast.error(cause instanceof Error ? cause.message : 'Could not save your profile.');
+      toast.error(
+        cause instanceof Error ? cause.message : translate('Could not save your profile.'),
+      );
       return false;
     }
   };
@@ -63,10 +66,10 @@ export function useMemoryActions(
   const handleQuickCreateMemory = async (draft: QuickMemoryInput): Promise<boolean> => {
     try {
       setSnapshot(await createLibraryMemory(draft));
-      toast.success('Memory saved');
+      toast.success(translate('Memory saved'));
       return true;
     } catch (cause) {
-      toast.error(cause instanceof Error ? cause.message : 'Could not save memory.');
+      toast.error(cause instanceof Error ? cause.message : translate('Could not save memory.'));
       return false;
     }
   };
@@ -91,7 +94,7 @@ export function useMemoryActions(
         : await createLibraryMemory(draft);
       setSnapshot(next);
       onDone?.();
-      toast.success(draft.id ? 'Memory updated' : 'Memory saved');
+      toast.success(translate(draft.id ? 'Memory updated' : 'Memory saved'));
     } finally {
       setSavingDialog(false);
     }
@@ -103,9 +106,9 @@ export function useMemoryActions(
       const nextStatus = entry.status === 'retired' ? 'active' : 'retired';
       const next = await updateLibraryMemory({ id: entry.id, status: nextStatus });
       setSnapshot(next);
-      toast.success(nextStatus === 'retired' ? 'Memory retired' : 'Memory reactivated');
+      toast.success(translate(nextStatus === 'retired' ? 'Memory retired' : 'Memory reactivated'));
     } catch (cause) {
-      toast.error(cause instanceof Error ? cause.message : 'Could not update memory.');
+      toast.error(cause instanceof Error ? cause.message : translate('Could not update memory.'));
     } finally {
       setBusyId(null);
     }
@@ -114,18 +117,20 @@ export function useMemoryActions(
   const handleUndoAgentChange = async (id: string) => {
     try {
       setSnapshot(await undoAgentMemoryChange(id));
-      toast.success('Change undone');
+      toast.success(translate('Change undone'));
     } catch (cause) {
-      toast.error(cause instanceof Error ? cause.message : 'Could not undo the change.');
+      toast.error(cause instanceof Error ? cause.message : translate('Could not undo the change.'));
     }
   };
 
   const handleAnswerSuggestion = async (id: string, accept: boolean) => {
     try {
       setSnapshot(await answerMemorySuggestion(id, accept));
-      if (accept) toast.success('Memory updated');
+      if (accept) toast.success(translate('Memory updated'));
     } catch (cause) {
-      toast.error(cause instanceof Error ? cause.message : 'Could not save your answer.');
+      toast.error(
+        cause instanceof Error ? cause.message : translate('Could not save your answer.'),
+      );
     }
   };
 
@@ -134,9 +139,9 @@ export function useMemoryActions(
     try {
       const next = await deleteLibraryMemory(id);
       setSnapshot(next);
-      toast.success('Memory deleted');
+      toast.success(translate('Memory deleted'));
     } catch (cause) {
-      toast.error(cause instanceof Error ? cause.message : 'Could not delete memory.');
+      toast.error(cause instanceof Error ? cause.message : translate('Could not delete memory.'));
     } finally {
       setBusyId(null);
     }
@@ -146,10 +151,10 @@ export function useMemoryActions(
     try {
       const next = await deleteLibraryMemoryGroup(target);
       setSnapshot(next);
-      toast.success(`Deleted ${label}`);
+      toast.success(translateTemplate('Deleted {0}', [label]));
       return true;
     } catch (cause) {
-      toast.error(cause instanceof Error ? cause.message : 'Could not delete section.');
+      toast.error(cause instanceof Error ? cause.message : translate('Could not delete section.'));
       return false;
     }
   };
@@ -165,7 +170,9 @@ export function useMemoryActions(
       });
       setSnapshot(next);
     } catch (cause) {
-      toast.error(cause instanceof Error ? cause.message : 'Could not update harness preference.');
+      toast.error(
+        cause instanceof Error ? cause.message : translate('Could not update harness preference.'),
+      );
     }
   };
 

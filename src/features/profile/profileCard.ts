@@ -1,3 +1,4 @@
+import { isChinese, translate, translateTemplate } from '../../i18n/language';
 import { CREATURE_CELLS, pixelCreature } from '../../lib/pixelCreature';
 import { activityCalendar, dateFromDayKey, HEAT_MIX_PERCENT, heatLevel } from './activityCalendar';
 import { profileSeed } from './ProfileAvatar';
@@ -78,6 +79,7 @@ function truncate(ctx: CanvasRenderingContext2D, text: string, maxWidth: number)
 }
 
 function days(count: number): string {
+  if (isChinese()) return `${String(count)} 天`;
   return `${String(count)} ${count === 1 ? 'day' : 'days'}`;
 }
 
@@ -188,13 +190,14 @@ function drawHeatmap(
 
   ctx.font = `400 18px ${FONT}`;
   ctx.fillStyle = SECONDARY;
-  ctx.fillText('Last 12 months', PAD, top - 16);
+  ctx.fillText(translate('Last 12 months'), PAD, top - 16);
   const legendRight = CARD.width - PAD;
   ctx.textAlign = 'right';
   ctx.fillStyle = MUTED;
   if (snapshot.tokensReported) {
-    ctx.fillText('More', legendRight, top - 16);
-    const swatchesRight = legendRight - ctx.measureText('More').width - 10;
+    const moreLabel = translate('More');
+    ctx.fillText(moreLabel, legendRight, top - 16);
+    const swatchesRight = legendRight - ctx.measureText(moreLabel).width - 10;
     for (let level = 4; level >= 0; level -= 1) {
       ctx.fillStyle = level === 0 ? ELEVATED : mix(ELEVATED, color, HEAT_MIX_PERCENT[level] / 100);
       ctx.beginPath();
@@ -202,9 +205,9 @@ function drawHeatmap(
       ctx.fill();
     }
     ctx.fillStyle = MUTED;
-    ctx.fillText('Less', swatchesRight - 5 * 18 - 8, top - 16);
+    ctx.fillText(translate('Less'), swatchesRight - 5 * 18 - 8, top - 16);
   } else {
-    ctx.fillText('Token counts unavailable', legendRight, top - 16);
+    ctx.fillText(translate('Token counts unavailable'), legendRight, top - 16);
   }
   ctx.textAlign = 'left';
 }
@@ -217,7 +220,7 @@ function drawProfileCard(
   canvas.width = CARD.width * CARD.scale;
   canvas.height = CARD.height * CARD.scale;
   const ctx = canvas.getContext('2d');
-  if (!ctx) throw new Error('This browser cannot render a profile card.');
+  if (!ctx) throw new Error(translate('This browser cannot render a profile card.'));
   ctx.scale(CARD.scale, CARD.scale);
   const seed = profileSeed(snapshot);
   const { color } = pixelCreature(seed);
@@ -232,7 +235,7 @@ function drawProfileCard(
   ctx.fillStyle = MUTED;
   ctx.font = `400 18px ${FONT}`;
   ctx.fillText(
-    dateFromDayKey(snapshot.generatedDay).toLocaleDateString('en', {
+    dateFromDayKey(snapshot.generatedDay).toLocaleDateString(isChinese() ? 'zh-CN' : 'en', {
       month: 'short',
       day: 'numeric',
       year: 'numeric',
@@ -251,26 +254,33 @@ function drawProfileCard(
   ctx.fillStyle = SECONDARY;
   ctx.font = `400 26px ${FONT}`;
   ctx.fillText(`@${snapshot.username}`, textX, 232);
-  if (snapshot.currentStreak > 0)
-    drawChip(ctx, `${String(snapshot.currentStreak)}-day streak`, textX, 248, color);
+  if (snapshot.currentStreak > 0) {
+    drawChip(
+      ctx,
+      translateTemplate('{0}-day streak', [String(snapshot.currentStreak)]),
+      textX,
+      248,
+      color,
+    );
+  }
 
   const minimum = snapshot.tokensComplete ? '' : '≥';
   const tokenValue = snapshot.tokensReported
     ? `${minimum}${compact.format(snapshot.lifetimeTokens)}`
-    : 'Unknown';
+    : translate('Unknown');
   const peakValue = snapshot.tokensReported
     ? `${minimum}${compact.format(snapshot.peakDayTokens)}`
-    : 'Unknown';
+    : translate('Unknown');
   const stats: [string, string][] = [
     [
       tokenValue,
       snapshot.tokensReported && !snapshot.tokensComplete
-        ? 'Measured tokens (minimum)'
-        : 'Lifetime tokens',
+        ? translate('Measured tokens (minimum)')
+        : translate('Lifetime tokens'),
     ],
-    [integer.format(snapshot.sessions), 'Chats in DROIDEX'],
-    [peakValue, 'Peak day'],
-    [days(snapshot.longestStreak), 'Longest streak'],
+    [integer.format(snapshot.sessions), translate('Chats in DROIDEX')],
+    [peakValue, translate('Peak day')],
+    [days(snapshot.longestStreak), translate('Longest streak')],
   ];
   const column = (CARD.width - PAD * 2) / stats.length;
   stats.forEach(([value, label], index) => {
@@ -306,7 +316,7 @@ export async function profileCardBlob(
   return new Promise((resolve, reject) => {
     canvas.toBlob((blob) => {
       if (blob) resolve(blob);
-      else reject(new Error('This browser could not export the profile card.'));
+      else reject(new Error(translate('This browser could not export the profile card.')));
     }, 'image/png');
   });
 }

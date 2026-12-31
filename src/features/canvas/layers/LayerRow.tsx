@@ -4,6 +4,7 @@
 
 import { useEffect, useEffectEvent, type MouseEvent, type PointerEvent } from 'react';
 import { AlertTriangle, CirclePause, Queued, Eye, EyeOff, Frame } from '@droidex/icons';
+import { translate, translateTemplate } from '../../../i18n/language';
 import { Spinner } from '../../../components/ui/Spinner';
 import { Button } from '../../../components/ui/Button';
 import { cn } from '../../../components/ui/cn';
@@ -90,7 +91,17 @@ export function LayerRow({
       aria-setsize={count}
       aria-selected={selected}
       aria-expanded={open ?? undefined}
-      aria-label={`${frame.name}, ${stage ? canvasActivity[stage].label : 'Empty'}${frame.hidden ? ', hidden' : ''}`}
+      aria-label={
+        frame.hidden
+          ? translateTemplate('{0}, {1}, hidden', [
+              frame.name,
+              stage ? translate(canvasActivity[stage].label) : translate('Empty'),
+            ])
+          : translateTemplate('{0}, {1}', [
+              frame.name,
+              stage ? translate(canvasActivity[stage].label) : translate('Empty'),
+            ])
+      }
       aria-describedby={describedBy}
       className="group absolute inset-x-0 top-0"
       style={{ transform: `translateY(${String(top)}px)` }}

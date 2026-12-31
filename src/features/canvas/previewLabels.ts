@@ -3,6 +3,7 @@
 // promising a rebuild that nothing queued is worse than saying the preview is
 // gone, and a frame nobody is writing must not shimmer as though someone were.
 
+import { translate, translateTemplate } from '../../i18n/language';
 import type { CanvasActivityStage } from './canvasMotion';
 import { blockedByStrictRule } from './designSystemRule';
 import type { CanvasBuildState, CanvasDiagnostic, CanvasFrame } from '@droidex/protocol';
@@ -42,11 +43,11 @@ export function missingLabel(
   state: 'loading' | 'missing' | 'unreadable',
   build: CanvasBuildState,
 ): string {
-  if (state === 'loading') return 'Loading this preview…';
-  if (state === 'unreadable') return 'This preview could not be read.';
+  if (state === 'loading') return translate('Loading this preview…');
+  if (state === 'unreadable') return translate('This preview could not be read.');
   return build.status === 'ready'
-    ? 'Building this preview again…'
-    : 'The last working preview is no longer available.';
+    ? translate('Building this preview again…')
+    : translate('The last working preview is no longer available.');
 }
 
 /** The revision whose artifact this frame shows, if any is worth asking for. */
@@ -121,8 +122,8 @@ export function sheetState(
       : {
           kind: 'note',
           reason: 'empty',
-          title: 'Empty frame',
-          detail: 'Nothing has been written to it yet.',
+          title: translate('Empty frame'),
+          detail: translate('Nothing has been written to it yet.'),
         };
   if (build.status === 'failed') return { kind: 'failed', diagnostics: build.diagnostics };
   if (shown !== null)
@@ -130,8 +131,8 @@ export function sheetState(
       kind: 'still',
       revisionId: shown,
       detail: released
-        ? 'Paused to keep four previews running. Select it to run it again.'
-        : 'Select it to run its preview.',
+        ? translate('Paused to keep four previews running. Select it to run it again.')
+        : translate('Select it to run its preview.'),
     };
   switch (build.status) {
     case 'building':
@@ -140,26 +141,30 @@ export function sheetState(
       return {
         kind: 'note',
         reason: 'cancelled',
-        title: 'Build cancelled',
-        detail: 'Its next change builds it again.',
+        title: translate('Build cancelled'),
+        detail: translate('Its next change builds it again.'),
       };
     default:
       return {
         kind: 'note',
         reason: 'queued',
-        title: 'Waiting to build',
-        detail: 'It builds when a slot is free.',
+        title: translate('Waiting to build'),
+        detail: translate('It builds when a slot is free.'),
       };
   }
 }
 
 /** Why a build failed when the canvas's Strict rule failed it, said beside its findings. */
 export function strictRuleNote(diagnostics: readonly CanvasDiagnostic[]): string | null {
-  return blockedByStrictRule(diagnostics) ? 'Blocked by the Strict design-system rule' : null;
+  return blockedByStrictRule(diagnostics)
+    ? translate('Blocked by the Strict design-system rule')
+    : null;
 }
 
 /** Where a diagnostic points, for a person: "main.tsx · line 12". */
 export function diagnosticPlace(diagnostic: CanvasDiagnostic): string | null {
   if (!diagnostic.file) return null;
-  return diagnostic.line ? `${diagnostic.file} · line ${String(diagnostic.line)}` : diagnostic.file;
+  return diagnostic.line
+    ? translateTemplate('{0} · line {1}', [diagnostic.file, String(diagnostic.line)])
+    : diagnostic.file;
 }

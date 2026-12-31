@@ -6,6 +6,7 @@ import type {
   AutomationSchedule,
 } from '@droidex/protocol';
 import { parseCronExpression } from '@droidex/protocol';
+import { isChinese, translate, translateTemplate } from '../../i18n/language';
 import { AUTONOMY_DESCRIPTIONS, AUTONOMY_LABELS, AUTONOMY_LEVELS } from '../../lib/autonomy';
 import { withPastedTexts } from '../../lib/pastedText';
 import type { WorkspaceScope } from '../../lib/workspaces';
@@ -192,26 +193,32 @@ export function cronExpressionIssue(expression: string): string | null {
   const result = parseCronExpression(expression);
   if (result.ok) return null;
   const { issue } = result;
-  if (issue.kind === 'field-count') return 'Use a five-field cron expression.';
-  return `“${issue.source}” is not a valid cron ${CRON_FIELD_LABELS[issue.field]} field.`;
+  if (issue.kind === 'field-count') return translate('Use a five-field cron expression.');
+  return translateTemplate('“{0}” is not a valid cron {1} field.', [
+    issue.source,
+    translate(CRON_FIELD_LABELS[issue.field]),
+  ]);
 }
 
 export function formatSchedule(schedule: AutomationSchedule, timezone?: string): string {
   switch (schedule.kind) {
     case 'once':
-      return `Once · ${formatDateTime(schedule.runAt, timezone)}`;
+      return translateTemplate('Once · {0}', [formatDateTime(schedule.runAt, timezone)]);
     case 'hourly':
       return schedule.minute === 0
-        ? 'Every hour'
-        : `Every hour at :${String(schedule.minute).padStart(2, '0')}`;
+        ? translate('Every hour')
+        : translateTemplate('Every hour at :{0}', [String(schedule.minute).padStart(2, '0')]);
     case 'daily':
-      return `Daily at ${formatTime(schedule.time)}`;
+      return translateTemplate('Daily at {0}', [formatTime(schedule.time)]);
     case 'weekdays':
-      return `Weekdays at ${formatTime(schedule.time)}`;
+      return translateTemplate('Weekdays at {0}', [formatTime(schedule.time)]);
     case 'weekly':
-      return `${WEEKDAYS[schedule.weekday]} at ${formatTime(schedule.time)}`;
+      return translateTemplate('{0} at {1}', [
+        translate(WEEKDAYS[schedule.weekday]),
+        formatTime(schedule.time),
+      ]);
     case 'cron':
-      return `Custom schedule · ${schedule.expression}`;
+      return translateTemplate('Custom schedule · {0}', [schedule.expression]);
   }
 }
 
@@ -220,9 +227,11 @@ export function formatNextRun(
   completedAt: number | null,
   timezone?: string,
 ): string {
-  if (nextRunAt !== null) return `Next ${formatDateTime(nextRunAt, timezone)}`;
-  if (completedAt !== null) return `Finished ${formatDateTime(completedAt, timezone)}`;
-  return 'No upcoming run';
+  if (nextRunAt !== null)
+    return translateTemplate('Next {0}', [formatDateTime(nextRunAt, timezone)]);
+  if (completedAt !== null)
+    return translateTemplate('Finished {0}', [formatDateTime(completedAt, timezone)]);
+  return translate('No upcoming run');
 }
 
 export function latestRunsByAutomation(runs: AutomationRun[]): Map<string, AutomationRun> {
@@ -244,42 +253,57 @@ export function formatAutomationRunStatus(
   run: AutomationRun | undefined,
   now = Date.now(),
 ): string {
-  if (!run) return 'Never run';
+  if (!run) return translate('Never run');
   switch (run.status) {
     case 'queued':
-      return run.trigger === 'manual' ? 'Queued to run now' : 'Queued';
+      return translate(run.trigger === 'manual' ? 'Queued to run now' : 'Queued');
     case 'starting':
-      return `Starting${run.startedAt ? ` · ${formatDuration(now - run.startedAt)}` : ''}`;
+      return run.startedAt
+        ? `${translate('Starting')} · ${formatDuration(now - run.startedAt)}`
+        : translate('Starting');
     case 'running':
-      return `Running · ${formatDuration(now - (run.startedAt ?? now))}`;
+      return `${translate('Running')} · ${formatDuration(now - (run.startedAt ?? now))}`;
     case 'completed': {
       const finished = run.finishedAt ?? run.requestedAt;
       if (run.automation.target.kind === 'existing-session') {
-        return `Delivered ${formatRelativeTime(finished, now)}`;
+        return translateTemplate('Delivered {0}', [formatRelativeTime(finished, now)]);
       }
       const duration =
         run.startedAt === null ? '' : ` · ${formatDuration(finished - run.startedAt)}`;
-      return `Completed ${formatRelativeTime(finished, now)}${duration}`;
+      return `${translateTemplate('Completed {0}', [formatRelativeTime(finished, now)])}${duration}`;
     }
     case 'failed':
-      return `Failed ${formatRelativeTime(run.finishedAt ?? run.requestedAt, now)}`;
+      return translateTemplate('Failed {0}', [
+        formatRelativeTime(run.finishedAt ?? run.requestedAt, now),
+      ]);
   }
 }
 
 function formatDuration(milliseconds: number): string {
   const seconds = Math.max(0, Math.floor(milliseconds / 1_000));
-  if (seconds < 60) return `${String(seconds)}s`;
+  const zh = isChinese();
+  if (seconds < 60) return zh ? `${String(seconds)} 秒` : `${String(seconds)}s`;
   const minutes = Math.floor(seconds / 60);
   const remaining = seconds % 60;
-  if (minutes < 60)
+  if (minutes < 60) {
+    if (zh)
+      return remaining
+        ? `${String(minutes)} 分 ${String(remaining)} 秒`
+        : `${String(minutes)} 分钟`;
     return remaining ? `${String(minutes)}m ${String(remaining)}s` : `${String(minutes)}m`;
+  }
   const hours = Math.floor(minutes / 60);
   const remainingMinutes = minutes % 60;
+  if (zh) {
+    return remainingMinutes
+      ? `${String(hours)} 小时 ${String(remainingMinutes)} 分钟`
+      : `${String(hours)} 小时`;
+  }
   return remainingMinutes ? `${String(hours)}h ${String(remainingMinutes)}m` : `${String(hours)}h`;
 }
 
 export function workspaceLabel(cwd: string | null): string {
-  if (!cwd) return 'No workspace';
+  if (!cwd) return translate('No workspace');
   return cwd.split(/[\\/]/).filter(Boolean).at(-1) ?? cwd;
 }
 
@@ -441,14 +465,14 @@ function boundedFormatterCache(
 
 function formatRelativeTime(value: number, now: number): string {
   const seconds = Math.max(0, Math.round((now - value) / 1_000));
-  if (seconds < 5) return 'just now';
-  if (seconds < 60) return `${String(seconds)}s ago`;
+  if (seconds < 5) return translate('just now');
+  if (seconds < 60) return translateTemplate('{0}s ago', [String(seconds)]);
   const minutes = Math.round(seconds / 60);
-  if (minutes < 60) return `${String(minutes)}m ago`;
+  if (minutes < 60) return translateTemplate('{0}m ago', [String(minutes)]);
   const hours = Math.round(minutes / 60);
-  if (hours < 24) return `${String(hours)}h ago`;
+  if (hours < 24) return translateTemplate('{0}h ago', [String(hours)]);
   const days = Math.round(hours / 24);
-  return `${String(days)}d ago`;
+  return translateTemplate('{0}d ago', [String(days)]);
 }
 
 function nextHourTime(): string {

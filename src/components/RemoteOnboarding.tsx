@@ -14,6 +14,7 @@ import { useRemoteSetup, type RemoteSetupStep } from '../features/remote/useRemo
 import { useViewportLayout } from '../hooks/useViewportLayout';
 import { useWidth } from '../hooks/useWidth';
 import { EASE_SMOOTH_OUT, TRANSITION } from '../lib/motion';
+import { translate } from '../i18n/language';
 import { Button } from './ui/Button';
 import { Card } from './ui/Card';
 import { cn } from './ui/cn';
@@ -108,7 +109,7 @@ function IdentityFields({
       </Field>
       <Field
         label="Username"
-        hint={<HelpLine text={failure || HANDLE_RULE} danger={failure !== ''} />}
+        hint={<HelpLine text={failure || translate(HANDLE_RULE)} danger={failure !== ''} />}
       >
         <Input
           ref={usernameRef}
@@ -234,7 +235,7 @@ export function RemoteOnboarding({
       submit: () => void claim(),
     };
   } else if (step === 2) {
-    const problem = error || 'That code didn’t match. Try the next one.';
+    const problem = error || translate('That code didn’t match. Try the next one.');
     form = (
       <div className="flex flex-col gap-1.5">
         <CodeField
@@ -298,8 +299,8 @@ export function RemoteOnboarding({
                 animate={FORM_ENTER}
                 exit={LEAVE}
               >
-                <h3 className="text-heading text-primary">{title}</h3>
-                <p className="mt-1 text-body text-muted">{line}</p>
+                <h3 className="text-heading text-primary">{translate(title)}</h3>
+                <p className="mt-1 text-body text-muted">{translate(line)}</p>
                 <div className="mt-6">{form}</div>
               </motion.div>
             </AnimatePresence>

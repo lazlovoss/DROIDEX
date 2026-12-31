@@ -674,6 +674,7 @@ export interface DroidexApi {
     translucent: boolean;
     backgroundColor: string;
   }) => Promise<{ translucent: boolean; backgroundColor: string }>;
+  setUiLanguage?: (language: 'en' | 'zh-CN') => Promise<'en' | 'zh-CN'>;
   openExternal: (url: string) => Promise<void>;
   /** What a public HTTPS page says about itself, or null; never rejects. */
   linkPreview: (url: string) => Promise<LinkPreview | null>;

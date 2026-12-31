@@ -5,6 +5,7 @@
 // on so the menu never offers an action that cannot run.
 
 const imageSave = require('./imageSave.cjs');
+const { pick } = require('./i18n.cjs');
 
 function spellingItems(params, options) {
   if (!params.misspelledWord) return [];
@@ -15,10 +16,12 @@ function spellingItems(params, options) {
   return [
     // A misspelling with no suggestion still offers the dictionary, so the menu
     // does not open empty on a name the checker does not know.
-    ...(suggestions.length > 0 ? suggestions : [{ label: 'No guesses found', enabled: false }]),
+    ...(suggestions.length > 0
+      ? suggestions
+      : [{ label: pick('No guesses found', '未找到拼写建议'), enabled: false }]),
     { type: 'separator' },
     {
-      label: 'Add to Dictionary',
+      label: pick('Add to Dictionary', '添加到词典'),
       click: () => options.addToDictionary(params.misspelledWord),
     },
     { type: 'separator' },
@@ -34,7 +37,7 @@ function imageItems(params, options) {
   }
   return [
     {
-      label: 'Copy Image',
+      label: pick('Copy Image', '复制图片'),
       click: () => {
         Promise.resolve()
           .then(() => options.copyImage(params.srcURL))
@@ -48,9 +51,9 @@ function imageItems(params, options) {
 function linkItems(params, options) {
   if (!params.linkURL) return [];
   return [
-    { label: 'Open Link', click: () => options.openExternal(params.linkURL) },
+    { label: pick('Open Link', '打开链接'), click: () => options.openExternal(params.linkURL) },
     {
-      label: 'Copy Link Address',
+      label: pick('Copy Link Address', '复制链接地址'),
       click: () => {
         options.copyText(params.linkURL).catch((error) => options.logError(error.message));
       },

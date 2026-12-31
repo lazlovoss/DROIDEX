@@ -15,6 +15,7 @@ import {
   type IconComponent,
 } from '@droidex/icons';
 import type { AnnotationColor } from '@droidex/protocol';
+import { translate } from '../../i18n/language';
 import { isShapeTool, type AnnotationTool, type ShapeTool } from './annotationGeometry';
 import { Tool, ToolDivider } from './BoardTool';
 
@@ -73,7 +74,7 @@ export const AnnotationTools = memo(function AnnotationTools({
         </Tool>
         <Tool
           label="Shapes"
-          tip={`${shape.label}  ${shape.key}`}
+          tip={`${translate(shape.label)}  ${shape.key}`}
           pressed={isShapeTool(tool)}
           onClick={() => {
             onTool(isShapeTool(tool) ? null : shape.tool);
@@ -111,8 +112,8 @@ export const AnnotationTools = memo(function AnnotationTools({
                 {SHAPES.map((entry) => (
                   <Tool
                     key={entry.tool}
-                    label={entry.label}
-                    tip={`${entry.label}  ${entry.key}`}
+                    label={translate(entry.label)}
+                    tip={`${translate(entry.label)}  ${entry.key}`}
                     pressed={tool === entry.tool}
                     onClick={() => {
                       onTool(entry.tool);
@@ -129,8 +130,8 @@ export const AnnotationTools = memo(function AnnotationTools({
             {COLORS.map((entry) => (
               <Tool
                 key={entry.color}
-                label={entry.label}
-                tip={entry.label}
+                label={translate(entry.label)}
+                tip={translate(entry.label)}
                 pressed={color === entry.color}
                 onClick={() => {
                   onColor(entry.color);

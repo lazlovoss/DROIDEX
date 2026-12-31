@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { Button } from '../../../components/ui/Button';
 import { Menu } from '../../../components/ui/Menu';
+import { translate } from '../../../i18n/language';
 import { prKind } from '../../../lib/github';
 import type { PrMergeMethod, PullRequest } from '../../../types/vcs';
 import { mergeBlockReason, mergePullRequestKey } from '../lib/prMeta';
@@ -13,14 +14,14 @@ const METHODS: { id: PrMergeMethod; label: string; hint: string }[] = [
 ];
 
 function mergeLabel(merging: boolean, merged: boolean): string {
-  if (merged) return 'Merged';
-  return merging ? 'Merging…' : 'Merge';
+  if (merged) return translate('Merged');
+  return merging ? translate('Merging…') : translate('Merge');
 }
 
 function mergeButtonTitle(blocked: string | null, merging: boolean, merged: boolean): string {
-  if (merged) return 'Pull request merged';
-  if (merging) return 'Merging pull request';
-  return blocked ?? 'Merge this pull request';
+  if (merged) return translate('Pull request merged');
+  if (merging) return translate('Merging pull request');
+  return blocked ?? translate('Merge this pull request');
 }
 
 // Merging happens through `gh pr merge`, so the strategy is picked explicitly:
@@ -95,8 +96,8 @@ export function PrMergeButton({
             }}
           >
             <span className="min-w-0">
-              <span className="block">{method.label}</span>
-              <Menu.Description>{method.hint}</Menu.Description>
+              <span className="block">{translate(method.label)}</span>
+              <Menu.Description>{translate(method.hint)}</Menu.Description>
             </span>
           </Menu.Item>
         ))}

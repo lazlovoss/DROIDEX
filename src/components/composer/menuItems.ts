@@ -5,6 +5,7 @@ import {
   type ProviderKind,
   type SkillInfo,
 } from '@droidex/protocol';
+import { translate, translateTemplate } from '../../i18n/language';
 import {
   menuMatchRank,
   menuNameMatchRank,
@@ -377,12 +378,12 @@ function slashSections(
 ): Section[] {
   return orderByRank(query, [
     ...section(
-      `${HARNESSES[provider].shortName} commands`,
+      translateTemplate('{0} commands', [HARNESSES[provider].shortName]),
       [group(rankHarnessCommands(query, commands, catalog), query)],
       query,
     ),
-    ...section('App commands', [group(rankCommands(query, commands), query)], query),
-    ...section('Skills', skillGroups(query, catalog), query),
+    ...section(translate('App commands'), [group(rankCommands(query, commands), query)], query),
+    ...section(translate('Skills'), skillGroups(query, catalog), query),
   ]);
 }
 
@@ -395,13 +396,17 @@ function mentionSections(
   const byKind = (kind: SkillInfo['kind']) =>
     group(catalogRows(rankCatalog(query, offerable(catalog, kind))), query);
   return orderByRank(query, [
-    ...section('Frames', [group(frameRows(query, frames), query)], query),
-    ...section('Components', [group(componentRows(query, components), query)], query),
+    ...section(translate('Frames'), [group(frameRows(query, frames), query)], query),
+    ...section(translate('Components'), [group(componentRows(query, components), query)], query),
     ...section('DROIDEX', [group(catalogRows(rankCatalog(query, appTools)), query)], query),
-    ...section('Connectors', [group(catalogRows(rankCatalog(query, connectors)), query)], query),
-    ...section('Files', [group(fileRows(query, files), query)], query),
-    ...section('Apps', [byKind('app')], query),
-    ...section('Plugins', [byKind('plugin')], query),
+    ...section(
+      translate('Connectors'),
+      [group(catalogRows(rankCatalog(query, connectors)), query)],
+      query,
+    ),
+    ...section(translate('Files'), [group(fileRows(query, files), query)], query),
+    ...section(translate('Apps'), [byKind('app')], query),
+    ...section(translate('Plugins'), [byKind('plugin')], query),
   ]);
 }
 

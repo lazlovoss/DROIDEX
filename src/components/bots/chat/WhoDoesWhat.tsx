@@ -1,3 +1,4 @@
+import { translate, translateTemplate } from '../../../i18n/language';
 import { useRef, useState } from 'react';
 import {
   BOT_HARNESSES,
@@ -34,12 +35,16 @@ export function WhoDoesWhat({ snapshot }: { snapshot: BotSnapshot }) {
     <FoldedList
       icon={<Task />}
       label="Who does what"
-      meta={chosen === 0 ? `${name} decides` : `${String(chosen)} chosen`}
+      meta={
+        chosen === 0
+          ? translateTemplate('{0} decides', [name])
+          : translateTemplate('{0} chosen', [String(chosen)])
+      }
       note="Work you give to one agent waits for it, even when another is free."
     >
       {WORK.map(({ kind, label }) => (
         <li key={kind}>
-          <Work kind={kind} label={label} team={team} snapshot={snapshot} />
+          <Work kind={kind} label={translate(label)} team={team} snapshot={snapshot} />
         </li>
       ))}
     </FoldedList>
@@ -61,7 +66,7 @@ function Work({
   const [open, setOpen] = useState(false);
   const { customize, delegation } = snapshot;
   const pin = delegation.pins.find((one) => one.kind === kind);
-  const decides = `${nameOf(snapshot)} decides`;
+  const decides = translateTemplate('{0} decides', [nameOf(snapshot)]);
   const who = pin?.login ? accountName(customize, pin.login) : decides;
   const give = (login: BotLogin | null) => {
     // Any save has open approvals ask again, so the choice it already has is none.

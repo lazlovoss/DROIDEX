@@ -13,6 +13,7 @@ import type {
   SharedStorageChange,
   SharedStorageKey,
 } from '../../src/lib/desktopContract';
+import { translate, translateTemplate } from '../../src/i18n/language';
 import { setStandingToast } from '../../src/lib/toast';
 import { copyImageInBrowser } from './copyImage';
 import { forgetDevice } from './deviceStore';
@@ -26,7 +27,9 @@ type UploadMethod = 'saveImage' | 'saveAttachment';
 type LocalApi = Omit<DroidexApi, RemoteDesktopMethod | RemoteDesktopEvent>;
 
 const laptopOnly = (feature: string) => () =>
-  Promise.reject(new Error(`${feature} is only available on your laptop.`));
+  Promise.reject(
+    new Error(translateTemplate('{0} is only available on your laptop.', [translate(feature)])),
+  );
 const noSubscription = () => () => undefined;
 
 // The renderer's keys (laptop projects, chat titles, transcripts) and this client's last handle.
@@ -165,7 +168,7 @@ export function createRemoteDesktopApi(
     configureRemote: ({ profile, ...others }) =>
       profile && Object.keys(others).length === 0
         ? (connection.call('editProfile', [profile]) as Promise<RemoteState>)
-        : Promise.reject(new Error('Remote setup is only available on your laptop.')),
+        : Promise.reject(new Error(translate('Remote setup is only available on your laptop.'))),
     setupRemoteAuthenticator: laptopOnly('Remote setup'),
     confirmRemoteAuthenticator: laptopOnly('Remote setup'),
     decideRemoteRequest: (id, approved) =>
@@ -189,6 +192,7 @@ export function createRemoteDesktopApi(
     relaunchApp: laptopOnly('Restarting DROIDEX'),
     setAppIcon: (mode) => Promise.resolve(mode),
     setWindowAppearance: (appearance) => Promise.resolve(appearance),
+    setUiLanguage: (language) => Promise.resolve(language),
     getHardwareAcceleration: laptopOnly('Hardware acceleration'),
     setHardwareAcceleration: laptopOnly('Hardware acceleration'),
     submitFeedbackReport: laptopOnly('Sending feedback'),
@@ -224,7 +228,7 @@ export function createRemoteDesktopApi(
         ok: false,
         error: {
           code: 'capture_unavailable',
-          message: 'Capturing a design is only available on your laptop.',
+          message: translate('Capturing a design is only available on your laptop.'),
         },
       }),
     canvasPreviewCancelCapture: () => Promise.resolve(false),
@@ -233,13 +237,13 @@ export function createRemoteDesktopApi(
       Promise.resolve({
         ok: false,
         code: 'capture_unavailable',
-        message: 'Saving a design image is only available on your laptop.',
+        message: translate('Saving a design image is only available on your laptop.'),
       }),
     canvasSvgSave: () =>
       Promise.resolve({
         ok: false,
         code: 'capture_unavailable',
-        message: 'Saving a design image is only available on your laptop.',
+        message: translate('Saving a design image is only available on your laptop.'),
       }),
     canvasPickImage: laptopOnly('Adding Canvas images'),
     canvasDropImage: laptopOnly('Adding Canvas images'),
@@ -252,20 +256,20 @@ export function createRemoteDesktopApi(
       Promise.resolve({
         ok: false,
         code: 'storage_failed',
-        message: 'Exporting Canvas source is only available on your laptop.',
+        message: translate('Exporting Canvas source is only available on your laptop.'),
       }),
     canvasExportSourceCancel: () => Promise.resolve(),
     canvasExportDesignSystem: () =>
       Promise.resolve({
         ok: false,
         code: 'storage_failed',
-        message: 'Exporting a design system is only available on your laptop.',
+        message: translate('Exporting a design system is only available on your laptop.'),
       }),
     canvasCreateDesignSystemApp: () =>
       Promise.resolve({
         ok: false,
         code: 'storage_failed',
-        message: 'Making an app from a design system is only available on your laptop.',
+        message: translate('Making an app from a design system is only available on your laptop.'),
       }),
   };
   // The forwarded methods return whatever the laptop's handlers return, which
@@ -362,9 +366,12 @@ function createUploads(connection: RemoteConnection): Pick<DroidexApi, UploadMet
   let notice: number | null = null;
   const upload = async (method: UploadMethod, args: string[]): Promise<string> => {
     if ((args.at(-1)?.length ?? 0) > MAX_UPLOAD_CHARS)
-      throw new Error('This file exceeds the size limit for a browser.');
+      throw new Error(translate('This file exceeds the size limit for a browser.'));
     waiting++;
-    notice = setStandingToast(notice, { message: 'Sending to your laptop…', variant: 'loading' });
+    notice = setStandingToast(notice, {
+      message: translate('Sending to your laptop…'),
+      variant: 'loading',
+    });
     const sent = last.then(() => connection.upload(method, args));
     last = sent.catch(() => undefined);
     try {

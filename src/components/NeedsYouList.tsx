@@ -5,7 +5,7 @@ import { useStoreDispatch, useStoreSelector, type AppState } from '../hooks/useS
 import { chatDisplayTitle } from '../lib/chatMetadata';
 import { settleNeedsYou } from '../lib/commands';
 import { FOCUSABLE_SELECTOR } from '../lib/focusTrap';
-import { formatRelativeTime } from '../lib/time';
+import { formatRelativeTime, isJustNowRelative } from '../lib/time';
 import { QuestionCard } from './AskUserInline';
 import { Card } from './ui/Card';
 
@@ -191,7 +191,7 @@ function EntryHeading({ item, now }: { item: NeedsYouItem; now: number }) {
       )}
       {ago && (
         <span className="ml-auto shrink-0 text-caption tabular-nums text-muted">
-          {ago === 'now' ? 'just now' : `${ago} ago`}
+          {isJustNowRelative(ago) ? 'just now' : `${ago} ago`}
         </span>
       )}
     </div>

@@ -6,6 +6,7 @@ import { Card } from '../../components/ui/Card';
 import { PageHeader } from '../../components/ui/Page';
 import { Tooltip } from '../../components/ui/Tooltip';
 import { shallowEqual, useStoreDispatch, useStoreSelector } from '../../hooks/useStore';
+import { isChinese, translateTemplate } from '../../i18n/language';
 import { PROVIDER_LABELS } from '../providers/providerIdentity';
 import { useProjects } from '../projects/client';
 import { MemoryEditorDialog } from './MemoryEditorDialog';
@@ -15,9 +16,7 @@ import { UnifiedMemoryView } from './UnifiedMemoryView';
 import { useLibrary } from './useLibrary';
 import { useMemoryActions } from './useMemoryActions';
 
-const EVERY_HARNESS = new Intl.ListFormat('en', { type: 'conjunction' }).format(
-  LISTED_HARNESSES.map((provider) => PROVIDER_LABELS[provider]),
-);
+const EVERY_HARNESS_NAMES = LISTED_HARNESSES.map((provider) => PROVIDER_LABELS[provider]);
 
 export function PersonalisationSettings() {
   const dispatch = useStoreDispatch();
@@ -70,7 +69,11 @@ export function PersonalisationSettings() {
       {!detailOpen && (
         <PageHeader
           title="Personalisation"
-          description={`Shared memory and working preferences across ${EVERY_HARNESS}.`}
+          description={translateTemplate('Shared memory and working preferences across {0}.', [
+            new Intl.ListFormat(isChinese() ? 'zh-CN' : 'en', { type: 'conjunction' }).format(
+              EVERY_HARNESS_NAMES,
+            ),
+          ])}
           actions={
             <div className="flex items-center gap-2">
               <Tooltip label="Import memories from local harness files" placement="bottom">

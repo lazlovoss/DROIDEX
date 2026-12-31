@@ -5,6 +5,7 @@ import tailwindcss from 'tailwindcss';
 import { copyFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import desktopTailwind from '../tailwind.config.js';
+import { localizeUI } from '../tools/localize-ui';
 
 const BASE = '/__droidex_remote/';
 
@@ -72,7 +73,7 @@ export default defineConfig({
   root: fileURLToPath(new URL('.', import.meta.url)),
   base: BASE,
   cacheDir: fileURLToPath(new URL('../node_modules/.vite-remote', import.meta.url)),
-  plugins: [react(), listAppFiles(), productionRoutes(), shipNotice()],
+  plugins: [localizeUI(), react(), listAppFiles(), productionRoutes(), shipNotice()],
   // The browser bundle also carries the pairing screens, whose classes must
   // stay out of the desktop renderer's CSS budget.
   css: {
@@ -99,6 +100,10 @@ export default defineConfig({
       {
         find: /^@droidex\/icons$/,
         replacement: fileURLToPath(new URL('../packages/icons/src/index.ts', import.meta.url)),
+      },
+      {
+        find: /^@droidex\/i18n$/,
+        replacement: fileURLToPath(new URL('../src/i18n/language.ts', import.meta.url)),
       },
     ],
   },

@@ -1,4 +1,4 @@
-import { translate } from '../i18n/language';
+import { translate, translateTemplate } from '../i18n/language';
 import { lazy, useRef, useState, type MouseEvent } from 'react';
 import { shallowEqual, useStoreDispatch, useStoreSelector, type Action } from '../hooks/useStore';
 import { bindLazySurfaceIntent } from '../lib/chunkPreloader';
@@ -127,7 +127,7 @@ export function SidebarNavigation({ onNavigate }: { onNavigate?: () => void }) {
   const present = (item: NavItem) => item !== 'outside-secrets' || outside.name !== undefined;
   const label = (item: NavItem) =>
     item === 'outside-secrets' && outside.name
-      ? `${outside.name} is waiting`
+      ? translateTemplate('{0} is waiting', [outside.name])
       : translate(NAV[item].label);
   const waitingBadge = <CountBadge tone="new">{outside.waiting}</CountBadge>;
   const shown = layout.order.filter((item) => present(item) && !layout.hidden.includes(item));

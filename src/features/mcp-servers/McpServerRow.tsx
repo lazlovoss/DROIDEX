@@ -13,6 +13,7 @@ import {
 } from '@droidex/icons';
 import type { McpServerInfo, McpSwitchTarget } from '@droidex/protocol';
 
+import { isChinese, translate, translateTemplate } from '../../i18n/language';
 import { ModelIcon } from '../../components/ModelIcon';
 import { Switch } from '../../components/Switch';
 import { Button } from '../../components/ui/Button';
@@ -124,7 +125,11 @@ export function McpServerRow({
         </button>
         <RowControl
           server={server}
-          label={`${label}${only ? ` in ${PROVIDER_LABELS[only.harness]}` : ' everywhere'}`}
+          label={
+            only
+              ? translateTemplate('{0} in {1}', [label, PROVIDER_LABELS[only.harness]])
+              : translateTemplate('{0} everywhere', [label])
+          }
           isOn={isOn}
           switchable={switchable}
           onCancelSignIn={onCancelSignIn}
@@ -215,8 +220,12 @@ const isBroken = ({ status, loads = [] }: McpServerInfo) =>
   status === 'failed' && loads.every(({ fixed }) => fixed !== undefined);
 
 function about(server: McpServerInfo): string | undefined {
-  if (isOwn(server)) return OWN_SERVERS[server.name]?.about;
-  if (isConnector(server)) return server.status === 'connected' ? 'Connected' : undefined;
+  if (isOwn(server)) {
+    const text = OWN_SERVERS[server.name]?.about;
+    return text ? translate(text) : undefined;
+  }
+  if (isConnector(server))
+    return server.status === 'connected' ? translate('Connected') : undefined;
   return server.origin;
 }
 
@@ -235,17 +244,23 @@ function Summary({
   const parts = [
     about(server),
     server.status === 'connected' && server.toolCount
-      ? `${String(server.toolCount)} ${server.toolCount === 1 ? 'tool' : 'tools'}`
+      ? isChinese()
+        ? `${String(server.toolCount)} 个工具`
+        : `${String(server.toolCount)} ${server.toolCount === 1 ? 'tool' : 'tools'}`
       : '',
     server.status === 'connected' && asksFirst(server).length > 0
-      ? `${String(asksFirst(server).length)} ask you first`
+      ? translateTemplate('{0} ask you first', [String(asksFirst(server).length)])
       : '',
     fixed,
     !fixed && off.length > 0 && off.length < loads.length
-      ? `Off in ${off.map(({ harness }) => PROVIDER_LABELS[harness]).join(', ')}`
+      ? translateTemplate('Off in {0}', [
+          off.map(({ harness }) => PROVIDER_LABELS[harness]).join(', '),
+        ])
       : '',
   ].filter(Boolean);
-  const waiting = isSigningIn ? 'Finish signing in in your browser' : statusProblem(server);
+  const waiting = isSigningIn
+    ? translate('Finish signing in in your browser')
+    : statusProblem(server);
   const problem = fixed ? undefined : waiting;
   return (
     <span className="mt-0.5 block text-pretty text-caption tabular-nums text-muted">
@@ -269,10 +284,10 @@ function Summary({
 const asksFirst = ({ tools = [] }: McpServerInfo) => tools.filter((tool) => tool.asksFirst);
 
 function statusProblem({ status, requiresAuth }: McpServerInfo): string | undefined {
-  if (requiresAuth) return 'Needs sign-in';
-  if (status === 'failed') return 'Could not connect';
-  if (status === 'connecting') return 'Still connecting';
-  if (status === 'disconnected') return 'Not connected';
+  if (requiresAuth) return translate('Needs sign-in');
+  if (status === 'failed') return translate('Could not connect');
+  if (status === 'connecting') return translate('Still connecting');
+  if (status === 'disconnected') return translate('Not connected');
   return undefined;
 }
 
@@ -401,6 +416,8 @@ function placeNote(
   if (place.fixed) return place.fixed;
   if (place.server !== server) return place.server.origin;
   if (place.note) return place.note;
-  if (isOwn(server) && server.name === 'droidex-canvas') return 'Canvas chats always keep it';
+  if (isOwn(server) && server.name === 'droidex-canvas') {
+    return translate('Canvas chats always keep it');
+  }
   return undefined;
 }

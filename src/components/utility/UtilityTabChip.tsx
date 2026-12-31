@@ -6,6 +6,7 @@ import type { UtilityTab } from '../../lib/utilityPanel';
 import { LinkBadge } from '../transcript/LinkBadge';
 import { Tooltip } from '../ui/Tooltip';
 import { UTILITY_TOOL_OPTIONS } from './utilityToolOptions';
+import { translate } from '../../i18n/language';
 
 const MARK = 'size-icon-sm shrink-0';
 
@@ -33,7 +34,13 @@ function useTabFace(tab: UtilityTab): { name: string; mark: ReactNode } {
   const file = tab.tool === 'files' ? tab.filePath?.split(/[\\/]/).at(-1) : undefined;
   const Icon = UTILITY_TOOL_OPTIONS[tab.tool].icon;
   const toolMark = Icon ? <Icon className={MARK} /> : null;
-  if (!file) return { name: tab.label, mark: toolMark };
+  const defaultLabel = UTILITY_TOOL_OPTIONS[tab.tool].label;
+  if (!file) {
+    return {
+      name: tab.label === defaultLabel ? translate(tab.label) : tab.label,
+      mark: toolMark,
+    };
+  }
   return {
     name: file,
     mark: (

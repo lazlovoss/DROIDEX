@@ -1,4 +1,5 @@
 // The two native menus under the menu bar items.
+const { isZh, pick } = require('./i18n.cjs');
 const MAX_TITLE_CHARS = 44;
 const MINUTE_MS = 60_000;
 const HOUR_MS = 60 * MINUTE_MS;
@@ -24,10 +25,17 @@ function menuBarChats(payload) {
 
 function shortAge(updatedAt, now) {
   const age = now - updatedAt;
-  if (age < MINUTE_MS) return 'now';
-  if (age < HOUR_MS) return `${Math.floor(age / MINUTE_MS)}m`;
-  if (age < DAY_MS) return `${Math.floor(age / HOUR_MS)}h`;
-  return `${Math.floor(age / DAY_MS)}d`;
+  if (age < MINUTE_MS) return pick('now', '刚刚');
+  if (age < HOUR_MS) {
+    const m = Math.floor(age / MINUTE_MS);
+    return isZh() ? `${m} 分钟` : `${m}m`;
+  }
+  if (age < DAY_MS) {
+    const h = Math.floor(age / HOUR_MS);
+    return isZh() ? `${h} 小时` : `${h}h`;
+  }
+  const d = Math.floor(age / DAY_MS);
+  return isZh() ? `${d} 天` : `${d}d`;
 }
 
 // A lone & marks the next letter as a shortcut and does not show.
@@ -44,11 +52,16 @@ function menuLabel(text) {
 }
 
 function chatItems(chats, now, openChat) {
-  if (chats.length === 0) return [{ label: 'No recent chats', enabled: false }];
+  if (chats.length === 0)
+    return [{ label: pick('No recent chats', '暂无最近对话'), enabled: false }];
   return [...Map.groupBy(chats, (chat) => chat.project)].flatMap(([project, grouped]) => [
-    { type: 'header', label: project === null ? 'Chats' : menuLabel(project), enabled: false },
+    {
+      type: 'header',
+      label: project === null ? pick('Chats', '对话') : menuLabel(project),
+      enabled: false,
+    },
     ...grouped.map((chat) => ({
-      label: menuLabel(chat.title) || 'Untitled chat',
+      label: menuLabel(chat.title) || pick('Untitled chat', '未命名对话'),
       badge: { type: 'none', content: shortAge(chat.updatedAt, now) },
       click: () => openChat(chat.appSessionId),
     })),
@@ -57,12 +70,12 @@ function chatItems(chats, now, openChat) {
 
 function appMenuTemplate({ chats, now, newChat, openChat, openApp, quit }) {
   return [
-    { label: 'New Chat', click: newChat },
+    { label: pick('New Chat', '新建对话'), click: newChat },
     { type: 'separator' },
     ...chatItems(chats, now, openChat),
     { type: 'separator' },
-    { label: 'Open DROIDEX', click: openApp },
-    { label: 'Quit DROIDEX', click: quit },
+    { label: pick('Open DROIDEX', '打开 DROIDEX'), click: openApp },
+    { label: pick('Quit DROIDEX', '退出 DROIDEX'), click: quit },
   ];
 }
 
@@ -74,14 +87,17 @@ function botMenuTemplate({ botSize, openInApp, setBotSize, remove }) {
     click: () => setBotSize(size),
   });
   return [
-    { label: 'Open in DROIDEX', click: openInApp },
+    { label: pick('Open in DROIDEX', '在 DROIDEX 中打开'), click: openInApp },
     { type: 'separator' },
     {
-      label: 'Appearance',
-      submenu: [sizeItem('Compact', 'compact'), sizeItem('Expanded', 'expanded')],
+      label: pick('Appearance', '外观'),
+      submenu: [
+        sizeItem(pick('Compact', '紧凑'), 'compact'),
+        sizeItem(pick('Expanded', '展开'), 'expanded'),
+      ],
     },
     { type: 'separator' },
-    { label: 'Remove from Menu Bar', click: remove },
+    { label: pick('Remove from Menu Bar', '从菜单栏移除'), click: remove },
   ];
 }
 

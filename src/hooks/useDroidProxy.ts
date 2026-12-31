@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { bridge } from '../lib/bridge';
 import { requestDroidProxyStatus, setDroidProxyAccountEnabled } from '../lib/commands';
 import { toast } from '../lib/toast';
+import { translate, translateTemplate } from '../i18n/language';
 import type {
   DroidProxyInstallPhase,
   DroidProxyProviderKey,
@@ -46,15 +47,15 @@ export function useDroidProxy(): {
       }
       if (event.type === 'droidproxy.login.started') {
         setLoggingIn(event.provider);
-        toast.info('Complete the sign-in in your browser; DROIDEX will detect it.');
+        toast.info(translate('Complete the sign-in in your browser; DROIDEX will detect it.'));
         return;
       }
       if (event.type === 'droidproxy.login.done') {
         setLoggingIn(null);
         if (event.ok) {
-          toast.success('Subscription connected.');
+          toast.success(translate('Subscription connected.'));
         } else if (!event.cancelled) {
-          toast.error(event.message ?? 'Sign-in did not complete.');
+          toast.error(event.message ?? translate('Sign-in did not complete.'));
         }
         return;
       }
@@ -80,7 +81,7 @@ export function useDroidProxy(): {
               : previous,
           );
         } else {
-          toast.error(event.message ?? 'Could not update this account.');
+          toast.error(event.message ?? translate('Could not update this account.'));
         }
         setPendingAccountId(null);
         return;
@@ -97,10 +98,11 @@ export function useDroidProxy(): {
       if (event.type === 'droidproxy.install.done') {
         setInstall(null);
         if (event.ok) {
-          toast.success(event.message ?? 'DroidProxy installed and running.');
+          toast.success(event.message ?? translate('DroidProxy installed and running.'));
         } else if (!event.cancelled) {
-          setInstallError(event.message ?? 'Install did not complete.');
-          toast.error(event.message ?? 'Install did not complete.');
+          const msg = event.message ?? translate('Install did not complete.');
+          setInstallError(msg);
+          toast.error(msg);
         }
         return;
       }
@@ -109,18 +111,21 @@ export function useDroidProxy(): {
           if (event.applied === 0) {
             toast.success(
               event.removed > 0
-                ? `Removed ${String(event.removed)} DroidProxy models.`
-                : 'No DroidProxy models to remove.',
+                ? translateTemplate('Removed {0} DroidProxy models.', [String(event.removed)])
+                : translate('No DroidProxy models to remove.'),
             );
           } else {
             toast.success(
               event.removed > 0
-                ? `Applied ${String(event.applied)} DroidProxy models (replaced ${String(event.removed)}).`
-                : `Applied ${String(event.applied)} DroidProxy models.`,
+                ? translateTemplate('Applied {0} DroidProxy models (replaced {1}).', [
+                    String(event.applied),
+                    String(event.removed),
+                  ])
+                : translateTemplate('Applied {0} DroidProxy models.', [String(event.applied)]),
             );
           }
         } else {
-          toast.error(event.message ?? 'Could not update Factory settings.');
+          toast.error(event.message ?? translate('Could not update Factory settings.'));
         }
       }
     });

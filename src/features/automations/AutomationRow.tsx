@@ -15,6 +15,7 @@ import { Spinner } from '../../components/ui/Spinner';
 import { Button } from '../../components/ui/Button';
 import { Tooltip } from '../../components/ui/Tooltip';
 import { AUTONOMY_LABELS } from '../../lib/autonomy';
+import { translate } from '../../i18n/language';
 import type { ModelInfo, Automation, AutomationRun } from '@droidex/protocol';
 import {
   formatAutomationRunStatus,
@@ -109,7 +110,7 @@ export function AutomationRow({
               </span>
               <span aria-hidden>·</span>
               <span className={automation.autonomy === 'bypass' ? 'text-danger' : undefined}>
-                {AUTONOMY_LABELS[automation.autonomy]}
+                {translate(AUTONOMY_LABELS[automation.autonomy])}
               </span>
             </>
           )}

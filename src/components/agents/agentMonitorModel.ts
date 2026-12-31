@@ -9,6 +9,7 @@ import {
   type AgentStatus,
 } from '../../lib/childSessions';
 import { PROVIDER_MARKS } from '../../features/providers/providerIdentity';
+import { isChinese, translate, translateTemplate } from '../../i18n/language';
 import { resolveModelProvider, type Provider } from '../ModelIcon';
 
 /* What every surface that shows an agent draws from: the card above the
@@ -58,10 +59,14 @@ export function buildAgentRows(input: {
 export function agentTally(statuses: readonly AgentStatus[]): string {
   const countOf = (status: AgentStatus) => statuses.filter((entry) => entry === status).length;
   const working = countOf('running');
-  if (working === statuses.length) return `${String(working)} working`;
-  if (working > 0) return `${String(working)} of ${String(statuses.length)} working`;
+  if (working === statuses.length) return translateTemplate('{0} working', [String(working)]);
+  if (working > 0)
+    return translateTemplate('{0} of {1} working', [String(working), String(statuses.length)]);
   return AGENT_STATUS_ORDER.filter((status) => countOf(status) > 0)
-    .map((status) => `${String(countOf(status))} ${AGENT_STATUS_LABEL[status].toLowerCase()}`)
+    .map((status) => {
+      const label = translate(AGENT_STATUS_LABEL[status]);
+      return `${String(countOf(status))} ${isChinese() ? label : label.toLowerCase()}`;
+    })
     .join(' · ');
 }
 
@@ -103,7 +108,7 @@ export function agentWave(rows: readonly AgentRow[]): AgentWave {
 // The workflow a wave belongs to names the card; a plain wave is just "Agents".
 export function agentMonitorTitle(rows: readonly AgentRow[]): string {
   const [first, ...rest] = new Set(rows.map((row) => row.child.group));
-  return rest.length === 0 && first ? first : 'Agents';
+  return rest.length === 0 && first ? first : translate('Agents');
 }
 
 // A launch of a workflow, told from an earlier launch of the same one by its call.
@@ -149,7 +154,13 @@ export function agentCardSections(rows: readonly AgentRow[]): AgentListSection[]
   const runs = groupRows(rows, (row) => workflowOf(row.child) ?? '');
   return [...runs].flatMap(([workflow, run]) => {
     if (workflow) return phaseSections(workflow, run, runs.size > 1);
-    return [{ key: 'agents', ...(runs.size > 1 ? { label: 'Other agents' } : {}), rows: run }];
+    return [
+      {
+        key: 'agents',
+        ...(runs.size > 1 ? { label: translate('Other agents') } : {}),
+        rows: run,
+      },
+    ];
   });
 }
 
@@ -180,7 +191,12 @@ export function agentListSections(rows: readonly AgentRow[]): AgentListSection[]
       .filter((workflow) => !isLive(workflow))
       .map((workflow) => ({ at: latest(workflow[1], endOf), sections: named(workflow) })),
     ...(done.length > 0
-      ? [{ at: latest(done, endOf), sections: [{ key: 'done', label: 'Done', rows: done }] }]
+      ? [
+          {
+            at: latest(done, endOf),
+            sections: [{ key: 'done', label: translate('Done'), rows: done }],
+          },
+        ]
       : []),
   ].sort((a, b) => b.at - a.at);
   return [
@@ -188,7 +204,7 @@ export function agentListSections(rows: readonly AgentRow[]): AgentListSection[]
     // Shown even when empty, so the pane says that nothing is working instead of
     // leaving the reader to infer it.
     ...(active.length > 0 || live.length === 0
-      ? [{ key: 'active', label: 'Active', rows: active }]
+      ? [{ key: 'active', label: translate('Active'), rows: active }]
       : []),
     ...ended.flatMap((run) => run.sections),
   ];

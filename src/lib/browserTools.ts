@@ -1,3 +1,4 @@
+import { translate } from '../i18n/language';
 import type { TranscriptEvent } from '@droidex/protocol';
 import { callInFlight } from './callInFlight';
 import { describeLink } from './linkPresentation';
@@ -59,9 +60,9 @@ export function describeBrowserCall(tool: string, args: unknown): BrowserStep | 
   const record = args && typeof args === 'object' ? (args as Record<string, unknown>) : {};
   const text = (key: string) => (typeof record[key] === 'string' ? record[key] : '');
   const step = ([verb, liveVerb, base]: Verbs, object = ''): BrowserStep => ({
-    verb,
-    liveVerb,
-    failedVerb: `Didn't ${base}`,
+    verb: translate(verb),
+    liveVerb: translate(liveVerb),
+    failedVerb: translate(`Didn't ${base}`),
     object,
   });
   if (tool === 'browser_open') {
@@ -158,6 +159,8 @@ export function browserStepLabel(events: TranscriptEvent[]): string | null {
   const step = browserStepInFlight(events);
   if (!step) return null;
   const object =
-    step.liveVerb === 'Opening' ? (describeLink(step.object)?.host ?? step.object) : step.object;
+    step.liveVerb === translate('Opening')
+      ? (describeLink(step.object)?.host ?? step.object)
+      : step.object;
   return `${step.liveVerb} ${object}`.trim();
 }

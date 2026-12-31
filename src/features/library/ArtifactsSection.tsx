@@ -1,6 +1,7 @@
 import { useMemo, useState, type ReactNode, type RefObject } from 'react';
 import { Books, LayoutGrid, LayoutList } from '@droidex/icons';
 import type { ArtifactRecord, ArtifactTagCount, ProjectView } from '@droidex/protocol';
+import { translate } from '../../i18n/language';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { SegmentedControl } from '../../components/ui/SegmentedControl';
 import {
@@ -125,8 +126,8 @@ export function ArtifactsSection({
   }
 
   let title: string | undefined;
-  if (changesOnly) title = 'Changes';
-  if (query) title = 'Results';
+  if (changesOnly) title = translate('Changes');
+  if (query) title = translate('Results');
 
   return (
     <div className="space-y-6">
@@ -138,8 +139,11 @@ export function ArtifactsSection({
             value={narrowed.type}
             onChange={narrowed.setType}
             options={[
-              { value: 'all', label: 'All' },
-              ...types.map((kind) => ({ value: kind, label: ARTIFACT_KIND_META[kind].plural })),
+              { value: 'all', label: translate('All') },
+              ...types.map((kind) => ({
+                value: kind,
+                label: translate(ARTIFACT_KIND_META[kind].plural),
+              })),
             ]}
           />
         ) : (
@@ -147,7 +151,9 @@ export function ArtifactsSection({
         )}
         <SearchField
           label={changesOnly ? 'Search changes' : 'Search artifacts'}
-          placeholder={folder ? 'Search this project…' : `Search ${noun}…`}
+          placeholder={
+            folder ? 'Search this project…' : changesOnly ? 'Search changes…' : 'Search files…'
+          }
           value={narrowed.search}
           onChange={narrowed.setSearch}
         />

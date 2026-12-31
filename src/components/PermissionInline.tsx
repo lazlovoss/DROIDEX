@@ -9,6 +9,7 @@ import {
   type ProviderKind,
 } from '@droidex/protocol';
 import { PROVIDER_LABELS } from '../features/providers/providerIdentity';
+import { translate, translateTemplate } from '../i18n/language';
 import { levelLabel, MEANING } from '../lib/computerUseLevels';
 import { loadedTool } from '../lib/tools';
 import {
@@ -76,23 +77,31 @@ function FilePath({ children }: { children: string }) {
 }
 
 function appRisk({ level }: NonNullable<PermissionRequest['app']>): string {
-  return level === 'click' || level === 'full' ? ', which can change or delete things' : '';
+  return level === 'click' || level === 'full'
+    ? translate(', which can change or delete things')
+    : '';
 }
 
 /** What Always allow covers. Codex holds it to the request, for the chat, and on the
     shared ACP runtime DROIDEX does so itself; the other harnesses keep rules of
     their own, so nothing narrower is promised. */
 function alwaysMeans({ app, connector, kind }: PermissionRequest, provider: ProviderKind): string {
-  if (app) return `${levelLabel(app.level)} in every chat${appRisk(app)}.`;
+  if (app) {
+    return translateTemplate('{0} in every chat{1}.', [levelLabel(app.level), appRisk(app)]);
+  }
   // DROIDEX keeps this one itself, whatever the harness.
-  if (connector) return 'Stop asking about this tool in this chat.';
+  if (connector) return translate('Stop asking about this tool in this chat.');
   if (harnessDefinition(provider).runtime.kind === 'acp')
-    return 'Stop asking about this exact request in this chat.';
+    return translate('Stop asking about this exact request in this chat.');
   if (provider !== 'codex')
-    return `${PROVIDER_LABELS[provider]} decides what to remember, which can go beyond this request and chat.`;
-  if (kind === 'exec') return 'Stop asking about this command in this chat.';
-  if (FILE_KINDS.has(kind)) return 'Stop asking about changes to these files in this chat.';
-  return 'Stop asking about this tool in this chat.';
+    return translateTemplate(
+      '{0} decides what to remember, which can go beyond this request and chat.',
+      [PROVIDER_LABELS[provider]],
+    );
+  if (kind === 'exec') return translate('Stop asking about this command in this chat.');
+  if (FILE_KINDS.has(kind))
+    return translate('Stop asking about changes to these files in this chat.');
+  return translate('Stop asking about this tool in this chat.');
 }
 
 /** The ways to say yes, narrowest first. */
@@ -107,25 +116,29 @@ function allowAnswers(
     respond('proceed_always');
   };
   if (access && app) {
-    const means = `${MEANING[app.level]} in every chat${appRisk(app)}. You can change this in Settings.`;
+    const means = translateTemplate('{0} in every chat{1}. You can change this in Settings.', [
+      translate(MEANING[app.level]),
+      appRisk(app),
+    ]);
     // A Project worker's chat cannot give anything lasting, but Settings can.
     return [
       canAlwaysAllow
-        ? { label: 'Allow', means, lasting: true, onPick: always }
-        : { label: 'Open Settings', means, onPick: openSettings },
+        ? { label: translate('Allow'), means, lasting: true, onPick: always }
+        : { label: translate('Open Settings'), means, onPick: openSettings },
     ];
   }
   if (simulatorFolder) {
-    const means = 'In every chat in this project. You can change this in Settings.';
-    return [{ label: 'Allow', means, lasting: true, onPick: always }];
+    const means = translate('In every chat in this project. You can change this in Settings.');
+    return [{ label: translate('Allow'), means, lasting: true, onPick: always }];
   }
   const once = {
-    label: 'Allow once',
+    label: translate('Allow once'),
     // Codex holds extra permissions open until the turn ends.
-    means:
+    means: translate(
       provider === 'codex' && kind === 'other'
         ? 'For the rest of this turn.'
         : 'Only this request.',
+    ),
     onPick: () => {
       respond('proceed_once');
     },
@@ -134,7 +147,7 @@ function allowAnswers(
   return [
     once,
     {
-      label: 'Always allow',
+      label: translate('Always allow'),
       means: alwaysMeans(request, provider),
       lasting: true,
       onPick: always,
@@ -216,7 +229,7 @@ function PermissionCard({
   });
   const deny = {
     label: 'Deny',
-    means: `${agent} won't do this.`,
+    means: translateTemplate("{0} won't do this.", [agent]),
     onPick: () => {
       respond('refuse');
     },
@@ -244,7 +257,11 @@ function PermissionCard({
     );
   return (
     <Approval
-      asks={`${agent} ${connector ? `wants to make a change in ${connector}` : KIND_PROMPT[kind]}`}
+      asks={
+        connector
+          ? translateTemplate('{0} wants to make a change in {1}', [agent, connector])
+          : `${agent} ${translate(KIND_PROMPT[kind])}`
+      }
       why={
         (title || file) && (
           <>

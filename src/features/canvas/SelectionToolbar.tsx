@@ -17,6 +17,7 @@ import {
   type IconComponent,
 } from '@droidex/icons';
 import { boundsOf, type AlignEdge, type DistributeAxis } from '@droidex/protocol';
+import { translate, translateTemplate } from '../../i18n/language';
 import { Tool, ToolDivider } from './BoardTool';
 import type { PlacedFrame, Point, Viewport } from './canvasGeometry';
 import type { CanvasMotion } from './canvasMotion';
@@ -138,13 +139,13 @@ export function SelectionToolbar({
         label="Selection actions"
         onKeyDown={onKeyDown}
       >
-        <span className="canvas-bar-label">{count} frames</span>
+        <span className="canvas-bar-label">{translateTemplate('{0} frames', [String(count)])}</span>
         <ToolDivider />
         {ALIGN_ACTIONS.map(({ edge, label, icon }) => (
           <Tool
             key={edge}
-            label={label}
-            tip={label}
+            label={translate(label)}
+            tip={translate(label)}
             roving={roving(edge)}
             onClick={() => {
               onAlign(edge);
@@ -157,8 +158,8 @@ export function SelectionToolbar({
         {DISTRIBUTE_ACTIONS.map(({ axis, label, icon }) => (
           <Tool
             key={axis}
-            label={label}
-            tip={label}
+            label={translate(label)}
+            tip={translate(label)}
             disabled={!canDistribute}
             roving={roving(axis)}
             onClick={() => {
