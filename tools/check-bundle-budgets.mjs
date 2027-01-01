@@ -4,15 +4,14 @@ import { join } from 'node:path';
 // A raise states here what was measured and why the bytes belong in the first
 // load, replacing the reason it supersedes. Move code to a lazy chunk first.
 const BUDGETS = {
-  // Measured 1_661_282 on 2027-01-01 after merging the default new-chat
-  // worktree mode and Codex's persistent mode; 68_477 bytes are the zh-CN
-  // catalog that src/i18n/language.ts imports into the entry. The entry holds
-  // what the shell, sidebar, composer and transcript paint at first frame.
-  initialRendererJsBytes: 1_662_000,
-  // Measured 128_990 on 2027-01-01 after merging the worktree and persistent
-  // mode UI. Tailwind puts the utilities of every screen in this one stylesheet,
-  // however lazily the screen's code loads.
-  initialCssBytes: 130_000,
+  // Measured 1_592_149 on 2026-12-31, 170 of it for how the sidebar, composer
+  // chip and side chats read Codex's persistent mode; its switch and slider are
+  // lazy. The entry holds what the shell, sidebar, composer and transcript paint
+  // at first frame.
+  initialRendererJsBytes: 1_596_000,
+  // Measured 126_442 on 2026-12-25. Tailwind puts the utilities of every screen
+  // in this one stylesheet, however lazily the screen's code loads.
+  initialCssBytes: 128_000,
   // Mermaid's Cynefin diagram chunk is ~691KB.
   largestLazyChunkBytes: 700_000,
   duplicatePackageMaxBytes: 120_000,
