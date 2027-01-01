@@ -13,7 +13,8 @@ import type { Action, AppState, CanvasDraft } from '../../hooks/useStore';
 import { draftChatTitle } from '../../lib/chatMetadata';
 import { promptWords } from '../../lib/promptContents';
 import type { ChatWorkingDirectoryResult } from '../../lib/chatWorkspace';
-import { createSession, newClientRef } from '../../lib/commands';
+import type { createSession } from '../../lib/commands';
+import { newClientRef } from '../../lib/commands';
 import { compactionSettingsSnapshot } from '../../lib/compactionSettings';
 import { promptTools } from '../../lib/appTools';
 import { markGitTurnStart } from '../../lib/git';
@@ -28,6 +29,8 @@ export interface TurnStartingFeedback {
 
 export interface DraftPromptTarget {
   cwd: string | undefined;
+  /** The Canvas the draft was on when it was sent. */
+  canvas: CanvasDraft | undefined;
   interactionMode: 'spec' | 'auto';
   compactionModel: AppState['compactionModel'];
   compactionSettingsInput: Parameters<typeof compactionSettingsSnapshot>[0];
@@ -42,6 +45,7 @@ export interface DraftPromptTarget {
     clientRef: string,
     title: string,
   ) => Promise<ChatWorkingDirectoryResult>;
+  create: typeof createSession;
 }
 
 interface DraftPrompt {
@@ -56,8 +60,6 @@ interface DraftPrompt {
   responseFormat: ResponseFormat | undefined;
   canvasContext: CanvasTurnContext | undefined;
   canvasKey: string | null;
-  /** The Canvas the draft was on when it was sent. */
-  canvas: CanvasDraft | undefined;
 }
 
 interface SubmitDraftPrompt {
@@ -83,10 +85,10 @@ export async function submitDraftPrompt({
     responseFormat,
     canvasContext,
     canvasKey,
-    canvas,
   },
   target: {
     cwd,
+    canvas,
     interactionMode,
     compactionModel,
     compactionSettingsInput,
@@ -94,6 +96,7 @@ export async function submitDraftPrompt({
     draftProvider,
     draftModelSettings,
     prepareDraftCwd,
+    create,
   },
   turnStarting,
   originHoldId,
@@ -149,7 +152,7 @@ export async function submitDraftPrompt({
   });
   const createFirstSession = (options: () => Parameters<typeof createSession>[0]) => {
     try {
-      createSession(options());
+      create(options());
       turnStarting.armTimeout();
     } catch (error) {
       turnStarting.stop();
