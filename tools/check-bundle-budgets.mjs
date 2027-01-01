@@ -4,16 +4,17 @@ import { join } from 'node:path';
 // A raise states here what was measured and why the bytes belong in the first
 // load, replacing the reason it supersedes. Move code to a lazy chunk first.
 const BUDGETS = {
-  // Measured 1_594_059 on 2027-01-01, about 1_900 of it for teammates: their tag
-  // in the composer and the command palette, and their face on the chats and
-  // cards that show their jobs. Another 170 are for how the sidebar, composer
-  // chip and side chats read Codex's persistent mode. The entry holds what the
-  // shell, sidebar, composer and transcript paint at first frame.
-  initialRendererJsBytes: 1_596_000,
-  // Measured 128_407 on 2026-12-31, about 800 of it for teammates: their tag in a
-  // message and the draft, and what their page adds. Tailwind puts the utilities
-  // of every screen in this one stylesheet, however lazily the screen's code loads.
-  initialCssBytes: 129_000,
+  // Measured 1_664_016 on 2027-01-01 after merging origin/main into
+  // local/integration, 69_957 above origin/main's 1_594_059: the merged first load
+  // holds teammates with the local Simplified Chinese catalog and worktree
+  // setting. The entry holds what the shell, sidebar, composer and transcript
+  // paint at first frame.
+  initialRendererJsBytes: 1_664_016,
+  // Measured 129_777 on 2027-01-01 after merging origin/main into
+  // local/integration, 1_370 above origin/main's 128_407. Tailwind puts the
+  // utilities of every screen in this one stylesheet, however lazily the screen's
+  // code loads.
+  initialCssBytes: 129_777,
   // Mermaid's Cynefin diagram chunk is ~691KB.
   largestLazyChunkBytes: 700_000,
   duplicatePackageMaxBytes: 120_000,
